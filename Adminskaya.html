@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Админская · Симулятор ИТ-отдела</title><!-- Rubik
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Админская v0.2 · Симулятор ИТ-отдела</title><!-- Rubik
 Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik) Rubik-Italic[wght].ttf: Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -223,10 +223,97 @@ input{flex:1;accent-color:var(--pur);min-width:50px}
 .prize{margin:8px 0}
 @media(min-width:760px){.list{max-height:clamp(390px,56vh,720px);overflow-y:auto;scrollbar-width:thin;padding-right:6px;padding-bottom:7px}.listCap{position:relative}.desk{gap:18px}}
 @media(max-width:759px){.list{max-height:335px;overflow:auto;padding-right:5px}}
+#jump{border:1.6px solid var(--ink);box-shadow:0 2px var(--ink);font-size:14px;gap:6px;min-height:37px;background:#a5edd4;font-variant-numeric:tabular-nums}
+#jump:hover{background:#80e7c2}
+.fromticket{display:flex;flex-wrap:wrap;gap:5px 16px}
+.fromticket .link{margin:0;padding:6px 0 0}
+.fromticket+.caption{margin-top:11px}
+.workbar{display:flex;align-items:center;gap:20px;justify-content:space-between;margin:0 0 18px;background:#ebf9f4;border:var(--bold);box-shadow:2px 2px var(--ink);padding:12px 18px;border-radius:13px}
+.workbar>div{flex:1}
+.workbar b,.workbar small{display:flex;align-items:center;gap:8px}
+.workbar small{margin-top:4px;color:#425969}
+progress{display:block;width:100%;margin-top:8px;height:7px;accent-color:#258265}
+.onmap .hero{display:none}
+.onmap .tabrow{margin-top:0}
+.mapdesk{display:grid;grid-template-columns: minmax(0,1.56fr) minmax(368px,1fr);align-items:start;gap:20px}
+.topology,#inspect{padding:18px 20px}
+.topology{position:sticky;top:10px}
+.topology .listCap{margin-bottom:7px}
+.legend,.rootnode,.unit>span,.netmeta,.device,.finder{display:flex;align-items:center}
+.legend{gap:7px;font-size:12px;color:#58546f}
+.legend .led{margin:0 0 0 8px;width:10px;height:10px}
+.legend .led:first-child{margin-left:0}
+.rootnode{justify-content:center;margin-top:15px;position:relative}
+.rootbtn{background:var(--ink);color:white;position:relative;z-index:1;font-size:14px}
+.rootbtn:hover{background:#594986}
+.busrow,.pcrow{display:grid;position:relative;gap:6px;grid-template-columns:repeat(7,minmax(0,1fr));padding-top:12px}
+.servers{margin-top:14px}
+.servers:after{content:'';position:absolute;left:50%;bottom:100%;height:15px;width:2px;background:#9893ae}
+.busrow:before,.pcrow:before{content:'';position:absolute;height:2px;top:0;left:calc((100% - 36px)/14);right:calc((100% - 36px)/14);background:#9893ae}
+.unit{display:flex;flex-direction:column;position:relative;gap:2px;padding:8px 1px;border:1.5px solid #918da6;box-shadow:0 2px #c7c3d6;background:#f9f9ff;border-radius:8px}
+.unit:before{content:'';background:#9893ae;height:12px;width:2px;position:absolute;bottom:100%}
+.unit:hover,.unit.picked{border-color:var(--pur);background:#eee9ff;box-shadow:0 2px #6149c4}
+.unit.picked{outline:2px solid #7858da;outline-offset:-1px}
+.unit>span{gap:9px;color:#564e78;margin-bottom:3px}
+.unit .led{margin:0;width:10px;height:10px}
+.unit b{font-size:12px}
+.unit small{font-size:11px;letter-spacing:-.3px;font-weight:450}
+.unit small:empty{display:none}
+.devHead{font-size:14px;font-weight:600;margin:18px 0 10px}
+.pcrow{grid-template-columns:repeat(6,minmax(0,1fr))}
+.pcrow:before{left:0;right:0}
+.finder{gap:12px;flex-wrap:wrap;margin-top:20px;padding-top:12px;border-top:1px solid var(--line);font-size:13px}
+.finder label{margin:0}
+.finder select{flex:1;background:#f8f6ff;padding:7px;font-size:13px}
+#inspect{display:block;min-width:0;width:100%;scroll-margin:10px}
+#inspect .person small{font-size:14px}
+#inspect .report{margin:8px 0}
+.netmeta{font-size:13px;color:#655f79;margin:10px 0}
+.device{justify-content:space-between;gap:8px;border-top:1px solid var(--line);font-size:13px;padding:8px 5px}
+.device small{display:block;color:#716b87;font-size:12px}
+.device.issue{background:#fff0cd;border-top-color:#eed6a0}
+.device.issue small{color:#7d4d11}
+.switch{border:1px solid #b1a7ce;background:#f9f6ff;color:#503b95;padding:6px 9px;font-size:12px;flex-shrink:0;max-width:51%}
+.issue .switch{background:#fffefa;border-color:#514179}
+.switch:hover,.uplink:hover{background:#e2d9ff}
+.uplink{display:flex;width:100%;background:#efebfd;color:#493784;font-size:13px;padding:8px 10px;margin-bottom:6px}
+.uplink .arrow{margin-left:auto}
+.uplink .led{margin-left:0}
+.portgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.socket{border-radius:6px;display:grid;gap:3px;justify-items:center;background:#33344f;color:white;font-size:12px;padding:8px 0}
+.socket:hover{background:#575785}
+.socket i{width:24px;height:15px;background:#151727;border:2px solid #aba9bf;border-top:3px solid #86e5b2;border-radius:2px}
+.socket small{font-size:10px}
+.socket.storm{background:#914335}
+.storm i{border-top-color:#ffb342}
+.vacant i,.disconnected i{border-top-color:#abaaaf}
+.vacant{background:#66647a}
+.disconnected{background:#75334f}
+@media(min-width:881px) and (max-width:1170px){#jump span{display:none}.brand{font-size:21px}.timebox{gap:8px}.tools{gap:5px}.tools #music span{display:none}#music{padding:7px}.unit small{font-size:10px}.topology,#inspect{padding:14px}.mapdesk{gap:14px;grid-template-columns:minmax(0,1fr) 342px}}
+@media(min-width:900px) and (max-width:1090px){.busrow,.pcrow{grid-template-columns:repeat(4,1fr);row-gap:13px}.unit:before,.busrow:before,.pcrow:before,.servers:after{display:none}.servers{margin-top:0}}
+@media(max-width:899px){.mapdesk{grid-template-columns:100%;gap:15px}.topology{position:static}.workbar{gap:10px;flex-wrap:wrap}.workbar>div{flex-basis:100%}.workbar .primary{font-size:13px}#jump span{display:none}.topology,#inspect{padding:14px}}
+@media(max-width:640px){.busrow,.pcrow{grid-template-columns:repeat(4,1fr);row-gap:10px}.unit:before,.busrow:before,.pcrow:before,.servers:after{display:none}.unit small{font-size:10px}.servers{margin-top:0}.legend{gap:4px;font-size:11px}.workbar{padding:12px}.topology .listCap>span{font-size:12px}.device{font-size:12px}.device small{font-size:11px}#jump{font-size:12px;padding:5px;gap:3px}#cal{font-size:11px}#cal svg{display:none}#speeds button{width:26px}#time{font-size:16px}.timebox{gap:2px}.fromticket{gap:4px 8px}.fromticket .link{font-size:12px}nav button{font-size:11.5px}}
+@media(max-width:370px){.busrow,.pcrow{grid-template-columns:repeat(3,1fr)}#jump{font-size:11px}#speeds button{width:22px}#jump svg{display:none}.legend{font-size:10px}.portgrid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1091px){
+.pcrow{grid-template-columns:repeat(var(--count),minmax(0,1fr))}
+.pcrow .unit{flex-direction:row;flex-wrap:wrap;gap:4px 8px;align-content:center;min-height:64px}
+.pcrow .unit>span{margin:0}
+.pcrow .unit small{width:100%;font-size:12px}
+.topology .devHead{position:relative;background:var(--paper);width:max-content;margin-left:0;padding-right:4px;z-index:2}
+.switches:after{content:'';position:absolute;top:-47px;left:calc((100% - 36px)/14);right:calc((100% - 36px)/14);height:47px;border-left:2px solid #9893ae}
+.pcrow:after{content:'';position:absolute;bottom:100%;height:46px;left:calc(7.14% - 2px + var(--slot) * (14.28% + 1px));width:2px;background:#9893ae}
+}
+#toast{pointer-events:none}
+#inspect{scroll-margin:10px}
+@media(min-width:900px){.onmap header{position:sticky;top:0;z-index:5}.onmap .topology{top:85px}#inspect,#task{scroll-margin-top:85px}}
+@media(min-width:881px) and (max-width:980px){#speeds button{width:29px}#cal{font-size:13px}.top .brand{font-size:19px}.top .brand svg{width:36px}#time{font-size:20px}#jump{padding:7px}}
+@media(min-width:1091px){
+.switches:after{top:auto;bottom:calc(100% - 2px);left:-10px;height:118px;width:calc(10px + (100% - 36px)/14);border:2px solid #9893ae;border-right:0;border-radius:4px 0 0 4px;box-sizing:border-box}
+}
 </style><body>
 <header><div class="wrap top">
 <div class="brand"><div id="logo"></div>Админская</div>
-<div class="timebox"><div id="cal"></div><b id="time">09:00</b><div id="speeds"></div></div>
+<div class="timebox"><div id="cal"></div><b id="time">09:00</b><div id="speeds"></div><button id="jump" data-do="skip"></button></div>
 <div class="tools"><button id="music" data-do="music" title="Музыка"></button><button class="square" data-do="help" title="Как играть"></button><button class="square" data-do="settings" title="Настройки"></button></div>
 </div></header>
 <main class="wrap">
@@ -234,9 +321,10 @@ input{flex:1;accent-color:var(--pur);min-width:50px}
 <aside><div class="stresshead"><span id="mood"></span>Стресс админа<b id="percent"></b></div><div id="meter"></div>
 <div id="trend"></div><button id="coffee" data-do="rest"></button></aside></section>
 <div class="tabrow"><nav></nav><div id="score"></div></div>
-<div id="workspace"></div>
+<div id="task"></div><div id="workspace"></div>
 </main>
 <dialog id="modal"></dialog><div role="status" id="toast"></div>
+
 <script>
 "use strict";
 const $=q=>document.querySelector(q);
@@ -438,10 +526,151 @@ add('quota',3,1,'Файлы не сохраняются','Пишет, что м�
 add('monitor',8,0,'Второй экран погас','Первый экран работает, второй пишет «Нет сигнала».','Кабель подключён к HDMI. Кто-то нажимал кнопки на мониторе.','Проверить вход монитора','Выбран DisplayPort. Кабель подключён к HDMI 1, рабочий стол расширен.','Выбрать вход HDMI 1','У экрана был выбран другой источник сигнала. Полезно начать с проверки входа и кабеля.','Сравни разъём на кабеле и источник в меню монитора.', ['Сменить обои','Новые обои зрители оценили ровно наполовину.'],['Переустановить офисный пакет','Таблицы стали новее. Монитор остался чёрным.']);
 add('time',1,1,'Не пускает в домен','Пароль верный, а вход не проходит. Вчера всё работало.','Время на компьютере убежало вперёд. Кажется, он уже дома.','Изучить журнал входа','Ошибка Kerberos. Часы ПК опережают контроллер домена на 19 минут.','Синхронизировать время с доменом','Для доменной аутентификации нужна согласованность времени. Часы вернулись в допустимые пределы.','Посмотри на разницу во времени между ПК и контроллером.', ['Поменять мышку','Стрелка стала точнее. Стрелки часов — нет.'],['Перезапустить приложение 1С','В домен по-прежнему не может войти один человек. В 1С — уже целый отдел.','session']);
 
+add('usb',8,1,'Что за новый диск?','Появился ещё один диск. Сам, без установки. Это обновление?','Утром на столе лежала флешка с надписью «Премия». Хотелось узнать, кому. Файлы не открывали.','Сверить список устройств','В журнале новое USB-устройство хранения. В реестре выдачи его нет.','Извлечь незнакомый накопитель','Не открывай файлы с неизвестного носителя. Устройство изъято для проверки, событие зарегистрировано. Клавиатуру и мышь можно оставить на месте.','Открой ПК автора. Сравни USB-устройства с реестром выдачи.');
+add('loop',0,2,'Сеть то есть, то нет','У всего отдела то открывается всё, то вообще ничего. Лампочки на коробке под столом мигают как гирлянда.','Передвигали столы. Свободный конец кабеля воткнули в свободное гнездо. Теперь всё аккуратно.','Посмотреть счётчики портов','Всплеск широковещательного трафика только в одном отделе. На двух портах одного коммутатора повторяются кадры.','Убрать лишнюю перемычку','Два порта одного коммутатора соединили напрямую. После удаления лишней перемычки трафик на коммутаторе нормализовался.','Осмотри портовую панель отдела. Найди два порта, у которых сосед — этот же коммутатор. Линию к ядру оставь подключённой.');
+add('lan',8,2,'На ПК нет сети','Пропали общие папки и почта. У соседа всё открывается.','На сетевом разъёме погасли обе лампочки.','Сверить состояние порта','На порту рабочего места нет линка. Остальные порты отдела активны.','Подключить сетевую линию','Восстановлена физическая линия от ПК до коммутатора отдела. Индикатор порта снова горит.','Проверь сетевой кабель на ПК и соответствующий порт коммутатора.');
+add('keys',8,1,'Не работает клавиатура','Клавиатура не реагирует. Пишу с телефона.','Мышка работает, а индикатор Caps Lock не загорается.','Проверить список USB','Клавиатура отсутствует в списке устройств.','Подключить клавиатуру','Вернули клавиатуру в USB-порт. Проверили ввод текста.','Посмотри, что сейчас подключено к USB 1.');
+add('mouse',8,0,'Застыла стрелка','Двигаю мышку, а стрелка осталась на месте.','Клавиатура реагирует. Мышь проводная.','Проверить список USB','Система не видит мышь.','Подключить мышь','После подключения мышь снова определяется, курсор двигается.','Проверь USB 2 на рабочем месте автора.');
 
-const key='adminskaya-v1';
+const depts=[...new Set(people.map(p=>p.dept))];
+const deptOf=i=>depts.indexOf(people[i].dept);
+const members=d=>people.map((_,i)=>i).filter(i=>deptOf(i)===d);
+const two=n=>String(n).padStart(2,'0');
+const pc=i=>'PC-'+two(i+1),sw=d=>'SW-'+two(d+1);
+const port=i=>'P'+two(members(deptOf(i)).indexOf(i)+1);
+const manualIds=['usb','loop','lan','keys','mouse'];
+const pcIds=[...manualIds,'printer','quiet','monitor','time'];
+const scope=(id,i)=>id==='loop'?'d'+deptOf(i):pcIds.includes(id)?'p'+i:'s'+cases[id].sys;
+const faultName=id=>id==='share'?'dns':id;
+const same=(q,id,i)=>faultName(q.id)===faultName(id)&&scope(q.id,q.who)===scope(id,i);
+const fault=(id,i)=>state.queue.find(q=>same(q,id,i));
+const atPC=i=>state.queue.filter(q=>q.who===i&&pcIds.includes(q.id)&&q.id!=='loop');
+const loopIn=d=>fault('loop',members(d)[0]);
+const statusOf=i=>fault('lan',i)?'red':loopIn(deptOf(i))||atPC(i).length?'amber':'';
+const labelOf=i=>fault('lan',i)?'Нет линка':loopIn(deptOf(i))?'Потери пакетов':'В сети';
+const controls={
+lan:['Ethernet','Подключить','Отключить','Кабель отдохнул. Сотрудник уже идёт к тебе пешком — по сети не получилось.'],
+keys:['USB 1 · Клавиатура','Подключить','Отключить','Пришло голосовое сообщение на четыре минуты. Раньше это было одно слово.'],
+mouse:['USB 2 · Мышь','Подключить','Отключить','Курсор остался на месте. Пользователь двигает коврик.'],
+usb:['USB 4 · «Премия»','Извлечь','',''],
+monitor:['Второй монитор','Выбрать HDMI 1','Выбрать DP','Ты создал идеальный чёрный фон. Отдел дизайна просит вернуть картинку.'],
+quiet:['Вывод звука','На гарнитуру','На монитор','Переговоры перешли на язык жестов. Динамики в мониторе так и не появились.'],
+printer:['Локальная печать','Убрать дубли и запустить','На паузу','Принтер впервые успел остыть. Клиент у стойки — нет.'],
+time:['Часы домена','Синхронизировать','',''],
+dns:['Служба DNS','Запустить','Остановить','Имена исчезли. В бухгалтерии уже спрашивают, обязательно ли теперь звать коллег по IP.'],
+wifi:['Питание PoE','Включить','Выключить','Участники встречи наконец посмотрели друг другу в глаза. Требуют вернуть Wi-Fi.'],
+loop:['Перемычка','Снять кабель','',''],
+session:['Сеансы 1С','Закрыть зависший сеанс','',''],
+quota:['Квота пользователя','Расширить до 15 ГБ','',''],
+lock:['Блокировка таблицы','Снять блокировку','',''],
+mail:['Письмо с вложением','Заменить вложение ссылкой','',''],
+backup:['Хранилище копий','Расширить и проверить','',''],
+queue:['Серверная очередь','Снять повреждённое задание','','']
+};
+let focus='p3',branch=deptOf(3);
+function locate(key){
+focus=key;let n=+key.slice(1);
+if(key[0]==='p')branch=deptOf(n);
+if(key[0]==='d')branch=n;
+tab='network';mode='main';render();
+$('#inspect').scrollIntoView({block:'start'})
+}
+function control(id,i,description,normal){
+let q=fault(id,i),[label,on,off]=controls[id],word=q?on:off;
+const pending=state.job&&state.job.id===id&&same({id,who:i},state.job.id,state.job.who);
+return '<div class="device '+(q?'issue':'')+'"><div><b>'+label+'</b><small>'+(q?description:normal)+'</small></div>'+(word?(pending?'<small>В работе</small>':btn('wire:'+id+'-'+i,word,'switch',word+' · '+duration(id)+' мин')):'')+'</div>'
+}
+function related(qs){
+return qs.map(q=>btn('sel:'+q.n,ic('tickets',15)+'№'+q.n+' · '+cases[q.id].title,'link')).join('')
+}
+function pcPanel(i){
+const p=people[i],d=deptOf(i),l=loopIn(d);
+return '<div class="person">'+ava(i)+'<div><h2>'+pc(i)+'</h2><small>'+p.name+' · '+p.dept+'</small></div></div>'+
+'<div class="netmeta">office.test · 192.0.2.'+(50+i)+' · '+labelOf(i)+'</div>'+
+related(state.queue.filter(q=>q.who===i))+
+'<div class="devHead">Сеть и домен</div>'+
+btn('node:d'+d,ic('network',17)+sw(d)+' · '+port(i)+' · '+(l?'Потери пакетов':'К портам отдела')+ic('arrow',15),'uplink')+
+(l&&l.who===i?'<div class="report warn">Под столом лишний кабель с двумя концами в '+sw(d)+'. Проверь панель портов.</div>':'')+
+control('lan',i,'Кабель отключён','1 Гбит/с · '+port(i))+
+control('time',i,'Расхождение +19 мин','Синхронизированы с DC-01')+
+'<div class="devHead">Подключённые устройства</div>'+
+control('keys',i,'Нет устройства','Подключена · штатная')+control('mouse',i,'Нет устройства','Подключена · штатная')+
+'<div class="device"><div><b>USB 3 · Гарнитура</b><small>Подключена · штатная</small></div></div>'+
+(fault('usb',i)?control('usb',i,'32 ГБ · нет в реестре выдачи',''):'<div class="device"><div><b>USB 4</b><small>Свободен</small></div></div>')+
+'<div class="devHead">Настройки рабочего места</div>'+
+control('monitor',i,'Вход DP · кабель HDMI 1','HDMI 1 · есть сигнал')+
+control('quiet',i,'Монитор без динамиков','USB-гарнитура')+control('printer',i,'На паузе · 3 копии','Очередь активна')
+}
+function deptPanel(d){
+const l=loopIn(d),ids=members(d),a=l?.ports||[10,11];
+let html='<h2>'+sw(d)+' · '+depts[d]+'</h2><div class="netmeta">'+(l?'Нагрузка 99% · кадры повторяются':'Нагрузка 12% · потерь нет')+'</div>'+related(l?[l]:[])+
+'<div class="devHead">Порты коммутатора</div><div class="portgrid">';
+for(let j=1;j<=12;j++){
+let i=ids[j-1],loop=l&&a.includes(j),off=i!==undefined&&fault('lan',i);
+let to=j===12?'CORE':loop?'P'+two(a.find(x=>x!==j)):i!==undefined?pc(i):'—';
+html+=btn(loop?'cable:'+l.n+'-'+j:j===12?'node:s0':i!==undefined?'node:p'+i:'empty','<i></i><b>P'+two(j)+'</b><small>'+to+'</small>','socket '+(loop?'storm':off?'disconnected':to==='—'?'vacant':''))}
+html+='</div><p class="sub">Снизу указан сосед порта. P12 ведёт к ядру сети.</p>';
+if(l)html+='<div class="report warn">Порты P'+two(a[0])+' и P'+two(a[1])+' · 84 200 кадров/с. Кабель у '+pc(l.who)+'.</div>';
+return html+'<div class="devHead">Линии рабочих мест</div>'+ids.map(i=>'<div class="device"><div><b>'+port(i)+' → '+pc(i)+'</b><small>'+people[i].name+'</small></div>'+btn('wire:lan-'+i,fault('lan',i)?'Подключить':'Отключить','switch')+'</div>').join('')
+}
+function serviceTickets(n){return state.queue.filter(q=>scope(q.id,q.who)==='s'+n)}
+function servicePanel(n){
+let [code,name,desc]=nodes[n],qs=serviceTickets(n);
+let html='<h2>'+code+' · '+name+'</h2><div class="netmeta">'+desc+'</div>';
+if(n===0)return html+'<div class="devHead">Линии до отделов</div>'+depts.map((dept,d)=>btn('node:d'+d,led(loopIn(d)?'amber':'')+sw(d)+' · '+dept+ic('arrow',15),'uplink')).join('');
+if(n===1)html+=control('dns',0,'Остановлена','Запущена');
+if(n===5)html+=control('wifi',7,'Отключено','Включено');
+if(!qs.length)html+='<div class="report note">'+ic('check',16)+'Нет активных сбоев</div>';
+for(let q of qs){
+let a=cases[q.id];html+=related([q])+'<p class="sub">'+people[q.who].name+' · '+pc(q.who)+'</p>';
+if(q.checked)html+='<div class="report note">'+a.obs+'</div>';
+if(!['dns','share','wifi'].includes(q.id))html+=q.checked?control(q.id,q.who,'Требует внимания',''):btn('probe:'+q.n,ic('glass',16)+a.test+mins(5),'action')
+}
+return html
+}
+function led(status){return '<span class="led '+status+'"></span>'}
+function mapNode(key,icon,title,sub,status){
+return btn('node:'+key,'<span>'+ic(icon,17)+led(status)+'</span><b>'+title+'</b><small>'+sub+'</small>','unit'+(focus===key?' picked':''))
+}
+function networkView(){
+let type=focus[0],n=+focus.slice(1);
+let inspect=type==='p'?pcPanel(n):type==='d'?deptPanel(n):servicePanel(n);
+return '<div class="mapdesk"><section class="frame topology"><div class="listCap"><h2>Карта сети</h2><span>office.test · 30 ПК</span></div>'+
+'<div class="legend">'+led('')+'В сети '+led('amber')+'Проверить '+led('red')+'Нет связи</div>'+
+'<div class="rootnode">'+btn('node:s0',ic('network',18)+'CORE · Ядро сети','rootbtn')+'</div>'+
+'<div class="busrow servers">'+nodes.slice(1,8).map(([code],j)=>mapNode('s'+(j+1),'server',code,'',serviceTickets(j+1).length?'amber':'')).join('')+'</div>'+
+'<div class="devHead">Коммутаторы отделов</div><div class="busrow switches">'+depts.map((d,k)=>mapNode('d'+k,'network',sw(k),d,loopIn(k)?'amber':members(k).some(i=>statusOf(i))?'amber':'')).join('')+'</div>'+
+'<div class="devHead">Доменные ПК · '+depts[branch]+' · '+sw(branch)+'</div><div class="pcrow" style="--count:'+members(branch).length+';--slot:'+branch+'">'+members(branch).map(i=>mapNode('p'+i,'pc',pc(i),people[i].name.split(' ')[1],statusOf(i))).join('')+'</div>'+
+'<div class="finder"><label for="host">Открыть любой ПК</label><select id="host"><option value="">Выбери сотрудника</option>'+people.map((p,i)=>'<option value="p'+i+'">'+pc(i)+' · '+p.name+'</option>').join('')+'</select></div></section><aside id="inspect" class="frame">'+inspect+'</aside></div>'
+}
+function requestWire(id,i){
+if(state.job)return tell('Сначала заверши текущую работу кнопкой «Дальше»');
+const q=fault(id,i),[name,on,off]=controls[id],act=q?on:off;
+if(!act)return;
+const host=scope(id,i),node=host[0]==='p'?pc(i):host[0]==='d'?sw(deptOf(i)):nodes[cases[id].sys][0];
+modal(node+' · '+name,'<p>'+act+' · '+duration(id)+' мин</p><p class="sub">Изменение вступит в силу после завершения работы.</p>'+btn('apply:'+id+'-'+i,ic('tool',17)+act,'action primary')+btn('close','Отмена','action'))
+}
+function networkAction(a,arg){
+if(a==='node')locate(arg);
+if(a==='empty')tell('Порт свободен');
+if(a==='cable'){
+let [n,j]=arg.split('-').map(Number),q=state.queue.find(x=>x.n===n);
+if(q&&q.ports.includes(j))requestWire('loop',q.who)
+}
+if(a==='probe'){
+if(state.job)return tell('Сначала заверши текущую работу');
+state.sel=+arg;act('test')
+}
+if(a==='wire'||a==='apply'){
+let [id,who]=arg.split('-'),i=+who;
+if(a==='wire')requestWire(id,i);
+else{dlg.close();const q=fault(id,i);startJob({kind:'wire',id,who:i,n:q?.n||0,label:controls[id][q?1:2]+' · '+controls[id][0]},duration(id))}
+}
+}
+
+const key='adminskaya-v02';
 let state,tab='tickets',speed=0,frame=0,canSave=true,noticeTimer;
-const init=()=>({awards:[],day:1,min:0,stress:18,solved:0,total:0,miss:0,rests:0,next:36,queue:[],history:[],sel:1,num:0,deck:[],cool:0,lastWho:6});
+const init=()=>({awards:[],day:1,min:0,stress:18,solved:0,total:0,miss:0,rests:0,job:null,scripted:true,next:12,queue:[],history:[],sel:1,num:0,deck:[],cool:0,lastWho:6});
 const pick=xs=>xs[Math.floor(Math.random()*xs.length)];
 const clock=m=>String(9+Math.floor(m/60)).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0');
 const days=['Пн','Вт','Ср','Чт','Пт'];
@@ -455,23 +684,25 @@ state.history.length=Math.min(150,state.history.length);
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{if(canSave)tell('Автосохранение недоступно в этом браузере');canSave=false}}
 function fresh(){
 state=init();log('Первая смена','Ты один за весь ИТ-отдел. Разбери очередь до 18:00. Время можно поставить на паузу.');
-addTicket('dns',0);addTicket('printer',1);addTicket('share',2);state.sel=1;tab='tickets';save()
+addTicket('usb',3);addTicket('dns',0);addTicket('share',2);focus='p3';branch=deptOf(3);state.sel=1;tab='tickets';save()
 }
 function addTicket(id,i){
-if(state.queue.some(q=>q.id===id))return false;
+if(state.queue.some(q=>q.id===id&&(i===undefined||same(q,id,i))))return false;
 if(i===undefined){
 const ids=people.map((_,x)=>x).filter(x=>!state.queue.some(q=>q.who===x));
-i=pick(ids.filter(x=>x!==state.lastWho));state.lastWho=i;
+i=pick(ids.filter(x=>x!==state.lastWho))??pick(ids)??pick(people.map((_,x)=>x));state.lastWho=i;
 }
 const n=++state.num;
 const q={id,n,who:i,age:0,asked:false,checked:false,wrong:[],slot:Math.floor(Math.random()*3),day:state.day,time:clock(state.min)};
+if(id==='loop')q.ports=pick([[9,10],[9,11],[10,11]]);
 state.queue.push(q);if(!open())state.sel=n;
 log('№'+n+' · '+cases[id].title,people[i].name+' — '+cases[id].msg,'new');
 return true
 }
 function generate(){
+if(state.scripted){state.scripted=false;addTicket('loop',4);tell('Новая заявка · '+cases.loop.title);return}
 const pool=Object.keys(cases).filter(id=>!['share','dns'].includes(id));
-const free=id=>!state.queue.some(q=>q.id===id);
+const free=id=>!state.queue.some(q=>q.id===id)&&state.job?.id!==id;
 let ids=pool.filter(x=>free(x)&&!state.deck.includes(x));
 if(!ids.length){state.deck=[];ids=pool.filter(free)}
 if(!ids.length)return;
@@ -491,8 +722,9 @@ for(const q of state.queue){
 q.age++;
 if(q.age===people[q.who].patience){
 const p=people[q.who],msg=['Уже можно? А сейчас? А если я постою рядом?','Моя заявка уже достаточно взрослая, чтобы завести собственную заявку.','На всякий случай напомню о своей проблеме.','Перепроверяю каждые пять минут. Всё ещё не работает.','Я пока сам попробую. Где тут у вас настройки?'][q.who%5];
-q.reminder=msg;log('№'+q.n+' · '+p.name,msg);changed=true
+q.reminder=msg;tell(p.name+' · '+msg);log('№'+q.n+' · '+p.name,msg);changed=true
 }}
+if(state.job)state.job.left--;
 if(state.min>=state.next&&state.min<=500){generate();changed=true;state.next=state.min+pick([39,43,48,53])}
 }
 return changed
@@ -511,7 +743,7 @@ state.awards.push(i);log('Достижение «'+prizes[i][0]+'»',prizes[i][1
 return ' ★ Достижение «'+prizes[i][0]+'»'
 }
 function act(cmd,index){
-const q=open(),s=state;if(!q||s.min>=540)return;
+const q=open(),s=state;if(s.job)return tell('Сначала заверши текущую работу');if(!q||s.min>=540)return;
 const item=cases[q.id],name=people[q.who].name;
 if(cmd==='ask'||cmd==='test'){
 let ask=cmd==='ask';if(q[ask?'asked':'checked'])return;
@@ -519,29 +751,48 @@ q[ask?'asked':'checked']=true;
 log('№'+q.n+' · '+(ask?name:item.test),ask?item.reply:item.obs);
 advance(ask?3:5);if(s.min>=540)speed=0;update();if(s.min===540)summary();return
 }
-if(q.wrong.includes(index))return;
-const cost=s.stress>=75?15:10;
+if(manualIds.includes(q.id)||q.wrong.includes(index))return;
+startJob({kind:'choice',id:q.id,who:q.who,n:q.n,index,label:choices(q)[index][0]},duration('choice'))
+}
+function duration(id){return (({keys:2,mouse:2,lan:3,usb:4,loop:6,quiet:3,monitor:3,dns:5,wifi:4,time:4,printer:5})[id]||10)+(state.stress>=75?5:0)}
+function startJob(j,len){
+if(state.job||state.min>=540)return;
+state.job={...j,left:len,len};frame=0;mode='main';log('Начата работа · '+j.label,len+' мин');update();
+$('#task').scrollIntoView({block:'nearest'})
+}
+function finishJob(){
+const s=state,j=s.job;s.job=null;
+if(j.kind==='wire'&&!j.n){
+const ok=addTicket(j.id,j.who);
+if(ok&&j.id==='dns')addTicket('share',2);
+let msg=controls[j.id][3];let extra='Новая заявка · '+cases[j.id].title;
+s.miss++;changeStress(7);log(j.label,msg+' '+extra,'bad');extra+=prize(0);if(s.miss>=3)extra+=prize(2);
+update();outcome('Теперь есть чем заняться',msg,extra,false);return
+}
+const q=s.queue.find(x=>x.n===j.n);
+if(!q){update();return}
+const item=cases[q.id],name=people[q.who].name,index=j.kind==='wire'?q.slot:j.index;
 let title,body,ok=index===q.slot,extra='';
 if(ok){
-const affected=['dns','share'].includes(q.id)?['dns','share']:[q.id];
-const fixed=s.queue.filter(x=>affected.includes(x.id));
-s.queue=s.queue.filter(x=>!affected.includes(x.id));s.solved+=fixed.length;s.total+=fixed.length;
+const affected=x=>same(x,q.id,q.who);
+const fixed=s.queue.filter(affected);
+s.queue=s.queue.filter(x=>!affected(x));s.solved+=fixed.length;s.total+=fixed.length;
 const hot=s.stress>=75;changeStress(-8*fixed.length);
 title=fixed.length===2?'Две заявки одним махом!':'Заявка №'+q.n+' закрыта';
 body=item.why;extra=fixed.length===2?'1С открывается, склад снова видит «Отгрузки».':'«Спасибо, всё работает!» — '+name;
-s.sel=s.queue[0]?.n||0;
+if(!open())s.sel=s.queue[0]?.n||0;if(q.id==='lan'&&loopIn(deptOf(q.who)))extra='Линк восстановлен, но в отделе всё ещё теряются пакеты. Проверь коммутатор.';if(q.id==='loop'&&members(deptOf(q.who)).some(i=>fault('lan',i)))extra='Петля устранена. В отделе остались отключённые линии.';
 log(title,item.fix+'. '+body,'ok');if(fixed.length===2)extra+=prize(1);if(hot)extra+=prize(4);if(s.total>=20)extra+=prize(5)
 }else{
-const [action,joke,follow]=choices(q)[index];q.wrong.push(index);s.miss++;changeStress(7);
+const [action,joke,follow]=choices(q)[index];s.sel=q.n;q.wrong.push(index);s.miss++;changeStress(7);
 title=['План был хороший…','Стало интереснее','Есть нюанс'][s.miss%3];
 body=joke;extra=follow&&addTicket(follow)?'Новая заявка · '+cases[follow].title:'Заявка остаётся в очереди. Попробуй другое решение.';
 log('№'+q.n+' · '+action,joke+' '+extra,'bad');if(extra.startsWith('Новая'))extra+=prize(0);if(s.miss>=3)extra+=prize(2);
 }
-advance(cost);if(s.min===540)speed=0;update();outcome(title,body,extra,ok);
+if(s.min===540)speed=0;update();outcome(title,body,extra,ok);
 }
 function choices(q){const a=cases[q.id],opts=[...a.errors];opts.splice(q.slot,0,[a.fix]);return opts}
 function rest(){
-if(state.min<state.cool||state.min>=540||state.stress<1)return;
+if(state.job||state.min<state.cool||state.min>=540||state.stress<1)return;
 const len=Math.min(10,540-state.min);advance(len);changeStress(-1.6*len);state.rests++;state.cool=state.min+40;
 const msg=pick(['Кот занял кресло. Теперь у тебя стоячее рабочее место.','Кофе загружен. Система просит печенье.','Десять минут без уведомлений. Кажется, ты слышал птиц.']);
 log('Перерыв',msg);tell(msg+(state.rests===3?prize(3):''));update();if(state.min===540)summary()
@@ -549,18 +800,37 @@ log('Перерыв',msg);tell(msg+(state.rests===3?prize(3):''));update();if(st
 function nextDay(){
 const s=state;s.day++;s.min=0;s.next=38;s.cool=s.solved=s.miss=s.rests=0;changeStress(-35);
 log('День '+s.day,'Начало новой смены. В очереди со вчерашнего дня — '+s.queue.length+'.');
-if(!s.queue.length){if(s.day%3===0){addTicket('dns',0);addTicket('share',2)}else generate()}
+if(!s.queue.length){if(s.day%3===0&&s.job?.id!=='dns'){addTicket('dns',0);addTicket('share',2)}else generate()}
 if(s.queue.length<2)generate();speed=0;tab='tickets';update();
 }
 function update(){save();render();hud()}
 function changeSpeed(n){speed=n;frame=0;hud()}
+function nextEvent(){
+const s=state,candidates=[[540,'Конец дня']];
+if(s.job)candidates.unshift([s.min+s.job.left,'Завершение работы']);
+if(s.next<=500)candidates.push([s.next,'Новая заявка']);
+for(const q of s.queue){
+const left=people[q.who].patience-q.age;
+if(left>0)candidates.push([s.min+left,'Напоминание №'+q.n])
+}
+return candidates.sort((a,b)=>a[0]-b[0])[0]
+}
+function jump(){
+if(state.min>=540)return;
+speed=0;frame=0;
+const [at]=nextEvent();advance(at-state.min);
+if(state.job?.left===0){finishJob();return}
+update();if(state.min===540)summary()
+}
 function tick(){
 if(!speed||document.hidden||$('#modal').open||state.min>=540)return;
 frame+=speed;
-if(frame>=8){frame-=8;let changed=advance(1);if(state.min===540){speed=0;summary()}save();hud();if(changed)render()}
+if(frame>=8){frame-=8;let changed=advance(1);if(state.job?.left===0){finishJob();return}if(state.min===540){speed=0;summary()}save();hud();if(changed)render()}
 }
 
 const paths={
+pc:'M2 4h20v13H2zM12 17v4m-5 0h10',
+jump:'M5 5v14l10-7zM19 5v14',
 sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
 pause:'M8 5v14m8-14v14',play:'M6 4v16l13-8Z',music:'M9 17V5l12-3v12M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M21 14a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0',
 help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 2.8q-1 .4-1 2M12 17h.01',
@@ -582,21 +852,24 @@ function ic(x,z=19){return '<svg class="icon '+x+'" width="'+z+'" height="'+z+'"
 const btn=(a,t,cl='',title='')=>'<button class="'+cl+'" data-do="'+a+'" '+(title?'title="'+title+'" aria-label="'+title+'"':'')+'>'+t+'</button>';
 const ava=i=>'<span class="ava av'+i%5+'">'+face(i)+'</span>';
 const mins=n=>'<small>'+ic('clock',14)+n+' мин</small>';
-const labels={tickets:'Заявки',users:'Сотрудники',network:'Сеть',log:'Журнал'};
-const badge=q=>'<span class="badge p'+cases[q.id].prio+'">'+['Низкий','Средний','Срочно'][cases[q.id].prio]+'</span>';
+const labels={tickets:'Заявки',users:'Сотрудники',network:'Карта сети',log:'Журнал'};
+const badge=q=>state.job?.n===q.n?'<span class="badge p0">В работе</span>':'<span class="badge p'+cases[q.id].prio+'">'+['Низкий','Средний','Срочно'][cases[q.id].prio]+'</span>';
 const printer=()=>state.queue.map(q=>{
 let p=people[q.who],a=cases[q.id];
 return btn('sel:'+q.n,ava(q.who)+'<span class="subject"><strong>'+a.title+'</strong><span>'+p.name+'</span></span><span class="end">'+badge(q)+'<small>'+(q.reminder?'! ':'')+(q.day===state.day?q.time:'День '+q.day)+'</small></span>','ticket'+(state.sel===q.n?' active':''))
 }).join('');
 let mode='main',filter='',after='',freezeArt=false;
 function details(){
-const q=open();if(!q)return '<div class="blank">'+ic('check',48)+'<h2>Очередь пуста</h2><p>Кот разрешает перемотать время.</p>'+btn('skip',state.next<=500?'К следующей заявке':'Завершить день','primary')+'</div>';
+const q=open();if(!q&&state.job)return '<div class="blank"><h2>Работа ещё идёт</h2>'+btn('skip','К событию · '+clock(nextEvent()[0]),'action primary')+'</div>';if(!q)return '<div class="blank">'+ic('check',48)+'<h2>Очередь пуста</h2><p>Кот разрешает перемотать время.</p>'+btn('skip',state.next<=500?'К следующей заявке':'Завершить день','primary')+'</div>';
 const a=cases[q.id],p=people[q.who],slow=state.stress>=75;
 let s='<div class="detailTitle"><h2><span>№'+String(q.n).padStart(3,'0')+'</span> '+a.title+'</h2>'+btn('hint',ic('bulb',17)+'Подсказка','hint')+'</div>'+
 '<div class="quote"><div class="person">'+ava(q.who)+'<div><b>'+p.name+'</b><small>'+p.role+' · '+p.dept+'</small></div></div><p>'+a.msg+'</p></div>';
 if(q.reminder)s+='<div class="report warn">'+q.reminder+'</div>';
 if(q.asked)s+='<div class="report">'+ic('chat',17)+'<span>'+a.reply+'</span></div>';
 if(q.checked)s+='<div class="report note">'+ic('glass',17)+'<span>'+a.obs+'</span></div>';
+s+='<div class="fromticket">'+btn('node:p'+q.who,ic('pc',16)+pc(q.who)+' · Рабочее место','link')+
+(scope(q.id,q.who)[0]==='s'?btn('node:s'+a.sys,ic('server',16)+nodes[a.sys][0],'link'):btn('node:d'+deptOf(q.who),ic('network',16)+sw(deptOf(q.who)),'link'))+'</div>';
+if(state.job)return s+'<div class="report note">'+ic('clock',16)+'Идёт работа. Можно осматривать сеть или перейти к следующему событию.</div>'+btn('skip',ic('jump',16)+'К событию · '+clock(nextEvent()[0]),'action primary');
 if(slow)s+='<div id="slow" class="report warn">Высокий стресс · +5 мин на решение</div>';
 if(mode==='fix'){
 s+='<div class="caption">'+btn('back',ic('back',16)+'Назад','plain')+'<b>Выбери решение</b></div>';
@@ -605,11 +878,13 @@ choices(q).forEach(([f],i)=>{s+=q.wrong.includes(i)?'<div class="failed">'+ic('c
 s+='<div class="caption"><b>Твои действия</b></div>';
 if(!q.asked)s+=btn('ask',ic('chat')+'Уточнить у сотрудника'+mins(3),'action');
 if(!q.checked)s+=btn('test',ic('glass')+a.test+mins(5),'action');
-s+=btn('choose',ic('tool')+'Выбрать решение'+ic('arrow',17),'action primary')
+if(manualIds.includes(q.id))s+=btn('node:'+scope(q.id,q.who),ic('network')+(q.id==='loop'?'Открыть коммутатор':'Осмотреть устройства ПК')+ic('arrow',17),'action primary');
+else s+=btn('choose',ic('tool')+'Выбрать решение'+ic('arrow',17),'action primary')
 }
 return s
 }
 function render(){
+document.body.classList.toggle('onmap',tab==='network');
 $('nav').innerHTML=Object.entries(labels).map(([k,v])=>btn('tab:'+k,ic(k)+v+(k==='tickets'?'<em>'+state.queue.length+'</em>':''),tab===k?'chosen':'')).join('');
 let h='';const savedScroll=$('.list')?.scrollTop||0;
 if(tab==='tickets'){
@@ -619,14 +894,10 @@ if(tab==='users'){
 h='<section class="frame sheet"><div class="listCap"><h2>Сотрудники · 30</h2><select aria-label="Отдел" id="filter">'+['Все отделы',...new Set(people.map(p=>p.dept))].map(x=>'<option '+(x===filter?'selected':'')+'>'+x+'</option>').join('')+'</select></div><div class="grid">'+people.map((p,i)=>{
 if(filter&&filter!=='Все отделы'&&p.dept!==filter)return '';
 const q=state.queue.find(x=>x.who===i);
-return '<div class="card"><div class="person">'+ava(i)+'<div><b>'+p.name+'</b><small>'+p.role+' · '+p.dept+'</small></div></div><div class="sub">'+p.trait+' · ИТ '+p.level+'/5</div>'+(q?btn('sel:'+q.n,'№'+q.n+' · '+cases[q.id].title,'link'):'')+'</div>'
+return '<div class="card"><div class="person">'+ava(i)+'<div><b>'+p.name+'</b><small>'+p.role+' · '+p.dept+'</small></div></div><div class="sub">'+p.trait+' · ИТ '+p.level+'/5</div>'+btn('node:p'+i,ic('pc',15)+pc(i),'link')+(q?btn('sel:'+q.n,'№'+q.n+' · '+cases[q.id].title,'link'):'')+'</div>'
 }).join('')+'</div></section>'
 }
-if(tab==='network'){
-h='<section class="frame sheet"><h2>Сеть компании</h2><p class="muted">Состояние сервисов по открытым заявкам. Проведи проверку в заявке, чтобы увидеть результат здесь.</p><div class="grid">'+nodes.map(([code,name,desc],i)=>{
-const qs=state.queue.filter(q=>cases[q.id].sys===i),known=qs.find(q=>q.checked);
-return '<div class="card"><div class="person">'+ic('server')+'<b>'+code+'</b><span class="led '+(qs.length?(known?'red':'amber'):'')+'"></span></div><h3>'+name+'</h3><div class="sub">'+desc+'</div>'+(known?'<p>'+cases[known.id].obs+'</p>':'')+qs.map(q=>btn('sel:'+q.n,'№'+q.n+' · '+cases[q.id].title,'link')).join('')+'</div>'}).join('')+'</div></section>'
-}
+if(tab==='network')h=networkView();
 if(tab==='log')h='<section class="frame sheet"><div class="listCap"><h2>Журнал смены</h2>'+btn('awards','★ Достижения · '+state.awards.length+'/'+prizes.length,'hint')+'</div>'+state.history.map(e=>'<div class="entry '+e.type+'"><small>День '+e.day+' · '+e.time+'</small><div><b>'+e.title+'</b><p>'+e.body+'</p></div></div>').join('')+'</section>';
 $('#workspace').innerHTML=h;if($('.list'))$('.list').scrollTop=savedScroll;
 }
@@ -634,6 +905,13 @@ function musicLabel(){$('#music').innerHTML=ic('music')+'<span>'+(playing?songs[
 function hud(){
 let s=state,v=Math.floor(s.stress),p=pressure(),n=s.queue.length;
 $('#time').textContent=clock(s.min);
+const [at,event]=nextEvent(),j=s.job;
+$('#jump').innerHTML=ic('jump',16)+'<span>Дальше</span> '+clock(at);
+$('#jump').title=event+' · '+clock(at)+' (N)';
+$('#jump').setAttribute('aria-label','Перейти к событию · '+event+' '+clock(at));
+const finish=j?s.min+j.left:0;
+$('#task').innerHTML=j?'<section class="workbar"><div><b>'+ic('tool',17)+(j.n?'№'+j.n+' · ':'')+j.label+'</b><small>Осталось '+j.left+' мин · Финиш '+(finish>540?'завтра в '+clock(finish-540):'в '+clock(finish))+'</small><progress value="'+(j.len-j.left)+'" max="'+j.len+'"></progress></div>'+btn('skip',ic('jump',16)+event+' · '+clock(at),'primary')+'</section>':'';
+
 $('#cal').innerHTML=ic('sun',21)+'День '+s.day+' · '+days[(s.day-1)%5];
 $('#speeds').innerHTML=[0,1,2,4].map((x,i)=>btn('speed:'+x,x<2?ic(x?'play':'pause',16):'×'+x,x===speed?'on':'',['Пауза (пробел)','Играть (пробел)','Вдвое быстрее','Вчетверо быстрее'][i])).join('');
 $('#percent').textContent=v+'%';
@@ -642,7 +920,7 @@ $('#meter').style.setProperty('--color',v<45?'#5ad6ae':v<75?'#ffbf57':'#ff776c')
 $('#meter').style.setProperty('--level',v+'%');
 $('#trend').textContent=(v<25?'Всё спокойно':v<50?'Рабочий ритм':v<75?'Пора передохнуть':'Руки дрожат')+' · '+(p>0?'+'+(Math.round(p*100)/10).toFixed(1).replace('.',',')+'% за 10 мин':p<0?'стресс снижается':'стресс стабилен');
 let wait=s.cool-s.min;
-$('#coffee').disabled=wait>0||s.stress<1||s.min>=540;
+$('#coffee').disabled=!!s.job||wait>0||s.stress<1||s.min>=540;
 $('#coffee').innerHTML=ic('coffee',18)+(wait>0?'Перерыв через '+wait+' мин':'Выпить кофе')+(wait>0?'':mins(Math.min(10,540-s.min)));
 $('#coffee').title='Снижает стресс на 16 пунктов за 10 минут. Пока ты отдыхаешь, очередь живёт своей жизнью.';
 $('#score').innerHTML=ic('check',17)+'Решено за день <b>'+s.solved+'</b>';
@@ -654,35 +932,36 @@ dlg.dataset.locked=lock?'1':'0';if(!dlg.open)dlg.showModal()
 }
 function outcome(title,body,extra,ok){
 mode='main';render();
-modal(title,'<div class="result '+(ok?'win':'oops')+'">'+body+'</div><p>'+extra.replaceAll(' ★','<br>★')+'</p>'+btn('close',state.min===540?'Итоги дня':ok?'К очереди':'Попробовать ещё','action primary'))
+modal(title,'<div class="result '+(ok?'win':'oops')+'">'+body+'</div><p>'+extra.replaceAll(' ★','<br>★')+'</p>'+btn('close',state.min===540?'Итоги дня':tab==='network'?'К карте':ok?'К очереди':'Попробовать ещё','action primary')+(state.min<540?btn('afterskip',ic('jump',16)+'К следующему событию · '+clock(nextEvent()[0]),'action') :''))
 }
 function summary(){
 speed=0;hud();const s=state;
-modal('Итоги дня '+s.day,'<div class="result win">'+(s.queue.length===0?'В 18:00 все ушли домой. Даже проблемы.':s.queue.length<=3?'Вечер прошёл тихо. Из-под двери иногда просовывают заявки.':'Заявки решили переночевать в офисе. Завтра встретят тебя у входа.')+'</div><p>Решено за смену — '+s.solved+'<br>Неудачных решений — '+s.miss+'<br>Перерывов — '+s.rests+'<br>Стресс к вечеру — '+Math.round(s.stress)+'%</p><p>На завтра перейдёт '+s.queue.length+' '+plural(s.queue.length,'заявка','заявки','заявок')+'. За ночь стресс снизится на 35 пунктов.</p>'+btn('next','Начать следующий день','action primary'),true)
+modal('Итоги дня '+s.day,'<div class="result win">'+(s.queue.length===0?'В 18:00 все ушли домой. Даже проблемы.':s.queue.length<=3?'Вечер прошёл тихо. Из-под двери иногда просовывают заявки.':'Заявки решили переночевать в офисе. Завтра встретят тебя у входа.')+'</div><p>Решено за смену — '+s.solved+'<br>Неудачных решений — '+s.miss+'<br>Перерывов — '+s.rests+'<br>Стресс к вечеру — '+Math.round(s.stress)+'%</p>'+(s.job?'<p>Работа «'+s.job.label+'» продолжится завтра. Осталось '+s.job.left+' мин.</p>':'')+'<p>На завтра перейдёт '+s.queue.length+' '+plural(s.queue.length,'заявка','заявки','заявок')+'. За ночь стресс снизится на 35 пунктов.</p>'+btn('next','Начать следующий день','action primary'),true)
 }
 function musicPanel(){
 modal('Музыка',songs.map((s,i)=>btn('song:'+i,ic(playing&&i===track?'pause':'play',16)+s.title+'<small>'+s.style+'</small>','action'+(playing&&i===track?' selected':''))).join('')+'<label>Громкость <input id="volume" type="range" min="0" max="100" value="'+volume+'"><span id="vol">'+volume+'%</span></label>')
 }
 function help(){
-modal('Как играть','<p>Ты единственный админ в компании из 30 человек. Смена идёт с 09:00 до 18:00. Постарайся разобрать очередь до вечера.</p><h3>Время</h3><p>Нажми ▶ или пробел. На обычной скорости минута идёт две секунды. На паузе время тратят только твои действия. При открытом диалоге часы стоят.</p><h3>Заявки</h3><p>Уточни детали, проверь сервис и выбери решение. Иногда у разных проблем общая причина. Ошибки могут вызвать новые сбои. Подсказка всегда бесплатна.</p><h3>Стресс</h3><p>С третьей заявки стресс растёт. Напоминания от заждавшихся коллег ускоряют рост. При 75% ремонт займёт 15 минут вместо 10. Успех снимает 8 пунктов за заявку, ошибка добавляет 7. Кофе снимает 16 за 10 минут, очередь в это время растёт как обычно.</p>'+btn('close','Понятно','action primary'))
+modal('Как играть','<p>Ты единственный админ в компании из 30 человек. Смена идёт с 09:00 до 18:00. Постарайся разобрать очередь до вечера.</p><h3>Время</h3><p>Нажми ▶ или пробел. На обычной скорости минута идёт две секунды. После выбора решения начнётся работа. Нажми «Дальше» или N, чтобы перейти к ближайшей заявке, напоминанию, завершению работы или концу дня. Кнопка снова поставит время на паузу. Опрос, проверка и кофе тратят время сразу. При открытом диалоге часы стоят.</p><h3>Карта сети</h3><p>Открой ПК из заявки или выбери коммутатор отдела и нужный компьютер на карте. Проверь устройства и порты. Действия меняют состояние сети. Отключишь исправное устройство — получишь новую заявку. Для части инцидентов ремонт доступен только на карте.</p><h3>Заявки</h3><p>Уточни детали, проверь сервис и выбери решение. Иногда у разных проблем общая причина. Ошибки могут вызвать новые сбои. Подсказка всегда бесплатна.</p><h3>Стресс</h3><p>С третьей заявки стресс растёт. Напоминания от заждавшихся коллег ускоряют рост. При 75% ремонт займёт на 5 минут дольше. Успех снимает 8 пунктов за заявку, ошибка добавляет 7. Кофе снимает 16 за 10 минут, очередь в это время растёт как обычно.</p>'+btn('close','Понятно','action primary'))
 }
-function settings(){modal('Настройки','<p>'+(canSave?'Игра автоматически сохраняется в этом браузере. При переносе файла сохранение может остаться на старом месте.':'Браузер запретил автосохранение. Игра доступна до закрытия страницы.')+'</p><p>Все данные вымышлены. Игра работает без подключения к сети.</p>'+btn('art',freezeArt?'Включить анимацию':'Выключить анимацию','action')+btn('reset','Начать заново','action'))}
+function settings(){modal('Настройки','<p>'+(canSave?'Версия 0.2. Игра автоматически сохраняется в этом браузере. При переносе файла сохранение может остаться на старом месте.':'Браузер запретил автосохранение. Игра доступна до закрытия страницы.')+'</p><p>Все данные вымышлены. Игра работает без подключения к сети.</p>'+btn('art',freezeArt?'Включить анимацию':'Выключить анимацию','action')+btn('reset','Начать заново','action'))}
 function closeDialog(){dlg.close();if(state.min>=540)summary()}
 dlg.oncancel=e=>{e.preventDefault();if(dlg.dataset.locked!=='1')closeDialog()};
 dlg.onclick=e=>{if(e.target===dlg&&dlg.dataset.locked!=='1'){let R=dlg.getBoundingClientRect();if(e.clientX<R.left||e.clientX>R.right||e.clientY<R.top||e.clientY>R.bottom)closeDialog()}};
-document.onchange=e=>{if(e.target.id==='filter'){filter=e.target.value;render()}};
+document.onchange=e=>{if(e.target.id==='host'&&e.target.value)locate(e.target.value);if(e.target.id==='filter'){filter=e.target.value;render()}};
 document.oninput=e=>{if(e.target.id==='volume')loud(e.target.value)};
-document.onkeydown=e=>{if(e.code==='Space'&&!e.repeat&&!dlg.open&&!['INPUT','SELECT'].includes(e.target.tagName)&&!(e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))){e.preventDefault();changeSpeed(speed?0:1)}};
+document.onkeydown=e=>{if(e.code==='KeyN'&&!e.repeat&&!dlg.open&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.target.tagName!=='SELECT'){e.preventDefault();jump();return}if(e.code==='Space'&&!e.repeat&&!dlg.open&&!['INPUT','SELECT'].includes(e.target.tagName)&&!(e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))){e.preventDefault();changeSpeed(speed?0:1)}};
 document.onclick=e=>{
 let b=e.target.closest('[data-do]');if(!b||b.disabled)return;
 let [a,arg]=b.dataset.do.split(':'),n=+arg;
 if(a==='close')closeDialog();
-if(a==='skip'&&!state.queue.length){speed=0;advance((state.next<=500?state.next:540)-state.min);update();if(state.min===540)summary()}
+if(a==='skip')jump();if(a==='afterskip'){dlg.close();jump()}
+networkAction(a,arg);
 if(a==='awards')modal('Достижения',prizes.map(([t,d],i)=>'<div class="card prize '+(state.awards.includes(i)?'win':'')+'"><b>'+(state.awards.includes(i)?'★ ':'☆ ')+t+'</b><div class="sub">'+d+'</div></div>').join(''));
 if(a==='speed')changeSpeed(n);
 if(a==='tab'||a==='sel'){
 tab=a==='sel'?'tickets':arg;mode='main';
-if(a==='sel'){state.sel=n;save()}render();
+if(a==='sel'){state.sel=n;save()}render();if(tab==='network')window.scrollTo(0,0);
 if(a==='sel'&&innerWidth>=760)$('.ticket.active')?.scrollIntoView({block:'nearest'});if(a==='sel'&&innerWidth<760)$('article').scrollIntoView({block:'start'})
 }
 if(a==='choose'||a==='back'){mode=a==='choose'?'fix':'main';render()}
