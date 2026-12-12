@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Админская v0.2 · Симулятор ИТ-отдела</title><!-- Rubik
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Админская v0.3 · Симулятор ИТ-отдела</title><!-- Rubik
 Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik) Rubik-Italic[wght].ttf: Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -310,6 +310,36 @@ progress{display:block;width:100%;margin-top:8px;height:7px;accent-color:#258265
 @media(min-width:1091px){
 .switches:after{top:auto;bottom:calc(100% - 2px);left:-10px;height:118px;width:calc(10px + (100% - 36px)/14);border:2px solid #9893ae;border-right:0;border-radius:4px 0 0 4px;box-sizing:border-box}
 }
+.cinema{width:min(720px,94%)}#movie{object-fit:contain;position:static;aspect-ratio:256/114;height:auto;border:var(--bold);border-radius:8px}#subtitle{min-height:3em}
+#music{max-width:170px;white-space:nowrap}
+.onmap header{z-index:10}
+.catalog,.inspectbar button,.checks button{border:1px solid #b1a7ce;background:#f5f2ff;color:#4a3a8b;font-size:13px;font-weight:550;padding:7px 10px}
+.catalog:hover,.inspectbar button:hover,.checks button:hover{background:#e2d9ff}
+.inspectbar,.checks{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.inspectbar button{flex-grow:1;font-size:12px}
+.operations{margin:12px 0;border-radius:8px;background:#f3f1fa;padding:10px}
+.operations summary{cursor:pointer;font-size:14px;font-weight:550}
+.operations button{font-size:13px;padding:8px;min-height:34px}
+.lab{padding:22px}
+.endpoints{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:end}
+.endpoints label{align-items:stretch;display:flex;flex-direction:column;gap:5px;margin:0;font-size:13px;min-width:0;color:#685d83}
+.endpoints select{background:#f4f3fc;border:1px solid #9a94b4;color:var(--ink);font-size:14px;min-width:0}
+.checks{margin:18px 0 12px}
+.checks button{padding:9px 16px}
+.checks .chosen{background:var(--pur);color:white;border-color:var(--ink)}
+.term{border-radius:12px;background:#27253e;color:#eeeafd;overflow:hidden}
+.terminalBar{display:flex;padding:7px 19px;justify-content:space-between;align-items:center;color:#e8e4ff;background:#413c61;font-size:14px}
+.terminalBar button{background:transparent;color:#eeeafd}
+#resultset{max-height:48vh;min-height:220px;overflow:auto;padding:0 18px;font:14px/1.45 Consolas,monospace}
+#resultset p{padding:16px 0}
+.run{padding:14px 0;border-bottom:1px solid #575275}
+.run b{color:#8ce4c7}
+.run pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:5px 0 0}
+@media(min-width:1091px){.servers{grid-template-columns:repeat(8,minmax(0,1fr))}.servers:before{left:calc((100% - 42px)/16);right:calc((100% - 42px)/16)}.switches:after{width:calc(10px + (100% - 36px)/14);height:118px}}
+@media(max-width:1130px){nav button{padding:7px 9px}#music span{display:none}}
+@media(max-width:960px){#score{display:none}}
+@media(max-width:759px){nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:0}nav button{font-size:10px;padding:8px 0}.lab{padding:14px}.endpoints{grid-template-columns:minmax(0,1fr) 40px;gap:8px}.endpoints label:last-child{grid-row:2}.endpoints .square{grid-row:1/3;grid-column:2;align-self:center}.checks button{padding:8px;flex:auto}.lab h2{font-size:16px}.lab .hint{white-space:nowrap}.catalog{font-size:12px}#resultset{font-size:12px;padding:0 12px}.inspectbar button{padding:6px}}
+@media(max-width:450px){nav button{font-size:9px}.top .tools{gap:4px}#music i{display:none}.brand{font-size:18px}.fromticket{gap:5px}}
 </style><body>
 <header><div class="wrap top">
 <div class="brand"><div id="logo"></div>Админская</div>
@@ -449,7 +479,7 @@ function schedule(){
 let s=songs[track],step=30/s.bpm,chip=track===1,air=track===2;
 if(when<audio.currentTime)when=audio.currentTime+.02;
 while(when<audio.currentTime+.3){
-let k=pos%8,bar=Math.floor(pos/8)%4,ch=s.chords[bar],t=when+(!track&&k%2?.04:0);
+if(track>=3){dread(when,pos,step);pos++;when+=step;continue}let k=pos%8,bar=Math.floor(pos/8)%4,ch=s.chords[bar],t=when+(!track&&k%2?.04:0);
 function note(n,d,g,w='sine',at=.015,delay=0){tone(440*2**((n-69)/12),t+delay,d*step,g,w,at)}
 if(k===0||k===4&&!air)note(ch[0]-(chip?0:12),air?12:4,.36,chip?'triangle':'sine',.04);
 if(!chip&&(!k||k===5&&!air))ch.slice(1).forEach((n,j)=>note(n,air?15:5,.093,'sine',air?.5:.045,j*.027));
@@ -469,6 +499,46 @@ musicLabel()
 }
 function chooseSong(i){if(playing)toggleMusic();track=i;toggleMusic()}
 function loud(n){volume=+n;if(playing)bus.gain.setTargetAtTime(volume/100,audio.currentTime,.015);$('#vol').textContent=n+'%'}
+songs.push({title:'Час пик',style:'Тёмный синт',bpm:94},{title:'Красная зона',style:'Тревога',bpm:136});
+let autoAudio=true,started=false;
+function stressTrack(v){return v>=95?4:v>=75?3:v>=45?1:v>=20?0:2}
+function syncAudio(){
+if(!started||!autoAudio)return;
+let n=stressTrack(state.stress);if(n!==track||!playing)chooseSong(n)
+}
+function prime(){
+if(started)return;started=true;syncAudio()
+}
+document.addEventListener('click',prime,{capture:true});
+document.addEventListener('keydown',prime,{capture:true});
+function dread(t,b,step){
+const critical=track===4,base=[55,55,58.27,51.91][Math.floor(b/16)%4];
+if(b%8===0){
+tone(base,t,step*14,.32,'triangle',.38,base*.972);
+tone(2.01*base,t,step*13,.16,'sine',.42,base*1.94);
+tone(1.48*base,t,step*14,.14,'sine',.33,base*1.5)
+}
+if(!(b%4)){
+tone(108,t,.31,.4,'sine',.008,38);
+tone(94,t+.18,.245,.31,'sine',.012,42);
+tone(base/2,t,.68,.18,'triangle',.015)
+}
+if(!(b%2)||critical)tone(base*(b%8===7?2.12:2),t,step*.94,.098,'triangle',.009);
+if(b%8===4||critical&&b%4===2)tone(critical?790:438,t,step*3,.052,'sine',.055,critical?723:411);
+if(b%16===0){tone(critical?354:277,t,step*15,.051,'triangle',.95,critical?443:294);tone(critical?359:283,t,step*14,.029,'triangle',.94,critical?453:290)}
+if(critical&&b%2)tone(1950,t,.054,.02,'triangle',.005,590)
+}
+function musicPanel(){
+modal('Музыка',btn('autoplay',ic('heart',16)+'По уровню стресса'+(autoAudio?' · включено':''),'action'+(autoAudio?' selected':''))+'<p class="sub">От спокойного эмбиента до тревожного пульса. Выбери трек для ручного режима.</p>'+songs.map((s,i)=>btn('song:'+i,ic(playing&&i===track?'pause':'play',16)+s.title+'<small>'+s.style+'</small>','action'+(playing&&i===track?' selected':''))).join('')+'<label>Громкость <input id="volume" type="range" min="0" max="100" value="'+volume+'"><span id="vol">'+volume+'%</span></label>'+btn('hush',playing?'Выключить музыку':'Включить музыку','action'))
+}
+function audioActions(a,arg){
+if(!['song','hush','autoplay'].includes(a))return;
+if(a==='song'){autoAudio=false;if(+arg===track&&playing)toggleMusic();else chooseSong(+arg)}
+if(a==='hush'){autoAudio=false;toggleMusic()}
+if(a==='autoplay'){autoAudio=true;syncAudio()}
+musicPanel()
+}
+
 
 const people=`Светлана Орлова|Бухгалтер|Бухгалтерия|2
 Павел Котов|Менеджер|Продажи|3
@@ -512,8 +582,8 @@ const nodes=[
 ['PC','Рабочие места','Мониторы, звук и программы']];
 const cases={};
 function add(id,sys,prio,title,msg,reply,test,obs,fix,why,hint,...errors){cases[id]={id,sys,prio,title,msg,reply,test,obs,fix,why,hint,errors}}
-add('dns',1,2,'Опять зависла 1С','У меня 1С висит на входе. А мне сегодня зарплату начислять! Можно срочно?','У коллеги такая же история. И общая папка куда-то делась.','Проверить связь с 1С','APP-01 отвечает по адресу. При обращении по имени — тайм-аут. На DC-01 служба DNS остановлена.','Запустить DNS на DC-01','Служба DNS переводит имена в сетевые адреса. Без неё сотрудники потеряли доступ сразу к двум работающим серверам.','Сравни доступ по имени и по адресу. Где в сети хранятся имена?', ['Перезагрузить сервер 1С','Все вышли из 1С одновременно. В бухгалтерии это уже называют минутой молчания.','session'],['Переустановить клиент 1С','Свежая версия 1С теперь гораздо быстрее сообщает, что не может найти сервер.']);
-add('share',1,1,'Пропала общая папка','Не открывается папка «Отгрузки». Сегодня грузим по памяти?','У нас на всём складе так. А у бухгалтерии, говорят, и 1С лежит.','Проверить файловый сервер','FS-01 доступен по адресу, но имя не определяется. На DC-01 остановлена служба DNS.','Восстановить службу DNS','Клиенты не могли найти FS-01 по имени. Обе заявки закрываются одним исправлением на DC-01.','Обрати внимание на другие заявки. Что общего у 1С и общей папки?', ['Перезапустить FS-01','Папка не появилась. Зато появилась комиссия по поиску несохранённого отчёта.','lock'],['Пересоздать ярлык','На рабочем столе теперь два входа в одно и то же никуда.']);
+add('dns',1,2,'Опять зависла 1С','У меня 1С висит на входе. А мне сегодня зарплату начислять! Можно срочно?','У коллеги такая же история. И общая папка куда-то делась.','Проверить связь с 1С','На APP-01 не видно новых попыток входа. Приложение запущено, локальный клиент работает.','Запустить DNS на DC-01','Служба DNS переводит имена в сетевые адреса. Без неё сотрудники потеряли доступ сразу к двум работающим серверам.','Сравни доступ по имени и по адресу. Где в сети хранятся имена?', ['Перезагрузить сервер 1С','Все вышли из 1С одновременно. В бухгалтерии это уже называют минутой молчания.','session'],['Переустановить клиент 1С','Свежая версия 1С теперь гораздо быстрее сообщает, что не может найти сервер.']);
+add('share',1,1,'Пропала общая папка','Не открывается папка «Отгрузки». Сегодня грузим по памяти?','У нас на всём складе так. А у бухгалтерии, говорят, и 1С лежит.','Проверить файловый сервер','Хранилище смонтировано. В журнале FS-01 нет отказов доступа для этого пользователя.','Восстановить службу DNS','Клиенты не могли найти FS-01 по имени. Обе заявки закрываются одним исправлением на DC-01.','Обрати внимание на другие заявки. Что общего у 1С и общей папки?', ['Перезапустить FS-01','Папка не появилась. Зато появилась комиссия по поиску несохранённого отчёта.','lock'],['Пересоздать ярлык','На рабочем столе теперь два входа в одно и то же никуда.']);
 add('printer',4,1,'Принтер не печатает','Уже три раза отправляю договор на печать. В ответ тишина. А клиент уже здесь.','На экране принтера всё зелёное. Другие печатают без проблем.','Проверить очередь печати','Устройство доступно. На ПК стоит флажок «Приостановить печать». В очереди три копии договора.','Убрать дубли и возобновить печать','Локальная очередь была на паузе. Удали повторы до возобновления печати, чтобы не потратить лишнюю бумагу.','Если коллеги печатают, начни с компьютера автора.', ['Перезапустить сервер печати','Теперь все ждут вместе. По итогам опроса коллектив стал сплочённее.','queue'],['Заменить картридж','В новый картридж перешло старое молчание.']);
 add('session',2,2,'В 1С застрял сеанс','1С утверждает, что я уже работаю. Хотелось бы познакомиться с этим человеком.','После обрыва связи система занята моим старым сеансом.','Посмотреть сеансы','Старый сеанс отключён, активных операций в нём нет. Остальные работают.','Закрыть зависший сеанс','Когда оборвалась связь, старый сеанс не освободил лицензию. Достаточно было завершить его после проверки.','Проверь, остались ли отключённые сеансы.', ['Докупить лицензии','Отдел закупок просит обосновать должность второго тебя.'],['Перезапустить компьютер','Клиент вернулся. Его серверный двойник встретил его у двери.']);
 add('lock',3,1,'Таблица только для чтения','Файл «Итоги_финал_точно.xlsx» занят мной. Но я его не открываю!','Программа аварийно закрылась перед обедом.','Проверить блокировки','Сохранилась блокировка от отключённого сеанса. Владелец подтвердил, что редактирование завершено.','Снять устаревшую блокировку','После сбоя осталась блокировка. Перед снятием проверь владельца и отсутствие активной записи.','Найди сеанс, который держит файл.', ['Сделать ещё одну копию','В папке обнаружено три версии правды. Каждая называется «финал».'],['Заменить клавиатуру','Клавиатура восхитительна. Жаль, что документ всё ещё только для чтения.']);
@@ -526,8 +596,8 @@ add('quota',3,1,'Файлы не сохраняются','Пишет, что м�
 add('monitor',8,0,'Второй экран погас','Первый экран работает, второй пишет «Нет сигнала».','Кабель подключён к HDMI. Кто-то нажимал кнопки на мониторе.','Проверить вход монитора','Выбран DisplayPort. Кабель подключён к HDMI 1, рабочий стол расширен.','Выбрать вход HDMI 1','У экрана был выбран другой источник сигнала. Полезно начать с проверки входа и кабеля.','Сравни разъём на кабеле и источник в меню монитора.', ['Сменить обои','Новые обои зрители оценили ровно наполовину.'],['Переустановить офисный пакет','Таблицы стали новее. Монитор остался чёрным.']);
 add('time',1,1,'Не пускает в домен','Пароль верный, а вход не проходит. Вчера всё работало.','Время на компьютере убежало вперёд. Кажется, он уже дома.','Изучить журнал входа','Ошибка Kerberos. Часы ПК опережают контроллер домена на 19 минут.','Синхронизировать время с доменом','Для доменной аутентификации нужна согласованность времени. Часы вернулись в допустимые пределы.','Посмотри на разницу во времени между ПК и контроллером.', ['Поменять мышку','Стрелка стала точнее. Стрелки часов — нет.'],['Перезапустить приложение 1С','В домен по-прежнему не может войти один человек. В 1С — уже целый отдел.','session']);
 
-add('usb',8,1,'Что за новый диск?','Появился ещё один диск. Сам, без установки. Это обновление?','Утром на столе лежала флешка с надписью «Премия». Хотелось узнать, кому. Файлы не открывали.','Сверить список устройств','В журнале новое USB-устройство хранения. В реестре выдачи его нет.','Извлечь незнакомый накопитель','Не открывай файлы с неизвестного носителя. Устройство изъято для проверки, событие зарегистрировано. Клавиатуру и мышь можно оставить на месте.','Открой ПК автора. Сравни USB-устройства с реестром выдачи.');
-add('loop',0,2,'Сеть то есть, то нет','У всего отдела то открывается всё, то вообще ничего. Лампочки на коробке под столом мигают как гирлянда.','Передвигали столы. Свободный конец кабеля воткнули в свободное гнездо. Теперь всё аккуратно.','Посмотреть счётчики портов','Всплеск широковещательного трафика только в одном отделе. На двух портах одного коммутатора повторяются кадры.','Убрать лишнюю перемычку','Два порта одного коммутатора соединили напрямую. После удаления лишней перемычки трафик на коммутаторе нормализовался.','Осмотри портовую панель отдела. Найди два порта, у которых сосед — этот же коммутатор. Линию к ядру оставь подключённой.');
+add('usb',8,1,'Что за новый диск?','Появился ещё один диск. Сам, без установки. Это обновление?','Утром на столе лежала флешка с надписью «Премия». Хотелось узнать, кому. Файлы не открывали.','Сверить список устройств','Утром изменился состав USB-устройств. Штатный комплект — клавиатура, мышь, гарнитура.','Извлечь незнакомый накопитель','Не открывай файлы с неизвестного носителя. Устройство изъято для проверки, событие зарегистрировано. Клавиатуру и мышь можно оставить на месте.','Открой ПК автора. Сравни USB-устройства с комплектом выдачи. Неизвестный носитель нужно извлечь.');
+add('loop',0,2,'Сеть то есть, то нет','У всего отдела то открывается всё, то вообще ничего. Лампочки на коробке под столом мигают как гирлянда.','Передвигали столы. Свободный конец кабеля воткнули в свободное гнездо. Теперь всё аккуратно.','Посмотреть счётчики портов','Всплеск широковещательного трафика только в одном отделе. В соседних отделах потерь нет.','Убрать лишнюю перемычку','Два порта одного коммутатора соединили напрямую. После удаления лишней перемычки трафик на коммутаторе нормализовался.','Осмотри портовую панель отдела. Найди два порта, у которых сосед — этот же коммутатор. Линию к ядру оставь подключённой.');
 add('lan',8,2,'На ПК нет сети','Пропали общие папки и почта. У соседа всё открывается.','На сетевом разъёме погасли обе лампочки.','Сверить состояние порта','На порту рабочего места нет линка. Остальные порты отдела активны.','Подключить сетевую линию','Восстановлена физическая линия от ПК до коммутатора отдела. Индикатор порта снова горит.','Проверь сетевой кабель на ПК и соответствующий порт коммутатора.');
 add('keys',8,1,'Не работает клавиатура','Клавиатура не реагирует. Пишу с телефона.','Мышка работает, а индикатор Caps Lock не загорается.','Проверить список USB','Клавиатура отсутствует в списке устройств.','Подключить клавиатуру','Вернули клавиатуру в USB-порт. Проверили ввод текста.','Посмотри, что сейчас подключено к USB 1.');
 add('mouse',8,0,'Застыла стрелка','Двигаю мышку, а стрелка осталась на месте.','Клавиатура реагирует. Мышь проводная.','Проверить список USB','Система не видит мышь.','Подключить мышь','После подключения мышь снова определяется, курсор двигается.','Проверь USB 2 на рабочем месте автора.');
@@ -540,14 +610,14 @@ const pc=i=>'PC-'+two(i+1),sw=d=>'SW-'+two(d+1);
 const port=i=>'P'+two(members(deptOf(i)).indexOf(i)+1);
 const manualIds=['usb','loop','lan','keys','mouse'];
 const pcIds=[...manualIds,'printer','quiet','monitor','time'];
-const scope=(id,i)=>id==='loop'?'d'+deptOf(i):pcIds.includes(id)?'p'+i:'s'+cases[id].sys;
+const scope=(id,i)=>id==='loop'?'d'+deptOf(i):(pcIds.includes(id)||cases[id].sys===8)?'p'+i:'s'+cases[id].sys;
 const faultName=id=>id==='share'?'dns':id;
 const same=(q,id,i)=>faultName(q.id)===faultName(id)&&scope(q.id,q.who)===scope(id,i);
 const fault=(id,i)=>state.queue.find(q=>same(q,id,i));
 const atPC=i=>state.queue.filter(q=>q.who===i&&pcIds.includes(q.id)&&q.id!=='loop');
 const loopIn=d=>fault('loop',members(d)[0]);
 const statusOf=i=>fault('lan',i)?'red':loopIn(deptOf(i))||atPC(i).length?'amber':'';
-const labelOf=i=>fault('lan',i)?'Нет линка':loopIn(deptOf(i))?'Потери пакетов':'В сети';
+const labelOf=i=>disconnected('p'+i)?'Нет связи':dropping('p'+i)?'Потери пакетов':'В сети';
 const controls={
 lan:['Ethernet','Подключить','Отключить','Кабель отдохнул. Сотрудник уже идёт к тебе пешком — по сети не получилось.'],
 keys:['USB 1 · Клавиатура','Подключить','Отключить','Пришло голосовое сообщение на четыре минуты. Раньше это было одно слово.'],
@@ -567,7 +637,7 @@ mail:['Письмо с вложением','Заменить вложение с
 backup:['Хранилище копий','Расширить и проверить','',''],
 queue:['Серверная очередь','Снять повреждённое задание','','']
 };
-let focus='p3',branch=deptOf(3);
+let focus='s0',branch=0;
 function locate(key){
 focus=key;let n=+key.slice(1);
 if(key[0]==='p')branch=deptOf(n);
@@ -578,7 +648,7 @@ $('#inspect').scrollIntoView({block:'start'})
 function control(id,i,description,normal){
 let q=fault(id,i),[label,on,off]=controls[id],word=q?on:off;
 const pending=state.job&&state.job.id===id&&same({id,who:i},state.job.id,state.job.who);
-return '<div class="device '+(q?'issue':'')+'"><div><b>'+label+'</b><small>'+(q?description:normal)+'</small></div>'+(word?(pending?'<small>В работе</small>':btn('wire:'+id+'-'+i,word,'switch',word+' · '+duration(id)+' мин')):'')+'</div>'
+return '<div class="device "><div><b>'+label+'</b><small>'+(q?description:normal)+'</small></div>'+(word?(pending?'<small>В работе</small>':btn('wire:'+id+'-'+i,word,'switch',word+' · '+duration(id)+' мин')):'')+'</div>'
 }
 function related(qs){
 return qs.map(q=>btn('sel:'+q.n,ic('tickets',15)+'№'+q.n+' · '+cases[q.id].title,'link')).join('')
@@ -587,60 +657,54 @@ function pcPanel(i){
 const p=people[i],d=deptOf(i),l=loopIn(d);
 return '<div class="person">'+ava(i)+'<div><h2>'+pc(i)+'</h2><small>'+p.name+' · '+p.dept+'</small></div></div>'+
 '<div class="netmeta">office.test · 192.0.2.'+(50+i)+' · '+labelOf(i)+'</div>'+
-related(state.queue.filter(q=>q.who===i))+
+inspectBar()+opMenu('p'+i)+
 '<div class="devHead">Сеть и домен</div>'+
-btn('node:d'+d,ic('network',17)+sw(d)+' · '+port(i)+' · '+(l?'Потери пакетов':'К портам отдела')+ic('arrow',15),'uplink')+
-(l&&l.who===i?'<div class="report warn">Под столом лишний кабель с двумя концами в '+sw(d)+'. Проверь панель портов.</div>':'')+
+btn('node:d'+d,ic('network',17)+sw(d)+' · '+port(i)+' · '+'К портам отдела'+ic('arrow',15),'uplink')+
 control('lan',i,'Кабель отключён','1 Гбит/с · '+port(i))+
 control('time',i,'Расхождение +19 мин','Синхронизированы с DC-01')+
 '<div class="devHead">Подключённые устройства</div>'+
 control('keys',i,'Нет устройства','Подключена · штатная')+control('mouse',i,'Нет устройства','Подключена · штатная')+
 '<div class="device"><div><b>USB 3 · Гарнитура</b><small>Подключена · штатная</small></div></div>'+
-(fault('usb',i)?control('usb',i,'32 ГБ · нет в реестре выдачи',''):'<div class="device"><div><b>USB 4</b><small>Свободен</small></div></div>')+
+(fault('usb',i)?control('usb',i,'Накопитель · 32 ГБ · № U74',''):'<div class="device"><div><b>USB 4</b><small>Свободен</small></div></div>')+
 '<div class="devHead">Настройки рабочего места</div>'+
 control('monitor',i,'Вход DP · кабель HDMI 1','HDMI 1 · есть сигнал')+
 control('quiet',i,'Монитор без динамиков','USB-гарнитура')+control('printer',i,'На паузе · 3 копии','Очередь активна')
 }
 function deptPanel(d){
 const l=loopIn(d),ids=members(d),a=l?.ports||[10,11];
-let html='<h2>'+sw(d)+' · '+depts[d]+'</h2><div class="netmeta">'+(l?'Нагрузка 99% · кадры повторяются':'Нагрузка 12% · потерь нет')+'</div>'+related(l?[l]:[])+
+let html='<h2>'+sw(d)+' · '+depts[d]+'</h2><div class="netmeta">'+'12 портов · 1 Гбит/с</div>'+inspectBar()+
 '<div class="devHead">Порты коммутатора</div><div class="portgrid">';
 for(let j=1;j<=12;j++){
 let i=ids[j-1],loop=l&&a.includes(j),off=i!==undefined&&fault('lan',i);
-let to=j===12?'CORE':loop?'P'+two(a.find(x=>x!==j)):i!==undefined?pc(i):'—';
-html+=btn(loop?'cable:'+l.n+'-'+j:j===12?'node:s0':i!==undefined?'node:p'+i:'empty','<i></i><b>P'+two(j)+'</b><small>'+to+'</small>','socket '+(loop?'storm':off?'disconnected':to==='—'?'vacant':''))}
+let to=j===12?'CORE':loop?'Линия':i!==undefined?pc(i):'—';
+html+=btn(loop?'cable:'+l.n+'-'+j:j===12?'node:s0':i!==undefined?'node:p'+i:'empty','<i></i><b>P'+two(j)+'</b><small>'+to+'</small>','socket')}
 html+='</div><p class="sub">Снизу указан сосед порта. P12 ведёт к ядру сети.</p>';
-if(l)html+='<div class="report warn">Порты P'+two(a[0])+' и P'+two(a[1])+' · 84 200 кадров/с. Кабель у '+pc(l.who)+'.</div>';
 return html+'<div class="devHead">Линии рабочих мест</div>'+ids.map(i=>'<div class="device"><div><b>'+port(i)+' → '+pc(i)+'</b><small>'+people[i].name+'</small></div>'+btn('wire:lan-'+i,fault('lan',i)?'Подключить':'Отключить','switch')+'</div>').join('')
 }
 function serviceTickets(n){return state.queue.filter(q=>scope(q.id,q.who)==='s'+n)}
 function servicePanel(n){
-let [code,name,desc]=nodes[n],qs=serviceTickets(n);
-let html='<h2>'+code+' · '+name+'</h2><div class="netmeta">'+desc+'</div>';
-if(n===0)return html+'<div class="devHead">Линии до отделов</div>'+depts.map((dept,d)=>btn('node:d'+d,led(loopIn(d)?'amber':'')+sw(d)+' · '+dept+ic('arrow',15),'uplink')).join('');
+const [code,name,desc]=nodes[n];
+let html='<h2>'+code+' · '+name+'</h2><div class="netmeta">'+addr('s'+n)+' · '+desc+'</div>'+inspectBar()+opMenu('s'+n);
+if(n===0)return html+'<div class="devHead">Линии до отделов</div>'+depts.map((dept,d)=>btn('node:d'+d,sw(d)+' · '+dept+ic('arrow',15),'uplink')).join('');
 if(n===1)html+=control('dns',0,'Остановлена','Запущена');
 if(n===5)html+=control('wifi',7,'Отключено','Включено');
-if(!qs.length)html+='<div class="report note">'+ic('check',16)+'Нет активных сбоев</div>';
-for(let q of qs){
-let a=cases[q.id];html+=related([q])+'<p class="sub">'+people[q.who].name+' · '+pc(q.who)+'</p>';
-if(q.checked)html+='<div class="report note">'+a.obs+'</div>';
-if(!['dns','share','wifi'].includes(q.id))html+=q.checked?control(q.id,q.who,'Требует внимания',''):btn('probe:'+q.n,ic('glass',16)+a.test+mins(5),'action')
-}
+const extras={2:['session'],3:['quota','lock'],4:['queue'],6:['mail'],7:['backup']};
+if(extras[n])html+='<div class="devHead">Обслуживание запросов</div>'+extras[n].map(id=>btn('legacy:'+id,controls[id][1],'action')).join('');
 return html
 }
 function led(status){return '<span class="led '+status+'"></span>'}
 function mapNode(key,icon,title,sub,status){
-return btn('node:'+key,'<span>'+ic(icon,17)+led(status)+'</span><b>'+title+'</b><small>'+sub+'</small>','unit'+(focus===key?' picked':''))
+return btn('node:'+key,'<span>'+ic(icon,17)+'</span><b>'+title+'</b><small>'+sub+'</small>','unit'+(focus===key?' picked':''))
 }
 function networkView(){
 let type=focus[0],n=+focus.slice(1);
 let inspect=type==='p'?pcPanel(n):type==='d'?deptPanel(n):servicePanel(n);
 return '<div class="mapdesk"><section class="frame topology"><div class="listCap"><h2>Карта сети</h2><span>office.test · 30 ПК</span></div>'+
-'<div class="legend">'+led('')+'В сети '+led('amber')+'Проверить '+led('red')+'Нет связи</div>'+
+'<div class="sub">Выбери узел для осмотра, пинга и чтения логов.</div>' +
 '<div class="rootnode">'+btn('node:s0',ic('network',18)+'CORE · Ядро сети','rootbtn')+'</div>'+
-'<div class="busrow servers">'+nodes.slice(1,8).map(([code],j)=>mapNode('s'+(j+1),'server',code,'',serviceTickets(j+1).length?'amber':'')).join('')+'</div>'+
-'<div class="devHead">Коммутаторы отделов</div><div class="busrow switches">'+depts.map((d,k)=>mapNode('d'+k,'network',sw(k),d,loopIn(k)?'amber':members(k).some(i=>statusOf(i))?'amber':'')).join('')+'</div>'+
-'<div class="devHead">Доменные ПК · '+depts[branch]+' · '+sw(branch)+'</div><div class="pcrow" style="--count:'+members(branch).length+';--slot:'+branch+'">'+members(branch).map(i=>mapNode('p'+i,'pc',pc(i),people[i].name.split(' ')[1],statusOf(i))).join('')+'</div>'+
+'<div class="busrow servers">'+[1,2,9,3,4,5,6,7].map(j=>mapNode('s'+j,'server',nodes[j][0],'')).join('')+'</div>'+
+'<div class="devHead">Коммутаторы отделов</div><div class="busrow switches">'+depts.map((d,k)=>mapNode('d'+k,'network',sw(k),d)).join('')+'</div>'+
+'<div class="devHead">Доменные ПК · '+depts[branch]+' · '+sw(branch)+'</div><div class="pcrow" style="--count:'+members(branch).length+';--slot:'+branch+'">'+members(branch).map(i=>mapNode('p'+i,'pc',pc(i),people[i].name.split(' ')[1])).join('')+'</div>'+
 '<div class="finder"><label for="host">Открыть любой ПК</label><select id="host"><option value="">Выбери сотрудника</option>'+people.map((p,i)=>'<option value="p'+i+'">'+pc(i)+' · '+p.name+'</option>').join('')+'</select></div></section><aside id="inspect" class="frame">'+inspect+'</aside></div>'
 }
 function requestWire(id,i){
@@ -652,10 +716,14 @@ modal(node+' · '+name,'<p>'+act+' · '+duration(id)+' мин</p><p class="sub">
 }
 function networkAction(a,arg){
 if(a==='node')locate(arg);
+if(a==='legacy'){
+const q=state.queue.find(x=>x.id===arg);
+if(q)requestWire(arg,q.who);else tell('Нет подходящих объектов для этой операции')
+}
 if(a==='empty')tell('Порт свободен');
 if(a==='cable'){
 let [n,j]=arg.split('-').map(Number),q=state.queue.find(x=>x.n===n);
-if(q&&q.ports.includes(j))requestWire('loop',q.who)
+if(q&&q.ports.includes(j)){if(state.job)return tell('Сначала заверши работу');modal(sw(deptOf(q.who))+' · P'+two(j),'<p>Сосед — этот же коммутатор, P'+two(q.ports.find(z=>z!==j))+'.</p>'+btn('apply:loop-'+q.who,'Снять кабель · '+duration('loop')+' мин','action primary')+btn('close','Назад','action'))}
 }
 if(a==='probe'){
 if(state.job)return tell('Сначала заверши текущую работу');
@@ -668,9 +736,299 @@ else{dlg.close();const q=fault(id,i);startJob({kind:'wire',id,who:i,n:q?.n||0,la
 }
 }
 
-const key='adminskaya-v02';
+
+const labs={};
+const commands={
+driver:['s4','Вернуть драйвер v4'],requeue:['s4','Перезапустить диспетчер печати'],sample:['s4','Отправить тестовую страницу'],route:['s4','Обновить адрес порта по реестру'],paper:['s4','Согласовать формат лотка с заданием'],purge:['s4','Пересобрать очередь из копии'],
+cache:['p','Сбросить кэш обновлений'],space:['p','Архивировать временные файлы'],install:['p','Установить пакет из каталога'],rollback:['p','Откатить сетевой драйвер'],reboot:['p','Перезагрузить ПК'],policy:['p','Применить доменные политики'],recheck:['p','Проверить сборку и службы'],dhcp:['p','Перейти на адрес от DHCP'],profile:['p','Создать профиль из шаблона'],patch:['p','Обновить клиент до версии сервера'],
+drain:['s2','Приостановить новые сеансы'],resume:['s2','Открыть доступ пользователям'],pool:['s2','Обновить пул соединений'],client:['s2','Переключить приложение на резервную БД'],appback:['s2','Вернуть предыдущую сборку'],workers:['s2','Перезапустить рабочие процессы'],http:['s2','Проверить вход через приложение'],
+slow:['s9','Снять снимок блокировок'],unlock:['s9','Отменить зависший импорт'],vac:['s9','Обновить статистику запросов'],wal:['s9','Возобновить архивирование журнала'],volume:['s9','Подключить резервный том архива'],consistency:['s9','Проверить целостность базы'],
+archive:['s7','Создать полную копию'],mount:['s7','Подключить том по UUID'],repo:['s7','Проверить репозиторий'],restore:['s7','Пробное восстановление в изоляции'],rotate:['s7','Ротировать служебные журналы'],pause:['s7','Приостановить задания'],backon:['s7','Возобновить задания'],
+cert:['s6','Обновить сертификат из хранилища'],bind:['s6','Перечитать привязку TLS'],retry:['s6','Повторить доставку очереди'],mailtest:['s6','Проверить тестовое письмо'],relay:['s6','Переключить транспорт на резервный'],
+record:['s1','Сверить и обновить A-запись'],flush:['s1','Обновить кэш зоны'],sync:['s1','Выполнить репликацию домена'],clockfix:['s1','Синхронизировать время контроллеров'],groups:['s1','Применить подтверждённое членство'],audit:['s1','Проверить репликацию и группы'],
+quota2:['s3','Расширить резерв под снимки'],snapshot:['s3','Создать снимок ресурса'],acl:['s3','Перечитать группы общего ресурса'],readtest:['s3','Проверить доступ от имени отдела'],revert:['s3','Восстановить файл в отдельную папку'],compare:['s3','Сравнить контрольные суммы'],
+linktest:['p','Проверить соединение с доменом'],spare:['p','Выдать резервный системный блок'],join:['p','Привязать резервный ПК к домену']
+};
+nodes.push(['DB-01','База данных','Хранилище 1С · журнал транзакций']);
+function incident(id,prio,title,body,reply,hint,why,steps,records){
+const ids=steps.split(' '),sys=commands[ids[0]][0];
+add(id,sys==='p'?8:+sys.slice(1),prio,title,body,reply,'','','',why,hint);
+labs[id]={steps:ids,records:records.split('|')};
+}
+incident('driver',1,'Этикетки выходят пустыми','С утра на складе вместо штрихкодов печатается чистая бумага.','Вчера меняли драйвер на сервере. Со всех ПК одинаково.','Сопоставь версию драйвера с форматом заданий на PRINT. После замены перечитай очередь и проверь вывод.','Новый драйвер выдавал PCL вместо ZPL. После отката и перезапуска диспетчера этикетки снова читаются.','driver requeue sample','s4/Queue LABEL · v5 PCL · получатель ожидает ZPL · последняя рабочая v4|s4/Драйвер v4 на диске, в памяти диспетчера ещё v5|s4/Процесс загружен с ZPL v4 · тестовая страница не получена');
+incident('printip',1,'Задания уходят в пустоту','Принтер у окна молчит. В очереди куча договоров.','После замены устройства на самом принтере можно напечатать отчёт.','Сравни адрес из инвентаризации и назначение порта PRINT, затем проверь печать.','У нового устройства другой адрес. После исправления привязки порта тест дошёл до принтера.','route sample','s4/TCP-порт L2 → 192.0.2.198 · тайм-аут · реестр L2 → 192.0.2.199|s4/Порт L2 согласован · требуется подтверждение печати');
+incident('paper',0,'Договор застрял на первой странице','Аппарат мигает и требует какой-то другой лист. Бумаги целая пачка.','Если печатать из блокнота, всё нормально.','Сравни формат задания и загруженного лотка. Проверь тестовую страницу.','Задание ожидало Letter, в лотке был A4. Исправлен профиль печати.','paper sample','s4/Office-3 · WAIT MEDIA · job Letter / tray A4|s4/Office-3 · профиль A4 загружен · ожидается контрольный лист');
+incident('update',1,'Обновление идёт по кругу','При каждом включении Windows снова ставит один и тот же пакет.','Вчера скачивали большой архив, на диске осталось мало места.','Посмотри журнал ПК. Освободи место, убери битый кэш, установи пакет и проверь результат после перезапуска.','Неполная загрузка осталась в кэше после заполнения диска. Пакет установлен и пережил перезапуск.','space cache install reboot recheck','p/Update U42 · требуется 6 ГБ · на диске 1,4 ГБ|p/Свободно 12 ГБ · кэш U42 · CRC mismatch|p/U42 · кэш пуст · пакет доступен в каталоге|p/U42 · staged · reboot required|p/Сборка 42 · ожидается контроль служб');
+incident('nic',2,'После обновления пропал интернет','У меня всё отвалилось после ночной перезагрузки.','Сетевой кабель подключён. Другие работают.','Сверь журнал сетевого адаптера с установкой обновления. Верни рабочий драйвер и проверь домен после перезагрузки.','Новый драйвер не запускал адаптер. После отката ПК доступен по адресу и видит домен.','rollback reboot linktest','p/NetAdapter · v19 · код 10 после установки · ранее v18|p/Драйвер v18 подготовлен · требуется перезапуск|p/Link up · ждём проверки защищённого канала');
+incident('clientver',1,'1С просит другую версию','До окна входа доходит, а дальше вылетает. На соседнем ПК всё нормально.','В сообщении две разные версии платформы.','Сравни сборку клиента и APP-01. После обновления проверь локальную установку.','Сборки клиента и сервера снова совпадают. Серверный перезапуск не понадобился.','patch recheck','p/Клиент 8.3.22 · APP-01 принимает 8.3.25|p/Клиент 8.3.25 · нужен контроль версий');
+incident('ipdup',1,'То мой компьютер, то чужой','Подключение то появляется, то пропадает. Коллеги рядом работают.','Вчера на моём месте временно стоял другой ПК.','Проверь ответы по адресу и записи ARP. Верни автоматическую адресацию и проверь домен.','Временный статический адрес конфликтовал с действующей арендой. После обновления аренды адрес однозначен.','dhcp linktest','p/ARP · на один адрес отвечают два узла · профиль Static|p/Получена уникальная аренда DHCP · домен не проверен');
+incident('tx',2,'Отгрузки застыли на записи','Открыть документ можно, провести — нет. Весь склад ждёт.','Началось после большого утреннего импорта.','Посмотри цепочку ожидания на DB-01. Зафиксируй блокировки, отмени только зависший импорт, затем обнови соединения на APP-01 и проверь вход.','Импорт удерживал транзакцию. Снимок подтвердил владельца блокировки. После отмены и обновления пула записи проходят.','slow unlock pool http','s2/Запись ожидает DB-01 90 с, чтение отвечает~s9/27 WAITING · владелец не установлен · нужен снимок блокировок|s9/PID 483 · импорт · idle in transaction 48 мин · отмена согласована~s2/Тайм-аут DB-01|s9/Транзакция отменена · ожиданий 0~s2/Пул держит сбойные соединения с DB-01|s2/Соединения обновлены · ожидается проверка входа');
+incident('walfull',2,'База перешла в режим чтения','Ни у кого не сохраняются изменения в 1С. Сама база открывается.','Ночью хранилище отправило письмо про архив.','Разбери путь журнала на DB-01. Подключи резервное место, возобнови архивирование, проверь целостность и вход через APP-01.','Сбой архивации заполнил том журнала транзакций. Архив разобран без удаления сегментов, база снова допускает запись.','volume wal consistency http','s2/DB-01 · отказ в записи~s9/Журнал 100% · архив: том отсутствует · резервный том готов|s9/Том архива доступен · архиватор остановлен|s9/Очередь WAL 0 · база ожидает проверки целостности|s9/Целостность подтверждена~s2/База доступна · проверить вход');
+incident('deploy',2,'Портал отвечает 503','После ночного релиза вместо портала белый экран с цифрами.','Старые сеансы пока работают.','На APP-01 закрой новые сеансы, верни рабочую сборку, перезапусти процессы, открой доступ и проверь вход.','Сборка ожидала другую версию схемы. Откат в режиме обслуживания сохранил активные сеансы.','drain appback workers resume http','s2/HTTP 503 · build 64 требует schema 9 · доступна 8 · новые подключения включены|s2/Новых сеансов нет · последняя совместимая сборка 63|s2/Build 63 на диске · процессы держат 64|s2/Процессы 63 готовы · вход закрыт|s2/Приём открыт · ждём проверки HTTP');
+incident('linux',2,'Архив подозрительно маленький','Копия за ночь весит 12 КБ вместо обычных 90 ГБ. Формально всё зелёное.','После ремонта стойки Linux-сервер перезагружали.','Останови расписание на BACKUP. Проверь монтирование по UUID и репозиторий. После полной копии сделай пробное восстановление и верни расписание.','Снимок пустого каталога выглядел успешным. Проверка монтирования по UUID и пробное восстановление выявили и устранили ошибку.','pause mount repo archive restore backon','s7/systemd · /data не смонтирован · UUID ожидается · расписание активно|s7/Задания на паузе · каталог /data пуст · устройство доступно по UUID|s7/Том /data 90 ГБ · репозиторий не проверен|s7/Репозиторий цел · последняя полная копия до сбоя|s7/Full 90 ГБ · восстановление ещё не проверялось|s7/Пробная копия совпала · задания остановлены');
+incident('tls',2,'Почта не выходит наружу','Внутри офиса письма ходят, а клиент второй час ничего не получает.','Проблема началась ровно в полночь.','Проверь TLS на MAIL. Обнови сертификат, привязку, повтори доставку и проверь контрольное письмо.','Истёк сертификат исходящего транспорта. Обновление хранилища без перечитывания привязки не меняло активный сертификат.','cert bind retry mailtest','s6/TLS · срок сертификата транспорта истёк 00:00 · очередь 41|s6/В хранилище новый сертификат · активна старая привязка|s6/TLS OK · 41 письмо в отложенной очереди|s6/Очередь пуста · тестовая доставка не подтверждена');
+incident('stale',2,'Вместо папки чужой сервер','По имени файловой шары появляется другой список папок. По прямому адресу всё верно.','Сервер переносили вчера вечером.','Сопоставь адрес FS-01 и ответ DNS. Исправь запись на DC-01, обнови кэш и проверь ресурс на FS-01.','В зоне остался адрес старой машины. После изменения записи и сброса кэша клиенты видят нужный сервер.','record flush readtest','s1/FS-01 A → 192.0.2.201 · TTL 3600~s3/После миграции нет подключений по имени|s1/FS-01 запись исправлена · кэш хранит старое значение|s3/Имя соответствует адресу · нужна проверка доступа');
+incident('groups',1,'У нового отдела нет доступа','Оформили перевод сотрудников, но папка отдела им недоступна.','Часть коллег видит папку, часть получает отказ.','Проверь время и репликацию DC-01. Сверь членство, перечитай группы на FS-01 и проверь доступ от имени отдела.','Рассинхронизация времени прервала репликацию. После восстановления каталога обновили членство на файловом сервере без выдачи лишних прав.','clockfix sync audit acl readtest','s3/ACL использует группу отдела · состав различается~s1/Репликация приостановлена · смещение часов 14 мин|s1/Смещение 0 с · реплика устарела на 3 версии|s1/Реплика актуальна · сверка групп не выполнена|s3/Кэш групп отстаёт от каталога|s3/Кэш обновлён · проверить открытие папки');
+incident('restorefile',1,'Нужна вчерашняя смета','Таблицу перезаписали пустым шаблоном. Сегодняшние правки нужно сохранить отдельно.','Нужная версия за вчера до пяти вечера.','На FS-01 сделай снимок текущей версии. Верни файл в отдельный каталог, сравни контрольные суммы и проверь доступ.','Восстановили проверенную копию, сохранив текущую версию и права на папку.','snapshot revert compare readtest','s3/Смета.xlsx · текущая версия 6 КБ без снимка · доступен архив 16:40|s3/Текущий файл защищён · архивная версия готова к извлечению|s3/Восстановлено в отдельную папку · хеш не проверен|s3/SHA совпадает с архивом · доступ отдела не проверен');
+incident('wreck',2,'Компьютер разобран без инструкции','На столе груда запчастей и записка «До завтра». Нужна замена.','Монитор больше похож на пазл. Мышь пережила инцидент.','Выдай резервный блок, привяжи к домену и проверь связь.','Резервное рабочее место готово. Заявка закрыта, сотрудник вернётся в следующую смену.','spare join linktest','p/Оборудование не отвечает · физические повреждения|p/Резервный компьютер запущен · рабочая группа WORKGROUP|p/Учётная запись ПК создана · требуется проверка канала');
+const expertPool=Object.keys(labs).filter(id=>id!=='wreck');
+const labTarget=(q,k=q.step)=>commands[labs[q.id].steps[k]][0].replace(/^p$/,'p'+q.who);
+function entries(q){
+return labs[q.id].records[q.step].split('~').map(r=>{let b=r.indexOf('/');return [r.slice(0,b).replace(/^p$/,'p'+q.who),r.slice(b+1)]})
+}
+function stationName(key){return key[0]==='p'?pc(+key.slice(1)):key[0]==='d'?sw(+key.slice(1)):nodes[+key.slice(1)][0]}
+function opMenu(key){
+const list=Object.keys(commands).filter(id=>commands[id][0]===(key[0]==='p'?'p':key));
+list.sort((a,b)=>commands[a][1].localeCompare(commands[b][1],'ru'));if(!list.length)return '';
+return '<details class="operations"><summary>Обслуживание · '+list.length+' операций</summary>'+list.map(id=>btn('op:'+id,commands[id][1]+mins(opTime(id)),'action')).join('')+'</details>'
+}
+function opTime(id){return (['archive','restore','deploy','install','spare','consistency'].includes(id)?9:4)+(state.stress>=75?5:0)}
+function runOp(id){
+if(state.job)return tell('Сначала заверши текущую работу');
+const host=focus,label=commands[id][1],q=[open(),...state.queue].find(x=>x&&labs[x.id]&&labTarget(x)===host&&labs[x.id].steps[x.step]===id);
+startJob({kind:'op',cmd:id,id:q?.id||'maintenance',who:q?.who??0,n:q?.n||0,label:stationName(host)+' · '+label,host},opTime(id))
+}
+function resolveOp(j){
+let q=state.queue.find(x=>x.n===j.n);
+if(!q){
+let text='Проверь текущее состояние узла и зависимости сервисов. Заявки остаются открытыми.';
+if(j.cmd==='workers'&&addTicket('session')){text='Сеанс оборвался ровно на кнопке «Сохранить». Новая заявка уже в очереди.';changeStress(7);state.miss++;prize(0)}else if(j.cmd==='requeue'&&addTicket('queue')){text='Один PDF остановил всю очередь. Теперь он официально начальник отдела печати.';changeStress(7);state.miss++;prize(0)}else if(['reboot','workers','requeue','appback','drain'].includes(j.cmd)){text='Коллеги успели пересчитать все квадратики на заставке. Причина сбоя осталась.';changeStress(5);state.miss++}
+log(j.label,text,'bad');recordHost(j.host,j.label+' · без изменений');update();outcome('Без изменений',text,'Потрачено '+j.len+' мин.',false);return true
+}
+recordHost(j.host,j.label+' · выполнено');log(j.label,'Работа по заявке №'+q.n);
+if(q.step+1===labs[q.id].steps.length)return false;
+q.step++;q.changed=clock(state.min);
+if(!entries(q).some(([k])=>k===j.host))recordHost(j.host,'Дальнейшие события на '+entries(q).map(([k])=>stationName(k)).join(', '));
+update();outcome('Операция выполнена',j.label,'№'+q.n+' остаётся открытой. Состояние изменилось. Проверь журналы узлов.',true);return true
+}
+function newLab(id){
+if(state.queue.some(q=>q.id===id))return;
+if(addTicket(id)){state.sel=state.num;tab='tickets';mode='main';state.deck.push(id);dlg.close();update()}
+}
+function catalog(){
+modal('Вызвать инцидент','<p class="sub">Добавь учебную заявку в текущую смену. В обычной игре они приходят сами.</p>'+expertPool.map(id=>state.queue.some(q=>q.id===id)?'<div class="report">'+cases[id].title+' · в очереди</div>':btn('challenge:'+id,cases[id].title+ic('arrow',15),'action')).join(''))
+}
+
+
+const allHosts=[...nodes.map((_,i)=>'s'+i).filter(x=>x!=='s8'),...depts.map((_,i)=>'d'+i),...people.map((_,i)=>'p'+i)];
+function addr(key){return '192.0.2.'+({p:50,d:30,s:10}[key[0]]+(+key.slice(1)))}
+let src='s0',dst='s2',tool='name',results=[];
+const tests={name:'Ping · имя',ip:'Ping · IP',dns:'DNS',path:'Путь',services:'Службы',logs:'Логи'};
+function has(id,k=100,host=null){return state.queue.some(q=>q.id===id&&q.step<k&&(!host||host==='p'+q.who))}
+function recordHost(host,text){
+state.events.unshift({host,text,time:clock(state.min),day:state.day});if(state.events.length>200)state.events.pop()
+}
+function disconnected(k){
+if(k==='s5'&&has('wifi'))return true;
+return k[0]==='p'&&(fault('lan',+k.slice(1))||has('nic',2,k)||has('wreck',1,k))
+}
+function deptKey(k){return k[0]==='p'?'d'+deptOf(+k.slice(1)):k[0]==='d'?k:''}
+function dropping(k){const d=deptKey(k);return d&&loopIn(+d.slice(1))||has('ipdup',1,k)}
+function lookup(k){return (has('dns')||has('share'))?null:k==='s3'&&has('stale',2)?'192.0.2.201':addr(k)}
+const logText={
+dns:'DNS Server · служба остановлена · нет ответа на запросы зоны office.test',
+share:'DNS Client · FS-01 · время ожидания истекло',
+printer:'Spooler · LOCAL · 3 задания, paused',
+session:'1С · занята лицензия · сеанс disconnected',
+lock:'SMB · Итоги.xlsx · файл занят завершённым сеансом',
+queue:'Spooler · job 1 · PDF parse error · 8 waiting',
+wifi:'PoE · административное состояние порта AP-01 off',
+mail:'SMTP · 552 · сообщение 84 МБ, предел 25 МБ',
+backup:'Repository · недостаточно места · 2 ГБ свободно, требуется 18',
+quiet:'Audio · выход HDMI, приёмник без динамиков',
+quota:'FSRM · личный лимит 10 ГБ · использовано 10 ГБ',
+monitor:'Display · выбран DP, обнаружен HDMI 1',
+time:'Kerberos · отклонение времени клиента +19 мин',
+usb:'PnP · USB 4 · Mass Storage 32 GB · инвентарный номер отсутствует',
+lan:'Ethernet · link down',keys:'HID · USB 1 disconnected',mouse:'HID · USB 2 disconnected'
+};
+function evidence(key){
+let rows=[];
+for(const q of state.queue){
+let t=q.changed||q.time;
+if(labs[q.id]){
+if(key==='p'+q.who&&clientLog[q.id])rows.push(q.time+'  '+clientLog[q.id]);
+for(let [host,v] of entries(q))if(host===key)rows.push(t+'  '+v);
+continue
+}
+if(q.id==='loop'){
+const d=deptOf(q.who);
+if(key==='d'+d)rows.push(t+'  MAC flapping · '+q.ports.map(j=>'P'+two(j)).join(' ↔ ')+' · broadcast 84 200 кадр/с');
+if(key[0]==='p'&&deptOf(+key.slice(1))===d)rows.push(t+'  Ethernet · повтор кадров, скачки задержки');
+continue
+}
+if(key===scope(q.id,q.who)&&q.id!=='share')rows.push(t+'  '+logText[q.id]);
+if(q.id==='share'&&key==='s1'&&!has('dns'))rows.push(t+'  '+logText.dns);
+if(key==='p'+q.who&&!pcIds.includes(q.id))rows.push(t+'  '+(q.id==='dns'?'APP-01 · имя не разрешено':q.id==='share'?logText.share:'Клиент · повтор обращения к '+nodes[cases[q.id].sys][0]));
+if(q.id==='lan'&&key==='d'+deptOf(q.who))rows.push(t+'  '+port(q.who)+' · link down');
+if(q.id==='wifi'&&key==='s0')rows.push(t+'  AP-01 · PoE off')
+}
+return rows
+}
+function hostLog(k){
+const journal=state.events.filter(r=>r.host===k).slice(0,8).map(r=>'Д'+r.day+' '+r.time+'  '+r.text);
+return ['СОБЫТИЯ · '+stationName(k),'08:44  Загрузка конфигурации OK','08:56  Системный журнал подключён',...journal.reverse(),'','ТЕКУЩИЕ ЗАПИСИ',...(evidence(k).length?evidence(k):['Новых ошибок нет'])].join('\n')
+}
+function serviceReport(k){
+const data={
+s0:'Ядро · 7 коммутаторов · AP-01 '+(has('wifi')?'без питания':'PoE on'),
+s1:'Каталог · запущен / DNS · '+(lookup('s1')?'отвечает':'остановлен'),
+s2:'Приложение · '+(has('deploy',3)?'HTTP 503':has('deploy',4)?'обслуживание':'HTTP 200')+' / запись в БД · '+(has('tx',3)||has('walfull',3)?'недоступна':'доступна'),
+s3:'SMB · работает / свободно 240 ГБ',
+s4:'Spooler · '+(has('queue')?'очередь заблокирована':'запущен'),
+s5:'Wi-Fi · '+(has('wifi')?'нет питания':'работает'),
+s6:'SMTP · '+(has('tls',2)?'TLS error':'готов'),
+s7:'Репозиторий · '+(has('linux',2)?'точка монтирования пуста':has('backup')?'2 ГБ свободно':'доступен'),
+s9:'SQL · '+(has('walfull',3)?'только чтение':has('tx',2)?'ожидание блокировок':'отвечает')
+};
+return [data[k]||(k[0]==='d'?'Коммутатор · 12 портов · '+(dropping(k)?'99%':'12%'):'Рабочая станция · '+(disconnected(k)?'отключена':'доступна')), ...evidence(k)].join('\n')
+}
+function probe(a,b,how){
+const title=stationName(b),ip=addr(b),resolved=lookup(b);
+if(how==='logs')return hostLog(b);
+if(how==='services')return serviceReport(b);
+if(a!==b&&disconnected(a))return stationName(a)+' · интерфейс не отвечает. Исходящий трафик отсутствует.';
+if(how==='dns')return 'DNS · DC-01 · '+addr('s1')+'\n'+title+'.office.test · '+(resolved?'A '+resolved:'сервер не ответил за 2 с');
+if(how==='name'&&!resolved)return 'Не удалось определить адрес '+title+'.office.test. ICMP не отправлялся.';
+const bad=a!==b&&disconnected(b),loss=a!==b&&(dropping(a)||dropping(b)),wrong=how==='name'&&resolved!==ip;
+if(how==='path'){
+const stations=[...new Set([a,deptKey(a),deptKey(a)&&deptKey(a)===deptKey(b)?'':'s0',deptKey(b),b].filter(Boolean))];
+return 'Физический путь · инвентаризация\n'+(a===b?[a]:stations).map((k,i)=>two(i+1)+'   '+stationName(k)+'   '+(disconnected(k)?'линк отсутствует':dropping(k)?'нестабильно':'линк есть')).join('\n')
+}
+let miss=0,rows=[];
+for(let i=0;i<4;i++){const out=bad||loss&&(i===1||i===3);if(out)miss++;
+rows.push('  '+(i+1)+'   '+(out?'Превышено время ожидания':(wrong?'старый FS-01':(has('ipdup',1,b)?'другой MAC':title))+'   '+(a===b?0:loss?136+17*i:1+i%2)+' мс'))}
+return 'ICMP · '+(how==='name'?resolved:ip)+' · 32 байта\n'+rows.join('\n')+'\nОтветов '+(4-miss)+'/4 · потери '+(miss*25)+'%'
+}
+function options(k){return allHosts.map(z=>'<option value="'+z+'" '+(z===k?'selected':'')+'>'+stationName(z)+' · '+addr(z)+(z[0]==='p'?' · '+people[+z.slice(1)].name:'')+'</option>').join('')}
+function diagView(){
+return '<div class="lab frame"><div class="listCap"><h2>Диагностика сети</h2>'+btn('node:'+dst,ic('network',17)+'К узлу '+stationName(dst),'hint')+'</div><div class="endpoints"><label>Откуда<select id="source">'+options(src)+'</select></label>'+btn('reverse','⇄','square','Поменять местами')+'<label>Куда<select id="dest">'+options(dst)+'</select></label></div><div class="checks">'+Object.keys(tests).map(k=>btn('testnet:'+k,tests[k],k===tool?'chosen':'')).join('')+'</div><div class="term"><div class="terminalBar">IT / office.test '+btn('clearlog','Очистить','plain')+'</div><div id="resultset">'+(results.map(x=>'<div class="run"><b>'+x.name+'</b><pre>'+x.body+'</pre></div>').join('')||'<p>Выбери проверку. Пинги по имени используют DNS. Путь показывает физические соединения. Логи и службы читаются локально на выбранном узле.</p>')+'</div></div><div class="sub">Снимки на момент проверки · последние 12 результатов. Все запросы выполняются внутри игры.</div></div>'
+}
+function runProbe(how){
+tool=how;results.unshift({name:'Д'+state.day+' '+clock(state.min)+'  /  '+tests[how]+'  /  '+(['logs','services'].includes(how)?'':stationName(src)+' → ')+stationName(dst),body:probe(src,dst,how)});results.length=Math.min(12,results.length);tab='diag';render()
+}
+function diagnosticActions(a,arg){
+if(a==='reverse'){[src,dst]=[dst,src];render()}
+if(a==='clearlog'){results=[];render()}
+if(a==='testnet')runProbe(arg);
+if(a==='inspect'){src='s0';dst=focus;runProbe(arg);window.scrollTo(0,0)}
+if(a==='frompc'){src='p'+arg;dst='s0';tool='ip';tab='diag';render();window.scrollTo(0,0)}
+if(a==='op'){
+if(state.job)return tell('Сначала заверши текущую работу');
+modal(stationName(focus),'<p>'+commands[arg][1]+' · '+opTime(arg)+' мин</p>'+btn('execute:'+arg,'Выполнить','action primary')+btn('close','Отмена','action'))}
+if(a==='execute'){dlg.close();runOp(arg)}
+if(a==='catalog')catalog();
+if(a==='challenge')newLab(arg)
+}
+function inspectBar(){
+return '<div class="inspectbar">'+btn('inspect:ip','Ping IP')+btn('inspect:name','Ping по имени')+btn('inspect:logs','Логи')+btn('inspect:services','Службы')+'</div>'
+}
+const clientLog={
+driver:'LABEL · задание принято PRINT · 1 страница, 0 байт полезного вывода',
+printip:'L2 · задание принято PRINT · подтверждение от устройства не получено',
+paper:'Драйвер печати Office-3 · ожидание оператора',
+tx:'1С · операция записи не завершена за 90 с · APP-01 доступен',
+walfull:'APP-01 · отказ при сохранении документа · данные доступны для чтения',
+deploy:'Веб-клиент · APP-01 · ответ 503 при открытии новой сессии',
+linux:'Отчёт мониторинга · BACKUP · объём архива меньше среднего более чем на 99%',
+tls:'Письмо принято MAIL · подтверждение внешней доставки отсутствует',
+stale:'SMB · FS-01 · перечень ресурсов изменился после переноса',
+groups:'FS-01 · доступ к папке отдела отклонён, вход в домен успешен',
+restorefile:'Сетевой ресурс FS-01 · файл изменён, размер 6 КБ'
+};
+
+
+let scenePending=false,sceneEnded=null;
+function triggerBurst(){
+if(state.burst)return;
+const eligible=people.map((_,i)=>i).filter(i=>!state.away.includes(i)&&!fault('wreck',i));
+let who=pick(eligible.filter(i=>state.queue.some(q=>q.who===i)))??pick(eligible);
+if(who===undefined)who=pick(people.map((_,i)=>i));
+state.burst={who,level:Math.floor(state.stress)};speed=0;
+}
+function queueBurst(){
+if(!state.burst||scenePending)return;
+scenePending=true;queueMicrotask(()=>{
+if(!state.burst){scenePending=false;return}
+const previous=dlg.open?{html:dlg.innerHTML,lock:dlg.dataset.locked}:null;
+runScene(state.burst.who,false,previous)
+})
+}
+function runScene(who,demo=false,previous=null){
+const name=people[who].name;
+modal(demo?'Просмотр сцены':'Терпение закончилось · '+state.burst.level+'%','<canvas width="256" height="114" id="movie" aria-label="Сотрудник разбивает компьютер и уходит через дверь"></canvas><p id="subtitle">'+name+' · '+pc(who)+'</p>'+btn('endmovie','Пропустить','action primary'),true);
+dlg.classList.add('cinema');let canvas=$('#movie'),c=canvas.getContext('2d'),start=performance.now(),req;
+const dark='#262340',brown='#884955',light='#fcdbad',lilac='#a793ed',wall='#ffbd90',floor='#8f596a';
+const rect=(x,y,w,h,t)=>{c.fillStyle=t;c.fillRect(Math.round(x),Math.round(y),w,h)};
+const box=(x,y,w,h,t)=>{rect(x,y,w,h,dark);rect(x+1,y+1,w-2,h-2,t)};
+const limb=(x,y,X,Y,size,col)=>{const count=Math.ceil(Math.hypot(X-x,Y-y));for(let j=0;j<=count;j++)rect(x+(X-x)*j/count-size/2,y+(Y-y)*j/count-size/2,size,size,col)};
+let pieces=Array.from({length:42},(_,i)=>({x:82+(i*29%59),u:Math.sin(i*3.7)*69,v:32+i*31%95,y:i%3===0?43:60,cl:[dark,lilac,'#9bfcda',light,'#f5785e'][i%5]}));
+let stage=-1;
+function animate(now){
+const t=(now-start)/1000,hit=1.95,b=t-hit,go=Math.max(0,Math.min(1,(t-3.25)/2.3)),smash=b>=0;
+let phase=t<.95?0:t<hit?1:t<3.25?2:t<5.55?3:4;
+if(stage!==phase){
+stage=phase;
+$('#subtitle').textContent=[name+' · '+pc(who)+' · «Ещё один зависон, и я домой».','«ВСЁ. ХВАТИТ».','Диагностика завершена. Корпус теперь открывается с любой стороны.','«Заявку с телефона оформлю».',demo?'Так выглядит срыв. В режиме просмотра техника цела.':name+' дома до завтра. '+pc(who)+' придётся заменить.'][phase];
+if(playing&&phase===2){let at=audio.currentTime;for(let i=0;i<14;i++)tone(100+77*i,at+.013*i,.29,.066,'triangle',.004,40+i*21)}
+}
+c.save();if(b>=0&&b<.3)c.translate(Math.round(3*Math.cos(88*b)),Math.round(2*Math.sin(91*b)));
+rect(-5,-5,266,124,wall);rect(-5,78,266,4,brown);rect(-5,82,266,40,floor);
+for(let i=0;i<4;i++){rect(0,85+i*9,256,1,brown);for(let j=0;j<5;j++)rect((i%2)*28+j*54,85+i*9,1,9,brown)}
+box(11,7,67,53,brown);box(14,10,61,46,'#83cbef');
+for(let i=0;i<6;i++){let h=9+i*19%24;rect(15+i*10,55-h,9,h,'#7c85be');for(let y=53-h;y<53;y+=5)rect(17+i*10,y,3,2,light)}
+rect(43,10,2,45,brown);rect(14,32,61,2,brown);box(9,56,71,4,light);
+box(109,10,38,19,light);rect(113,14,30,3,'#b77d87');rect(113,21,17,3,brown);
+box(207,16,38,74,dark);box(209,18,34,71,'#58456c');let dw=phase===3?Math.max(3,Math.floor(34*(1-Math.max(0,go-.52)*4))):34;
+box(209,18,dw,71,'#b66f61');if(dw>12){box(213,24,dw-8,20,light);rect(205+dw,57,3,3,dark)}
+box(208,3,36,11,'#278566');c.font='bold 7px monospace';c.fillStyle='#fffded';c.fillText('ВЫХОД',215,11);
+rect(53,91,104,4,'#653e56');box(56,64,100,6,'#cb7455');box(62,70,6,23,'#ae6059');box(146,70,6,23,'#ae6059');
+box(35,65,21,30,smash?'#59506b':'#7d74a4');for(let i=0;i<4;i++)rect(39,70+i*5,12,2,dark);rect(39,90,3,2,smash?'#f97074':'#82edb7');if(smash){box(34,68,19,25,dark);box(36,71,16,20,'#418075');for(let i=0;i<4;i++)rect(38,73+i*4,11,2,dark);c.save();c.translate(34,91);c.rotate(-Math.min(1.47,b*5));box(-5,-21,6,26,lilac);c.restore()}
+if(!smash){
+box(83,51,8,13,'#7672a3');box(75,61,25,3,lilac);box(65,29,44,28,lilac);box(68,32,38,21,'#373957');
+for(let i=0;i<4;i++)rect(72,35+i*4,7+(i*8)%19,2,i===3?'#fb7467':'#6efbd5');
+if(t>.7){rect(70,34,34,17,'#bd484a');c.fillStyle='white';c.fillText('ERROR',76,45)}
+box(110,60,30,4,'#9c94c1');for(let j=0;j<6;j++)rect(112+j*4,61,3,1,light)
+}else{
+c.save();let ratio=Math.min(1,b*2.7);c.translate(86-25*ratio,43+Math.round(210*ratio)-Math.round(162*ratio));c.rotate(ratio*3.22);box(-21,-10,42,21,lilac);box(-18,-8,36,17,'#443451');limb(-12,-7,4,3,1,light);limb(3,3,15,-9,1,light);limb(3,3,7,8,1,light);c.restore();
+box(108,60,10,4,lilac);box(120,58,8,6,lilac);
+for(let a of pieces){let dt=Math.min(.99,b),py=a.y-a.v*dt+225*dt*dt,ground=92+Math.round(8*Math.sin(a.x));rect(a.x+a.u*Math.min(dt,(a.v+Math.sqrt(a.v*a.v+900*(ground-a.y)))/450),Math.min(ground,py),3,2,a.cl)}
+if(b<.22){for(let j=0;j<9;j++){let v=j*2*Math.PI/9;limb(116,56,116+Math.cos(v)*29,56+Math.sin(v)*31,3,'#ffec8c')}}
+}
+if(phase!==4){
+let walk=phase===3,face=walk?1:-1,step=walk?Math.sin(go*32):0;
+let x=160+go*66,y=59-2*Math.abs(step),sleeve=['#7b63cf','#3880b8','#398577','#b45861'][who%4];
+let up=Math.max(0,Math.min(1,(t-1)*2.1)),slam=Math.max(0,Math.min(1,(b+.18)/.18)),recover=Math.max(0,Math.min(1,(b-.22)*2.5)),lean=slam*(1-recover);
+let shoulder=x-12*lean;
+for(let side of [-1,1]){let foot=x+side*(5+step*8);limb(x+side*4,y+12,foot,91-Math.max(0,side*step*6),6,dark);rect(foot-4,90-Math.max(0,side*step*6),10,4,dark)}
+limb(x,y+12,shoulder,y-4,18,dark);limb(x,y+11,shoulder,y-4,15,sleeve);
+let headX=shoulder-10,headY=y-25+lean*5;box(headX,headY,20,19,light);
+rect(headX-1,headY-3,22,8,brown);rect(headX+(face<0?14:0),headY+3,6,6,brown);
+rect(headX+(face<0?4:13),headY+7,2,3,dark);rect(headX+(face<0?2:13),headY+13,5,1,dark);
+let handX=shoulder-19+up*23-slam*48+recover*32,handY=y-1-37*up+slam*39+recover*11;
+if(walk){handX=x+12*step;handY=y+13}
+let elbowX=(handX+shoulder)/2+4,elbowY=(y+handY)/2+4;
+limb(shoulder,y-3,elbowX,elbowY,8,dark);limb(elbowX,elbowY,handX,handY,7,dark);limb(shoulder,y-3,elbowX,elbowY,6,sleeve);limb(elbowX,elbowY,handX,handY,5,sleeve);box(handX-4,handY-4,9,9,light)
+}
+c.restore();
+if(phase<4)req=requestAnimationFrame(animate);else dlg.querySelector('[data-do="endmovie"]').textContent='Продолжить'
+}
+sceneEnded=()=>{
+cancelAnimationFrame(req);dlg.classList.remove('cinema');dlg.close();sceneEnded=null;
+if(!demo){
+const level=state.burst.level;state.burst=null;scenePending=false;state.away.push(who);state.stress=55;
+addTicket('wreck',who);log('Срыв · '+pc(who),name+' дома до следующей смены. Стресс '+level+'% → 55%.','bad');update()
+}
+if(previous&&previous.lock!=='1'){dlg.innerHTML=previous.html;dlg.dataset.locked=previous.lock;dlg.showModal()}
+else if(state.min===540)summary()
+};
+if(freezeArt)animate(start+5800);else req=requestAnimationFrame(animate)
+}
+
+
+const key='adminskaya-v03';
 let state,tab='tickets',speed=0,frame=0,canSave=true,noticeTimer;
-const init=()=>({awards:[],day:1,min:0,stress:18,solved:0,total:0,miss:0,rests:0,job:null,scripted:true,next:12,queue:[],history:[],sel:1,num:0,deck:[],cool:0,lastWho:6});
+const init=()=>({events:[],away:[],burst:null,awards:[],day:1,min:0,stress:18,solved:0,total:0,miss:0,rests:0,job:null,scripted:true,next:12,queue:[],history:[],sel:1,num:0,deck:[],cool:0,lastWho:6});
 const pick=xs=>xs[Math.floor(Math.random()*xs.length)];
 const clock=m=>String(9+Math.floor(m/60)).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0');
 const days=['Пн','Вт','Ср','Чт','Пт'];
@@ -683,17 +1041,17 @@ state.history.length=Math.min(150,state.history.length);
 }
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{if(canSave)tell('Автосохранение недоступно в этом браузере');canSave=false}}
 function fresh(){
-state=init();log('Первая смена','Ты один за весь ИТ-отдел. Разбери очередь до 18:00. Время можно поставить на паузу.');
-addTicket('usb',3);addTicket('dns',0);addTicket('share',2);focus='p3';branch=deptOf(3);state.sel=1;tab='tickets';save()
+state=init();results=[];src='s0';dst='s2';log('Первая смена','Ты один за весь ИТ-отдел. Разбери очередь до 18:00. Время можно поставить на паузу.');
+addTicket('usb',3);addTicket('dns',0);addTicket('share',2);focus='s0';branch=0;state.sel=1;tab='tickets';save()
 }
 function addTicket(id,i){
 if(state.queue.some(q=>q.id===id&&(i===undefined||same(q,id,i))))return false;
 if(i===undefined){
-const ids=people.map((_,x)=>x).filter(x=>!state.queue.some(q=>q.who===x));
+const ids=people.map((_,x)=>x).filter(x=>!state.away.includes(x)&&!state.queue.some(q=>q.who===x));
 i=pick(ids.filter(x=>x!==state.lastWho))??pick(ids)??pick(people.map((_,x)=>x));state.lastWho=i;
 }
 const n=++state.num;
-const q={id,n,who:i,age:0,asked:false,checked:false,wrong:[],slot:Math.floor(Math.random()*3),day:state.day,time:clock(state.min)};
+const q={id,n,step:0,who:i,age:0,asked:false,checked:false,wrong:[],slot:Math.floor(Math.random()*3),day:state.day,time:clock(state.min)};
 if(id==='loop')q.ports=pick([[9,10],[9,11],[10,11]]);
 state.queue.push(q);if(!open())state.sel=n;
 log('№'+n+' · '+cases[id].title,people[i].name+' — '+cases[id].msg,'new');
@@ -701,15 +1059,16 @@ return true
 }
 function generate(){
 if(state.scripted){state.scripted=false;addTicket('loop',4);tell('Новая заявка · '+cases.loop.title);return}
-const pool=Object.keys(cases).filter(id=>!['share','dns'].includes(id));
+const pool=Object.keys(cases).filter(id=>!['share','dns','wreck'].includes(id));
 const free=id=>!state.queue.some(q=>q.id===id)&&state.job?.id!==id;
 let ids=pool.filter(x=>free(x)&&!state.deck.includes(x));
 if(!ids.length){state.deck=[];ids=pool.filter(free)}
 if(!ids.length)return;
-let id=pick(ids);state.deck.push(id);addTicket(id);
+let priority=state.day===1&&state.next<=65?['driver','printip','paper']:state.day===1&&state.next<=116?['tx','walfull','linux','tls','deploy']:null;
+let id=pick(ids.filter(x=>priority?.includes(x)))||pick(ids);state.deck.push(id);addTicket(id);
 tell('Новая заявка · '+cases[id].title)
 }
-function changeStress(d){state.stress=Math.min(100,Math.max(0,state.stress+d))}
+function changeStress(d){state.stress=Math.min(100,Math.max(0,state.stress+d));if(state.stress>=100)triggerBurst()}
 function pressure(){
 const n=state.queue.length,old=state.queue.filter(q=>q.age>=people[q.who].patience).length;
 return (n<=1?-.22:n===2?0:.095*(n-2))+.065*old;
@@ -720,12 +1079,13 @@ for(let j=0;j<amount&&state.min<540;j++){
 state.min++;let hot=state.stress>=75;changeStress(pressure());if(hot!==(state.stress>=75))changed=true;
 for(const q of state.queue){
 q.age++;
-if(q.age===people[q.who].patience){
+if(q.age===people[q.who].patience&&!state.away.includes(q.who)){
 const p=people[q.who],msg=['Уже можно? А сейчас? А если я постою рядом?','Моя заявка уже достаточно взрослая, чтобы завести собственную заявку.','На всякий случай напомню о своей проблеме.','Перепроверяю каждые пять минут. Всё ещё не работает.','Я пока сам попробую. Где тут у вас настройки?'][q.who%5];
 q.reminder=msg;tell(p.name+' · '+msg);log('№'+q.n+' · '+p.name,msg);changed=true
 }}
 if(state.job)state.job.left--;
 if(state.min>=state.next&&state.min<=500){generate();changed=true;state.next=state.min+pick([39,43,48,53])}
+if(state.stress>=95&&Math.random()<0.12)triggerBurst();if(state.burst)break;
 }
 return changed
 }
@@ -746,12 +1106,12 @@ function act(cmd,index){
 const q=open(),s=state;if(s.job)return tell('Сначала заверши текущую работу');if(!q||s.min>=540)return;
 const item=cases[q.id],name=people[q.who].name;
 if(cmd==='ask'||cmd==='test'){
-let ask=cmd==='ask';if(q[ask?'asked':'checked'])return;
+let ask=cmd==='ask';if(ask&&state.away.includes(q.who))return tell('Сотрудник уже дома. Ответит в следующую смену.');if(q[ask?'asked':'checked'])return;
 q[ask?'asked':'checked']=true;
 log('№'+q.n+' · '+(ask?name:item.test),ask?item.reply:item.obs);
 advance(ask?3:5);if(s.min>=540)speed=0;update();if(s.min===540)summary();return
 }
-if(manualIds.includes(q.id)||q.wrong.includes(index))return;
+if(labs[q.id]||manualIds.includes(q.id)||q.wrong.includes(index))return;
 startJob({kind:'choice',id:q.id,who:q.who,n:q.n,index,label:choices(q)[index][0]},duration('choice'))
 }
 function duration(id){return (({keys:2,mouse:2,lan:3,usb:4,loop:6,quiet:3,monitor:3,dns:5,wifi:4,time:4,printer:5})[id]||10)+(state.stress>=75?5:0)}
@@ -761,27 +1121,27 @@ state.job={...j,left:len,len};frame=0;mode='main';log('Начата работа
 $('#task').scrollIntoView({block:'nearest'})
 }
 function finishJob(){
-const s=state,j=s.job;s.job=null;
+const s=state,j=s.job;s.job=null;if(j.kind==='op'&&resolveOp(j))return;
 if(j.kind==='wire'&&!j.n){
 const ok=addTicket(j.id,j.who);
-if(ok&&j.id==='dns')addTicket('share',2);
+if(ok&&j.id==='dns')addTicket('share',2);recordHost(scope(j.id,j.who),j.label);
 let msg=controls[j.id][3];let extra='Новая заявка · '+cases[j.id].title;
 s.miss++;changeStress(7);log(j.label,msg+' '+extra,'bad');extra+=prize(0);if(s.miss>=3)extra+=prize(2);
 update();outcome('Теперь есть чем заняться',msg,extra,false);return
 }
 const q=s.queue.find(x=>x.n===j.n);
 if(!q){update();return}
-const item=cases[q.id],name=people[q.who].name,index=j.kind==='wire'?q.slot:j.index;
+const item=cases[q.id],name=people[q.who].name,index=j.kind==='choice'?j.index:q.slot;
 let title,body,ok=index===q.slot,extra='';
 if(ok){
-const affected=x=>same(x,q.id,q.who);
+const affected=x=>same(x,q.id,q.who);recordHost(j.host||scope(q.id,q.who),item.fix||j.label);
 const fixed=s.queue.filter(affected);
 s.queue=s.queue.filter(x=>!affected(x));s.solved+=fixed.length;s.total+=fixed.length;
 const hot=s.stress>=75;changeStress(-8*fixed.length);
 title=fixed.length===2?'Две заявки одним махом!':'Заявка №'+q.n+' закрыта';
 body=item.why;extra=fixed.length===2?'1С открывается, склад снова видит «Отгрузки».':'«Спасибо, всё работает!» — '+name;
-if(!open())s.sel=s.queue[0]?.n||0;if(q.id==='lan'&&loopIn(deptOf(q.who)))extra='Линк восстановлен, но в отделе всё ещё теряются пакеты. Проверь коммутатор.';if(q.id==='loop'&&members(deptOf(q.who)).some(i=>fault('lan',i)))extra='Петля устранена. В отделе остались отключённые линии.';
-log(title,item.fix+'. '+body,'ok');if(fixed.length===2)extra+=prize(1);if(hot)extra+=prize(4);if(s.total>=20)extra+=prize(5)
+if(!open())s.sel=s.queue[0]?.n||0;if(s.away.includes(q.who))extra='Работа завершена. Сотрудник уже дома, ответит завтра.';if(q.id==='lan'&&loopIn(deptOf(q.who)))extra='Линк восстановлен, но в отделе всё ещё теряются пакеты. Проверь коммутатор.';if(q.id==='loop'&&members(deptOf(q.who)).some(i=>fault('lan',i)))extra='Петля устранена. В отделе остались отключённые линии.';
+log(title,(item.fix||j.label)+'. '+body,'ok');if(fixed.length===2)extra+=prize(1);if(hot)extra+=prize(4);if(s.total>=20)extra+=prize(5)
 }else{
 const [action,joke,follow]=choices(q)[index];s.sel=q.n;q.wrong.push(index);s.miss++;changeStress(7);
 title=['План был хороший…','Стало интереснее','Есть нюанс'][s.miss%3];
@@ -793,24 +1153,24 @@ if(s.min===540)speed=0;update();outcome(title,body,extra,ok);
 function choices(q){const a=cases[q.id],opts=[...a.errors];opts.splice(q.slot,0,[a.fix]);return opts}
 function rest(){
 if(state.job||state.min<state.cool||state.min>=540||state.stress<1)return;
-const len=Math.min(10,540-state.min);advance(len);changeStress(-1.6*len);state.rests++;state.cool=state.min+40;
+const len=Math.min(10,540-state.min);let before=state.min;advance(len);if(state.burst){update();return}changeStress(-1.6*(state.min-before));state.rests++;state.cool=state.min+40;
 const msg=pick(['Кот занял кресло. Теперь у тебя стоячее рабочее место.','Кофе загружен. Система просит печенье.','Десять минут без уведомлений. Кажется, ты слышал птиц.']);
 log('Перерыв',msg);tell(msg+(state.rests===3?prize(3):''));update();if(state.min===540)summary()
 }
 function nextDay(){
-const s=state;s.day++;s.min=0;s.next=38;s.cool=s.solved=s.miss=s.rests=0;changeStress(-35);
+const s=state;s.day++;s.away=[];s.min=0;s.next=38;s.cool=s.solved=s.miss=s.rests=0;changeStress(-35);
 log('День '+s.day,'Начало новой смены. В очереди со вчерашнего дня — '+s.queue.length+'.');
 if(!s.queue.length){if(s.day%3===0&&s.job?.id!=='dns'){addTicket('dns',0);addTicket('share',2)}else generate()}
 if(s.queue.length<2)generate();speed=0;tab='tickets';update();
 }
-function update(){save();render();hud()}
+function update(){save();render();hud();queueBurst()}
 function changeSpeed(n){speed=n;frame=0;hud()}
 function nextEvent(){
 const s=state,candidates=[[540,'Конец дня']];
 if(s.job)candidates.unshift([s.min+s.job.left,'Завершение работы']);
 if(s.next<=500)candidates.push([s.next,'Новая заявка']);
 for(const q of s.queue){
-const left=people[q.who].patience-q.age;
+if(state.away.includes(q.who))continue;const left=people[q.who].patience-q.age;
 if(left>0)candidates.push([s.min+left,'Напоминание №'+q.n])
 }
 return candidates.sort((a,b)=>a[0]-b[0])[0]
@@ -825,10 +1185,10 @@ update();if(state.min===540)summary()
 function tick(){
 if(!speed||document.hidden||$('#modal').open||state.min>=540)return;
 frame+=speed;
-if(frame>=8){frame-=8;let changed=advance(1);if(state.job?.left===0){finishJob();return}if(state.min===540){speed=0;summary()}save();hud();if(changed)render()}
+if(frame>=8){frame-=8;let changed=advance(1);if(state.job?.left===0){finishJob();return}if(state.min===540){speed=0;summary()}save();hud();if(changed)render();queueBurst()}
 }
 
-const paths={
+const paths={diag:'M2 12h5l3-9 4 18 3-9h5',
 pc:'M2 4h20v13H2zM12 17v4m-5 0h10',
 jump:'M5 5v14l10-7zM19 5v14',
 sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
@@ -852,7 +1212,7 @@ function ic(x,z=19){return '<svg class="icon '+x+'" width="'+z+'" height="'+z+'"
 const btn=(a,t,cl='',title='')=>'<button class="'+cl+'" data-do="'+a+'" '+(title?'title="'+title+'" aria-label="'+title+'"':'')+'>'+t+'</button>';
 const ava=i=>'<span class="ava av'+i%5+'">'+face(i)+'</span>';
 const mins=n=>'<small>'+ic('clock',14)+n+' мин</small>';
-const labels={tickets:'Заявки',users:'Сотрудники',network:'Карта сети',log:'Журнал'};
+const labels={tickets:'Заявки',users:'Сотрудники',network:'Карта сети',diag:'Диагностика',log:'Журнал'};
 const badge=q=>state.job?.n===q.n?'<span class="badge p0">В работе</span>':'<span class="badge p'+cases[q.id].prio+'">'+['Низкий','Средний','Срочно'][cases[q.id].prio]+'</span>';
 const printer=()=>state.queue.map(q=>{
 let p=people[q.who],a=cases[q.id];
@@ -864,11 +1224,11 @@ const q=open();if(!q&&state.job)return '<div class="blank"><h2>Работа ещ
 const a=cases[q.id],p=people[q.who],slow=state.stress>=75;
 let s='<div class="detailTitle"><h2><span>№'+String(q.n).padStart(3,'0')+'</span> '+a.title+'</h2>'+btn('hint',ic('bulb',17)+'Подсказка','hint')+'</div>'+
 '<div class="quote"><div class="person">'+ava(q.who)+'<div><b>'+p.name+'</b><small>'+p.role+' · '+p.dept+'</small></div></div><p>'+a.msg+'</p></div>';
-if(q.reminder)s+='<div class="report warn">'+q.reminder+'</div>';
+if(state.away.includes(q.who))s+='<div class="report">Сотрудник дома до завтра</div>';if(q.reminder)s+='<div class="report warn">'+q.reminder+'</div>';
 if(q.asked)s+='<div class="report">'+ic('chat',17)+'<span>'+a.reply+'</span></div>';
 if(q.checked)s+='<div class="report note">'+ic('glass',17)+'<span>'+a.obs+'</span></div>';
 s+='<div class="fromticket">'+btn('node:p'+q.who,ic('pc',16)+pc(q.who)+' · Рабочее место','link')+
-(scope(q.id,q.who)[0]==='s'?btn('node:s'+a.sys,ic('server',16)+nodes[a.sys][0],'link'):btn('node:d'+deptOf(q.who),ic('network',16)+sw(deptOf(q.who)),'link'))+'</div>';
+btn('frompc:'+q.who,ic('diag',16)+'Диагностика','link')+'</div>';
 if(state.job)return s+'<div class="report note">'+ic('clock',16)+'Идёт работа. Можно осматривать сеть или перейти к следующему событию.</div>'+btn('skip',ic('jump',16)+'К событию · '+clock(nextEvent()[0]),'action primary');
 if(slow)s+='<div id="slow" class="report warn">Высокий стресс · +5 мин на решение</div>';
 if(mode==='fix'){
@@ -876,28 +1236,28 @@ s+='<div class="caption">'+btn('back',ic('back',16)+'Назад','plain')+'<b>В
 choices(q).forEach(([f],i)=>{s+=q.wrong.includes(i)?'<div class="failed">'+ic('close',17)+f+' · не помогло</div>':btn('fix:'+i,ic('tool',17)+f+mins(slow?15:10),'action')});
 }else{
 s+='<div class="caption"><b>Твои действия</b></div>';
-if(!q.asked)s+=btn('ask',ic('chat')+'Уточнить у сотрудника'+mins(3),'action');
-if(!q.checked)s+=btn('test',ic('glass')+a.test+mins(5),'action');
-if(manualIds.includes(q.id))s+=btn('node:'+scope(q.id,q.who),ic('network')+(q.id==='loop'?'Открыть коммутатор':'Осмотреть устройства ПК')+ic('arrow',17),'action primary');
+if(!q.asked&&!state.away.includes(q.who))s+=btn('ask',ic('chat')+'Уточнить у сотрудника'+mins(3),'action');
+if(!q.checked&&!labs[q.id])s+=btn('test',ic('glass')+a.test+mins(5),'action');
+if(manualIds.includes(q.id)||labs[q.id])s+=btn('tab:network',ic('network')+'Открыть карту сети'+ic('arrow',17),'action primary');
 else s+=btn('choose',ic('tool')+'Выбрать решение'+ic('arrow',17),'action primary')
 }
 return s
 }
 function render(){
-document.body.classList.toggle('onmap',tab==='network');
+document.body.classList.toggle('onmap',['network','diag'].includes(tab));
 $('nav').innerHTML=Object.entries(labels).map(([k,v])=>btn('tab:'+k,ic(k)+v+(k==='tickets'?'<em>'+state.queue.length+'</em>':''),tab===k?'chosen':'')).join('');
 let h='';const savedScroll=$('.list')?.scrollTop||0;
 if(tab==='tickets'){
-h='<div class="desk"><div class="list"><div class="listCap"><h2>Входящие</h2><span>'+state.queue.length+' '+plural(state.queue.length,'заявка','заявки','заявок')+'</span></div>'+(printer()||'<p class="muted">Новых заявок нет</p>')+'</div><article class="frame">'+details()+'</article></div>';
+h='<div class="desk"><div class="list"><div class="listCap"><h2>Входящие</h2>'+btn('catalog','＋ Учебная заявка','catalog')+'</div>'+(printer()||'<p class="muted">Новых заявок нет</p>')+'</div><article class="frame">'+details()+'</article></div>';
 }
 if(tab==='users'){
 h='<section class="frame sheet"><div class="listCap"><h2>Сотрудники · 30</h2><select aria-label="Отдел" id="filter">'+['Все отделы',...new Set(people.map(p=>p.dept))].map(x=>'<option '+(x===filter?'selected':'')+'>'+x+'</option>').join('')+'</select></div><div class="grid">'+people.map((p,i)=>{
 if(filter&&filter!=='Все отделы'&&p.dept!==filter)return '';
 const q=state.queue.find(x=>x.who===i);
-return '<div class="card"><div class="person">'+ava(i)+'<div><b>'+p.name+'</b><small>'+p.role+' · '+p.dept+'</small></div></div><div class="sub">'+p.trait+' · ИТ '+p.level+'/5</div>'+btn('node:p'+i,ic('pc',15)+pc(i),'link')+(q?btn('sel:'+q.n,'№'+q.n+' · '+cases[q.id].title,'link'):'')+'</div>'
+return '<div class="card"><div class="person">'+ava(i)+'<div><b>'+p.name+'</b><small>'+p.role+' · '+p.dept+'</small></div></div><div class="sub">'+(state.away.includes(i)?'Ушёл домой':p.trait)+' · ИТ '+p.level+'/5</div>'+btn('node:p'+i,ic('pc',15)+pc(i),'link')+(q?btn('sel:'+q.n,'№'+q.n+' · '+cases[q.id].title,'link'):'')+'</div>'
 }).join('')+'</div></section>'
 }
-if(tab==='network')h=networkView();
+if(tab==='network')h=networkView();if(tab==='diag')h=diagView();
 if(tab==='log')h='<section class="frame sheet"><div class="listCap"><h2>Журнал смены</h2>'+btn('awards','★ Достижения · '+state.awards.length+'/'+prizes.length,'hint')+'</div>'+state.history.map(e=>'<div class="entry '+e.type+'"><small>День '+e.day+' · '+e.time+'</small><div><b>'+e.title+'</b><p>'+e.body+'</p></div></div>').join('')+'</section>';
 $('#workspace').innerHTML=h;if($('.list'))$('.list').scrollTop=savedScroll;
 }
@@ -918,12 +1278,12 @@ $('#percent').textContent=v+'%';
 $('#mood').innerHTML=ic('heart',21);
 $('#meter').style.setProperty('--color',v<45?'#5ad6ae':v<75?'#ffbf57':'#ff776c');
 $('#meter').style.setProperty('--level',v+'%');
-$('#trend').textContent=(v<25?'Всё спокойно':v<50?'Рабочий ритм':v<75?'Пора передохнуть':'Руки дрожат')+' · '+(p>0?'+'+(Math.round(p*100)/10).toFixed(1).replace('.',',')+'% за 10 мин':p<0?'стресс снижается':'стресс стабилен');
+$('#trend').textContent=(v<25?'Всё спокойно':v<50?'Рабочий ритм':v<75?'Пора передохнуть':v<95?'Руки дрожат':'Риск срыва 12%/мин')+' · '+(p>0?'+'+(Math.round(p*100)/10).toFixed(1).replace('.',',')+'% за 10 мин':p<0?'стресс снижается':'стресс стабилен');
 let wait=s.cool-s.min;
 $('#coffee').disabled=!!s.job||wait>0||s.stress<1||s.min>=540;
 $('#coffee').innerHTML=ic('coffee',18)+(wait>0?'Перерыв через '+wait+' мин':'Выпить кофе')+(wait>0?'':mins(Math.min(10,540-s.min)));
 $('#coffee').title='Снижает стресс на 16 пунктов за 10 минут. Пока ты отдыхаешь, очередь живёт своей жизнью.';
-$('#score').innerHTML=ic('check',17)+'Решено за день <b>'+s.solved+'</b>';
+$('#score').innerHTML=(['network','diag'].includes(tab)?ic('heart',17)+'Стресс <b>'+v+'%</b>':ic('check',17)+'Решено за день <b>'+s.solved+'</b>');syncAudio();
 }
 const dlg=$('#modal');
 function modal(title,html,lock=false){
@@ -932,36 +1292,33 @@ dlg.dataset.locked=lock?'1':'0';if(!dlg.open)dlg.showModal()
 }
 function outcome(title,body,extra,ok){
 mode='main';render();
-modal(title,'<div class="result '+(ok?'win':'oops')+'">'+body+'</div><p>'+extra.replaceAll(' ★','<br>★')+'</p>'+btn('close',state.min===540?'Итоги дня':tab==='network'?'К карте':ok?'К очереди':'Попробовать ещё','action primary')+(state.min<540?btn('afterskip',ic('jump',16)+'К следующему событию · '+clock(nextEvent()[0]),'action') :''))
+modal(title,'<div class="result '+(ok?'win':'oops')+'">'+body+'</div><p>'+extra.replaceAll(' ★','<br>★')+'</p>'+btn('close',state.min===540?'Итоги дня':tab==='network'?'К карте':tab==='diag'?'К диагностике':ok?'К очереди':'Попробовать ещё','action primary')+(state.min<540?btn('afterskip',ic('jump',16)+'К следующему событию · '+clock(nextEvent()[0]),'action') :''))
 }
 function summary(){
 speed=0;hud();const s=state;
 modal('Итоги дня '+s.day,'<div class="result win">'+(s.queue.length===0?'В 18:00 все ушли домой. Даже проблемы.':s.queue.length<=3?'Вечер прошёл тихо. Из-под двери иногда просовывают заявки.':'Заявки решили переночевать в офисе. Завтра встретят тебя у входа.')+'</div><p>Решено за смену — '+s.solved+'<br>Неудачных решений — '+s.miss+'<br>Перерывов — '+s.rests+'<br>Стресс к вечеру — '+Math.round(s.stress)+'%</p>'+(s.job?'<p>Работа «'+s.job.label+'» продолжится завтра. Осталось '+s.job.left+' мин.</p>':'')+'<p>На завтра перейдёт '+s.queue.length+' '+plural(s.queue.length,'заявка','заявки','заявок')+'. За ночь стресс снизится на 35 пунктов.</p>'+btn('next','Начать следующий день','action primary'),true)
 }
-function musicPanel(){
-modal('Музыка',songs.map((s,i)=>btn('song:'+i,ic(playing&&i===track?'pause':'play',16)+s.title+'<small>'+s.style+'</small>','action'+(playing&&i===track?' selected':''))).join('')+'<label>Громкость <input id="volume" type="range" min="0" max="100" value="'+volume+'"><span id="vol">'+volume+'%</span></label>')
-}
 function help(){
-modal('Как играть','<p>Ты единственный админ в компании из 30 человек. Смена идёт с 09:00 до 18:00. Постарайся разобрать очередь до вечера.</p><h3>Время</h3><p>Нажми ▶ или пробел. На обычной скорости минута идёт две секунды. После выбора решения начнётся работа. Нажми «Дальше» или N, чтобы перейти к ближайшей заявке, напоминанию, завершению работы или концу дня. Кнопка снова поставит время на паузу. Опрос, проверка и кофе тратят время сразу. При открытом диалоге часы стоят.</p><h3>Карта сети</h3><p>Открой ПК из заявки или выбери коммутатор отдела и нужный компьютер на карте. Проверь устройства и порты. Действия меняют состояние сети. Отключишь исправное устройство — получишь новую заявку. Для части инцидентов ремонт доступен только на карте.</p><h3>Заявки</h3><p>Уточни детали, проверь сервис и выбери решение. Иногда у разных проблем общая причина. Ошибки могут вызвать новые сбои. Подсказка всегда бесплатна.</p><h3>Стресс</h3><p>С третьей заявки стресс растёт. Напоминания от заждавшихся коллег ускоряют рост. При 75% ремонт займёт на 5 минут дольше. Успех снимает 8 пунктов за заявку, ошибка добавляет 7. Кофе снимает 16 за 10 минут, очередь в это время растёт как обычно.</p>'+btn('close','Понятно','action primary'))
+modal('Как играть','<p>Ты единственный админ в компании из 30 человек. Смена идёт с 09:00 до 18:00. Постарайся разобрать очередь до вечера.</p><h3>Время</h3><p>Нажми ▶ или пробел. На обычной скорости минута идёт две секунды. После выбора решения начнётся работа. Нажми «Дальше» или N, чтобы перейти к ближайшей заявке, напоминанию, завершению работы или концу дня. Кнопка снова поставит время на паузу. Опрос, проверка и кофе тратят время сразу. При открытом диалоге часы стоят.</p><h3>Карта сети</h3><p>Открой ПК из заявки или выбери коммутатор отдела и нужный компьютер на карте. Проверь устройства и порты. Действия меняют состояние сети. Отключишь исправное устройство — получишь новую заявку. Для части инцидентов ремонт доступен только на карте.</p><h3>Расследования</h3><p>Карта не показывает аварии. В «Диагностике» сравни пинг по IP и имени, прочитай логи нескольких узлов. На карте открой «Обслуживание» на нужном сервере или ПК. После каждой операции перечитывай логи. Подсказка в карточке содержит план ремонта. Дополнительные сценарии доступны через «＋ Учебная заявка».</p><h3>Заявки</h3><p>Уточни детали, проверь сервис и выбери решение. Иногда у разных проблем общая причина. Ошибки могут вызвать новые сбои. Подсказка всегда бесплатна.</p><h3>Стресс</h3><p>С третьей заявки стресс растёт. Напоминания от заждавшихся коллег ускоряют рост. При 75% ремонт займёт на 5 минут дольше. Успех снимает 8 пунктов за заявку, ошибка добавляет 7. При стрессе 95–99% каждую игровую минуту есть 12% риска срыва. При 100% срыв неизбежен. Кофе снимает 16 за 10 минут, очередь в это время растёт как обычно.</p>'+btn('close','Понятно','action primary'))
 }
-function settings(){modal('Настройки','<p>'+(canSave?'Версия 0.2. Игра автоматически сохраняется в этом браузере. При переносе файла сохранение может остаться на старом месте.':'Браузер запретил автосохранение. Игра доступна до закрытия страницы.')+'</p><p>Все данные вымышлены. Игра работает без подключения к сети.</p>'+btn('art',freezeArt?'Включить анимацию':'Выключить анимацию','action')+btn('reset','Начать заново','action'))}
+function settings(){modal('Настройки','<p>'+(canSave?'Версия 0.3. Игра автоматически сохраняется в этом браузере. При переносе файла сохранение может остаться на старом месте.':'Браузер запретил автосохранение. Игра доступна до закрытия страницы.')+'</p><p>Все данные вымышлены. Игра работает без подключения к сети.</p>'+btn('art',freezeArt?'Включить анимацию':'Выключить анимацию','action')+btn('demo','Посмотреть сцену срыва','action')+btn('reset','Начать заново','action'))}
 function closeDialog(){dlg.close();if(state.min>=540)summary()}
 dlg.oncancel=e=>{e.preventDefault();if(dlg.dataset.locked!=='1')closeDialog()};
 dlg.onclick=e=>{if(e.target===dlg&&dlg.dataset.locked!=='1'){let R=dlg.getBoundingClientRect();if(e.clientX<R.left||e.clientX>R.right||e.clientY<R.top||e.clientY>R.bottom)closeDialog()}};
-document.onchange=e=>{if(e.target.id==='host'&&e.target.value)locate(e.target.value);if(e.target.id==='filter'){filter=e.target.value;render()}};
+document.onchange=e=>{if(e.target.id==='source')src=e.target.value;if(e.target.id==='dest'){dst=e.target.value;render()}if(e.target.id==='host'&&e.target.value)locate(e.target.value);if(e.target.id==='filter'){filter=e.target.value;render()}};
 document.oninput=e=>{if(e.target.id==='volume')loud(e.target.value)};
 document.onkeydown=e=>{if(e.code==='KeyN'&&!e.repeat&&!dlg.open&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.target.tagName!=='SELECT'){e.preventDefault();jump();return}if(e.code==='Space'&&!e.repeat&&!dlg.open&&!['INPUT','SELECT'].includes(e.target.tagName)&&!(e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))){e.preventDefault();changeSpeed(speed?0:1)}};
 document.onclick=e=>{
 let b=e.target.closest('[data-do]');if(!b||b.disabled)return;
 let [a,arg]=b.dataset.do.split(':'),n=+arg;
-if(a==='close')closeDialog();
+if(a==='endmovie'){sceneEnded();return}if(a==='demo'){runScene(3,true);return}if(a==='close')closeDialog();
 if(a==='skip')jump();if(a==='afterskip'){dlg.close();jump()}
-networkAction(a,arg);
+networkAction(a,arg);diagnosticActions(a,arg);audioActions(a,arg);
 if(a==='awards')modal('Достижения',prizes.map(([t,d],i)=>'<div class="card prize '+(state.awards.includes(i)?'win':'')+'"><b>'+(state.awards.includes(i)?'★ ':'☆ ')+t+'</b><div class="sub">'+d+'</div></div>').join(''));
 if(a==='speed')changeSpeed(n);
 if(a==='tab'||a==='sel'){
 tab=a==='sel'?'tickets':arg;mode='main';
-if(a==='sel'){state.sel=n;save()}render();if(tab==='network')window.scrollTo(0,0);
+if(a==='sel'){state.sel=n;save()}render();if(['network','diag'].includes(tab))window.scrollTo(0,0);
 if(a==='sel'&&innerWidth>=760)$('.ticket.active')?.scrollIntoView({block:'nearest'});if(a==='sel'&&innerWidth<760)$('article').scrollIntoView({block:'start'})
 }
 if(a==='choose'||a==='back'){mode=a==='choose'?'fix':'main';render()}
@@ -971,7 +1328,7 @@ if(a==='help')help();if(a==='settings')settings();
 if(a==='art'){freezeArt=!freezeArt;settings()}
 if(a==='rest')rest();
 if(a==='music')musicPanel();
-if(a==='song'){if(n===track&&playing)toggleMusic();else chooseSong(n);musicPanel()}
+
 if(a==='next'){dlg.close();mode='main';nextDay()}
 if(a==='reset')modal('Начать заново?','<p>Текущая смена и весь прогресс будут потеряны.</p>'+btn('close','Продолжить игру','action primary')+btn('fresh','Сбросить прогресс','action'));
 if(a==='fresh'){dlg.close();speed=0;mode='main';fresh();update()}
@@ -983,5 +1340,7 @@ musicLabel();update();if(state.min===540)summary();
 let anim=0;paint(0,state.min,state.stress);
 setInterval(()=>{if(!document.hidden&&!freezeArt)paint(++anim,state.min,state.stress)},125);
 setInterval(tick,250);
+
+
 
 </script></body></html>

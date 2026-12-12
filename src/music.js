@@ -13,7 +13,7 @@ function schedule(){
 let s=songs[track],step=30/s.bpm,chip=track===1,air=track===2;
 if(when<audio.currentTime)when=audio.currentTime+.02;
 while(when<audio.currentTime+.3){
-let k=pos%8,bar=Math.floor(pos/8)%4,ch=s.chords[bar],t=when+(!track&&k%2?.04:0);
+if(track>=3){dread(when,pos,step);pos++;when+=step;continue}let k=pos%8,bar=Math.floor(pos/8)%4,ch=s.chords[bar],t=when+(!track&&k%2?.04:0);
 function note(n,d,g,w='sine',at=.015,delay=0){tone(440*2**((n-69)/12),t+delay,d*step,g,w,at)}
 if(k===0||k===4&&!air)note(ch[0]-(chip?0:12),air?12:4,.36,chip?'triangle':'sine',.04);
 if(!chip&&(!k||k===5&&!air))ch.slice(1).forEach((n,j)=>note(n,air?15:5,.093,'sine',air?.5:.045,j*.027));
@@ -33,3 +33,43 @@ musicLabel()
 }
 function chooseSong(i){if(playing)toggleMusic();track=i;toggleMusic()}
 function loud(n){volume=+n;if(playing)bus.gain.setTargetAtTime(volume/100,audio.currentTime,.015);$('#vol').textContent=n+'%'}
+songs.push({title:'Час пик',style:'Тёмный синт',bpm:94},{title:'Красная зона',style:'Тревога',bpm:136});
+let autoAudio=true,started=false;
+function stressTrack(v){return v>=95?4:v>=75?3:v>=45?1:v>=20?0:2}
+function syncAudio(){
+if(!started||!autoAudio)return;
+let n=stressTrack(state.stress);if(n!==track||!playing)chooseSong(n)
+}
+function prime(){
+if(started)return;started=true;syncAudio()
+}
+document.addEventListener('click',prime,{capture:true});
+document.addEventListener('keydown',prime,{capture:true});
+function dread(t,b,step){
+const critical=track===4,base=[55,55,58.27,51.91][Math.floor(b/16)%4];
+if(b%8===0){
+tone(base,t,step*14,.32,'triangle',.38,base*.972);
+tone(2.01*base,t,step*13,.16,'sine',.42,base*1.94);
+tone(1.48*base,t,step*14,.14,'sine',.33,base*1.5)
+}
+if(!(b%4)){
+tone(108,t,.31,.4,'sine',.008,38);
+tone(94,t+.18,.245,.31,'sine',.012,42);
+tone(base/2,t,.68,.18,'triangle',.015)
+}
+if(!(b%2)||critical)tone(base*(b%8===7?2.12:2),t,step*.94,.098,'triangle',.009);
+if(b%8===4||critical&&b%4===2)tone(critical?790:438,t,step*3,.052,'sine',.055,critical?723:411);
+if(b%16===0){tone(critical?354:277,t,step*15,.051,'triangle',.95,critical?443:294);tone(critical?359:283,t,step*14,.029,'triangle',.94,critical?453:290)}
+if(critical&&b%2)tone(1950,t,.054,.02,'triangle',.005,590)
+}
+function musicPanel(){
+modal('Музыка',btn('autoplay',ic('heart',16)+'По уровню стресса'+(autoAudio?' · включено':''),'action'+(autoAudio?' selected':''))+'<p class="sub">От спокойного эмбиента до тревожного пульса. Выбери трек для ручного режима.</p>'+songs.map((s,i)=>btn('song:'+i,ic(playing&&i===track?'pause':'play',16)+s.title+'<small>'+s.style+'</small>','action'+(playing&&i===track?' selected':''))).join('')+'<label>Громкость <input id="volume" type="range" min="0" max="100" value="'+volume+'"><span id="vol">'+volume+'%</span></label>'+btn('hush',playing?'Выключить музыку':'Включить музыку','action'))
+}
+function audioActions(a,arg){
+if(!['song','hush','autoplay'].includes(a))return;
+if(a==='song'){autoAudio=false;if(+arg===track&&playing)toggleMusic();else chooseSong(+arg)}
+if(a==='hush'){autoAudio=false;toggleMusic()}
+if(a==='autoplay'){autoAudio=true;syncAudio()}
+musicPanel()
+}
+

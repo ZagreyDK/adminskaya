@@ -4,49 +4,64 @@ async function test(channel){
 let b=await chromium.launch({channel,headless:true,args:['--disable-gpu']});
 try {
 const p=await b.newPage({viewport:{width:1366,height:768},offline:true});const errors=[];
-p.setDefaultTimeout(3000);
+p.setDefaultTimeout(2800);
 p.on('pageerror',e=>{errors.push(e.message);console.error(e)});p.on('request',req=>{if(/^https?:/.test(req.url()))errors.push(req.url())});
 await p.goto(pathToFileURL(require('node:path').join(__dirname,'Adminskaya.html')).href);
 const click=a=>p.locator('[data-do="'+a+'"]').first().click(),ev=s=>p.evaluate(s);
 const toggle=async k=>{await click('wire:'+k);await click('apply:'+k)};
 const toEnd=async()=>{for(let x=0;x<8&&await ev('!!state.job&&!dlg.open');x++)await click('skip');assert(await ev('dlg.open'));await click('close')};
+const op=async id=>{await p.locator('.operations summary').click();await click('op:'+id);await click('execute:'+id);await toEnd()};
 assert.equal(await ev('state.queue.length'),3);
-await click('ask');await click('test');await click('node:p3');await toggle('usb-3');
-assert.equal(await ev('state.job.left'),4);
-await p.reload();assert.equal(await ev('state.job.left'),4);
-await p.keyboard.press('n');assert(await ev('state.min===12&&!fault("usb",3)&&!!loopIn(2)&&dlg.open'));
-await click('close');await click('sel:4');await click('node:d2');
-assert.equal(await p.locator('.socket').count(),12);
-assert.equal(await p.locator('.storm').count(),2);
-assert.equal(await p.locator('.pcrow .unit').count(),8);
-await toggle('lan-2');await toEnd();assert(await ev('!!fault("lan",2)&&!!loopIn(2)'));
-await p.locator('.storm').first().click();await click('apply:loop-4');await toEnd();
-assert(await ev('!!fault("lan",2)&&!loopIn(2)'));
-await toggle('lan-2');await toEnd();assert(await ev('!fault("lan",2)'));
-await click('tab:tickets');await click('sel:2');await click('choose');await click('fix:'+await ev('open().slot'));
-assert(await ev('!!state.job&&state.min===24'));await click('skip');assert(await ev('state.min===30&&state.job.left===4'));
-await toEnd();assert(await ev('state.min===34&&!state.queue.length&&state.solved===5'));
-await click('skip');assert(await ev('state.queue.length>0&&state.min>=51'));
-await click('tab:users');assert.equal(await p.locator('.card').count(),30);
-await click('node:p23');await toggle('keys-23');await toEnd();await p.selectOption('#host','p22');await toggle('keys-22');await toEnd();
-assert(await ev('!!fault("keys",23)&&!!fault("keys",22)'));
-await toggle('keys-22');await toEnd();assert(await ev('!!fault("keys",23)&&!fault("keys",22)'));
-await click('node:s1');await toggle('dns-0');await toEnd();assert(await ev('!!fault("dns",0)&&state.queue.some(q=>q.id==="share")'));
-await toggle('dns-0');await toEnd();assert(await ev('!fault("dns",0)'));
-await click('tab:network');
+await click('node:p3');await toggle('usb-3');await toEnd();
+assert(await ev('state.solved===1&&playing&&autoAudio'));
+await click('node:s2');await click('inspect:name');assert(await ev('results[0].body.includes("не удалось")||results[0].body.includes("Не удалось")'));await click('testnet:ip');assert(await ev('results[0].body.includes("4/4")'));
+await p.selectOption('#dest','s1');await click('testnet:logs');assert(await ev('results[0].body.includes("остановлена")'));
+await click('node:s1');await toggle('dns-0');await toEnd();assert(await ev('!state.queue.length&&state.solved===3'));await click('skip');
+await click('node:d2');assert.equal(await p.locator('.socket').count(),12);
+assert.equal(await p.locator('.storm,.amber,.led,.issue,.red').count(),0);
+await click('inspect:logs');assert(await ev('results[0].body.includes("MAC flapping")'));await p.selectOption('#dest','p4');await click('testnet:ip');assert(await ev('results[0].body.includes("50%")'));
+await click('node:p4');await click('node:d2');await p.locator('[data-do^="cable:"]').first().click();await click('apply:loop-4');await toEnd();
+assert(await ev('!loopIn(2)'));
+await click('tab:tickets');await click('catalog');await click('challenge:tx');await click('tab:network');await click('node:s9');await op('slow');await p.reload();
+assert(await ev('state.queue.find(x=>x.id==="tx").step===1'));
+await click('tab:network');await click('node:s9');await op('unlock');await click('node:s2');await op('pool');await op('http');
+assert(await ev('!has("tx")'));console.log(channel,'interactive OK');
+await click('tab:diag');
 for(const width of [320,390,768,881,900,980,1024,1100,1280,1600]){
 await p.setViewportSize({width,height:800});assert(await ev('document.documentElement.scrollWidth<=innerWidth'),width+' overflow')}
 const n=await ev(`(()=>{for(let id in cases){
-state=init();state.scripted=false;addTicket(id,3);let q=open();q.checked=true;locate(scope(id,3));
-let w=id==='loop'?document.querySelector('.storm'):document.querySelector('[data-do^="wire:'+faultName(id)+'-"]');
+state=init();state.scripted=false;state.next=550;addTicket(id,3);let q=open();q.checked=true;locate(scope(id,3));
+if(labs[id]){
+for(let cmd of labs[id].steps){let key=labTarget(q);locate(key);if(!document.querySelector('[data-do="op:'+cmd+'"]'))throw Error('Missing '+cmd+' '+key);if(!entries(q).length)throw Error('No clues');runOp(cmd);while(state.job)jump();if(!dlg.open)throw Error('no modal '+cmd);closeDialog()}
+if(state.queue.length||state.solved!==1)throw Error('unresolved lab '+id);
+continue
+}
+let w=id==='loop'?document.querySelector('[data-do^="cable:"]'):document.querySelector('[data-do^="wire:'+faultName(id)+'-"]')||document.querySelector('[data-do="legacy:'+id+'"]');
 if(!w)throw Error('missing control '+id);w.click();document.querySelector('[data-do^="apply:"]').click();
 while(state.job)jump();if(!dlg.open||state.queue.some(t=>t.id===id))throw Error('not fixed '+id);closeDialog();
 if(!manualIds.includes(id)){state=init();state.scripted=false;addTicket(id,3);q=open();act('fix',(q.slot+1)%3);jump();if(state.miss!==1)throw Error(id+' no consequence');closeDialog();act('fix',q.slot);while(state.job)jump();closeDialog();if(state.queue.some(t=>t.id===id))throw Error(id)}
 }return Object.keys(cases).length})()`);
+console.log(channel,'resolved',n);
+const ver=await ev(`(()=>{state=init();state.scripted=false;addTicket('nic',2);if(!probe('s0','p2','ip').includes('0/4'))throw Error('NIC');
+addTicket('stale',4);if(!probe('s0','s3','name').includes('192.0.2.201'))throw Error('A');addTicket('loop',4);addTicket('usb',3);
+for (let key of allHosts){for(let how in tests){if(!probe('s0',key,how))throw Error(key+how)}}
+return allHosts.length})()`);console.log('endpoints',ver);
+await ev('state=init();state.stress=75;update();');await click('music');await click('autoplay');await click('close');
+for(const v of [75,95]){
+await ev('state.stress='+v+';update();window.an=audio.createAnalyser();bus.connect(an)');
+await p.waitForFunction(()=>{let a=new Float32Array(an.fftSize);an.getFloatTimeDomainData(a);return Math.max(...a)>0.001},null,{timeout:5000,polling:50});
+assert.equal(await ev('track'),v===75?3:4)
+}
+await ev('state=init();state.stress=95;addTicket("printer",1);addTicket("dns",0);window.savedRand=Math.random;Math.random=()=>.10;jump();Math.random=window.savedRand');
+assert(await ev('state.min===1&&!!state.burst&&!!document.querySelector("#movie")'));
+await click('endmovie');assert(await ev('state.away.length===1&&state.stress===55&&has("wreck")'));
+await ev('state=init();state.stress=99.99;addTicket("dns",0);addTicket("printer",1);addTicket("share",2);Math.random=()=>.99;jump();Math.random=window.savedRand');
+assert(await ev('state.min===1&&state.burst.level===100&&dlg.open'));await click('endmovie');
+await click('settings');await click('demo');await click('endmovie');assert(await ev('state.away.length===1'));
 await ev('state=init();state.scripted=false;state.min=539;state.next=550;addTicket("mouse",2);locate("p2");update()');
 await toggle('mouse-2');await click('skip');await click('next');assert(await ev('state.job.left===1&&state.day===2'));
 await click('speed:4');await p.waitForTimeout(800);assert(await ev('dlg.open&&!state.job&&!fault("mouse",2)'));
-assert.deepEqual(errors,[]);console.log(channel,'PASS scenarios',n)
+assert.deepEqual(errors,[]);console.log(channel,'PASS')
 }finally{await b.close()}
 }
 (async()=>{for(const ch of ['chrome','msedge'])await test(ch)})().catch(e=>{console.error(e);process.exitCode=1})
