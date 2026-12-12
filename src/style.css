@@ -246,3 +246,48 @@ progress{display:block;width:100%;margin-top:8px;height:7px;accent-color:#258265
 @media(max-width:960px){#score{display:none}}
 @media(max-width:759px){nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:0}nav button{font-size:10px;padding:8px 0}.lab{padding:14px}.endpoints{grid-template-columns:minmax(0,1fr) 40px;gap:8px}.endpoints label:last-child{grid-row:2}.endpoints .square{grid-row:1/3;grid-column:2;align-self:center}.checks button{padding:8px;flex:auto}.lab h2{font-size:16px}.lab .hint{white-space:nowrap}.catalog{font-size:12px}#resultset{font-size:12px;padding:0 12px}.inspectbar button{padding:6px}}
 @media(max-width:450px){nav button{font-size:9px}.top .tools{gap:4px}#music i{display:none}.brand{font-size:18px}.fromticket{gap:5px}}
+.consoleLayout{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:18px;align-items:stretch}
+.consoleBox,.manual{height:clamp(410px,calc(100dvh - 235px),730px);display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.consoleBox{background:#24223b;color:#f8f6ff}
+.cliBar,.cliFoot,#cmdform,.cliTabs,.ticketLine,#complete,.cliBar b{display:flex;align-items:center}
+.cliBar{padding:10px 17px;background:#383457;gap:14px}
+.cliBar b{gap:9px;color:#a6f3d9}
+.cliBar span{font-size:13px;color:#dbd8f6}
+.clean{margin-left:auto;background:#504a71;font-size:12px;padding:6px 11px;color:#f4f1ff}
+.clean:hover,#complete button:hover{background:#685b96}
+#transcript{flex:1;min-height:0;overflow:auto;scrollbar-color:#82799e #24223b;padding:12px 19px;cursor:text}
+#transcript pre,#cmdline,#prompt,#complete button,.sample code{font:15px/1.49 Consolas,'Courier New',monospace}
+#transcript pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 7px}
+#transcript .echo,#prompt{color:#92f2d1;font-weight:600}
+#transcript .echo:not(:first-child){margin-top:14px}
+#transcript .dim{color:#c3bddc}
+#transcript .warnout{color:#ffcb9c}
+#cmdform{background:#191930;border-top:1px solid #494762;padding:12px 16px;gap:8px}
+#cmdline{background:transparent;outline:0;border:0;color:white;flex:1;min-width:30px;caret-color:#94ffcb;padding:0}
+#cmdline::placeholder{color:#a09bb3}
+#cmdform button{padding:2px 12px;color:#1c2335;background:#9beaca;font-size:19px}
+#prompt{max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#complete{padding:4px 16px;background:#191930;color:#c5c2dd;gap:8px;font-size:12px;min-height:36px;overflow-x:auto;white-space:nowrap}
+#complete button{color:#e4ddff;font-size:13px;padding:3px 7px;background:#413666}
+.cliFoot{padding:10px 16px;gap:22px;color:#dfdbf1;background:#35324f;font-size:12px}
+.manual{padding:16px}
+.manual .listCap{margin-bottom:10px}
+.cliTabs{gap:2px;justify-content:space-between}
+.cliTabs button{padding:6px 7px;font-size:12px}
+.cliTabs button.hot{color:#fff;background:var(--pur)}
+.manual .sub{padding:4px 0 10px}
+#samples{overflow:auto;scrollbar-width:thin;min-height:0;flex:1}
+.sample{width:100%;display:block;text-align:left;border-top:1px solid var(--line);border-radius:0;padding:9px 5px}
+.sample small{display:block;color:#615f76;font-weight:400;font-size:13px}
+.sample code{font-weight:bold;color:#583cb5;font-size:14px;overflow-wrap:anywhere}
+.ticketLine{gap:12px;margin:17px 0;flex-wrap:wrap}
+.ticketLine .catalog{margin-left:auto}
+.ticketLine .link{margin:0;font-size:14px;color:#453288}
+nav{gap:2px}
+nav button{padding:8px 11px}
+@media(max-width:1110px){#score{display:none}.consoleLayout{grid-template-columns:minmax(0,1fr) 275px}.manual{padding:12px}.cliTabs button{font-size:11px;padding:5px}}
+@media(max-width:940px){nav button{font-size:13px;padding:6px;gap:4px}.cliFoot{font-size:11px;gap:10px}.cliBar span{font-size:11px}.cliBar{gap:7px}.consoleLayout{grid-template-columns:minmax(0,1fr) 248px}.manual .listCap h2{font-size:18px}}
+@media(max-width:759px){nav{grid-template-columns:repeat(3,1fr);gap:3px}nav button{font-size:11px;flex-direction:row;padding:6px 1px}.consoleLayout{display:block}.consoleBox{height:clamp(320px,57dvh,570px)}.manual{margin-top:14px;height:340px}.cliBar{padding:9px}.cliBar span{font-size:10px}.cliBar b{font-size:13px}.cliBar button{font-size:11px;padding:4px}.cliFoot{font-size:10px;justify-content:space-between;padding:8px}.cliTabs{justify-content:start;gap:8px}.cliTabs button{font-size:13px}.manual .sub{font-size:12px;margin-top:3px}#transcript{padding:10px}#transcript pre{font-size:13px}#cmdform{gap:6px;padding:10px;flex-wrap:wrap}#prompt{max-width:100%;width:100%;font-size:12px}#cmdline{font-size:16px}#complete{padding:2px 8px;font-size:11px}.ticketLine{gap:3px 10px}.ticketLine .catalog{margin-left:0}}
+@media(max-width:375px){nav button{font-size:10px}.cliBar span{display:none}.cliFoot{font-size:9px}.cliTabs button{font-size:11px}}
+@media(min-width:950px){body:has(.workbar) .consoleBox,body:has(.workbar) .manual{height:clamp(355px,calc(100dvh - 302px),695px)}}
+@media(min-width:760px) and (max-width:900px){nav button{font-size:12px;padding:5px 3px}}

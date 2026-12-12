@@ -31,6 +31,9 @@ for(const width of [320,390,768,881,900,980,1024,1100,1280,1600]){
 await p.setViewportSize({width,height:800});assert(await ev('document.documentElement.scrollWidth<=innerWidth'),width+' overflow')}
 const n=await ev(`(()=>{for(let id in cases){
 state=init();state.scripted=false;state.next=550;addTicket(id,3);let q=open();q.checked=true;locate(scope(id,3));
+if(id.startsWith('offline')){
+if(!stopped(scope(id,3)))throw Error('not stopped');serviceJob(scope(id,3),'restart');jump();closeDialog();if(state.queue.length)throw Error('unresolved service');continue
+}
 if(labs[id]){
 for(let cmd of labs[id].steps){let key=labTarget(q);locate(key);if(!document.querySelector('[data-do="op:'+cmd+'"]'))throw Error('Missing '+cmd+' '+key);if(!entries(q).length)throw Error('No clues');runOp(cmd);while(state.job)jump();if(!dlg.open)throw Error('no modal '+cmd);closeDialog()}
 if(state.queue.length||state.solved!==1)throw Error('unresolved lab '+id);
@@ -61,6 +64,43 @@ await click('settings');await click('demo');await click('endmovie');assert(await
 await ev('state=init();state.scripted=false;state.min=539;state.next=550;addTicket("mouse",2);locate("p2");update()');
 await toggle('mouse-2');await click('skip');await click('next');assert(await ev('state.job.left===1&&state.day===2'));
 await click('speed:4');await p.waitForTimeout(800);assert(await ev('dlg.open&&!state.job&&!fault("mouse",2)'));
+
+await click('close');
+await ev('fresh();speed=0;update()');
+await click('tab:terminal');
+const cmd=async text=>{await p.fill('#cmdline',text);await p.press('#cmdline','Enter');return ev('cli.lines.at(-1)?.text')};
+assert((await cmd('help ssh')).includes('admin@'));
+assert((await cmd('ssh admin@DB-01')).includes('имя не разрешилось'));
+await cmd('ssh admin@192.0.2.11');assert.equal(await ev('cli.remote'),'s1');
+assert((await cmd('systemctl status named')).includes('inactive'));
+assert((await cmd('journalctl -u named -n 8 | grep -i DNS')).includes('DNS'));
+await p.fill('#cmdline','systemctl res');await p.press('#cmdline','Tab');assert.equal(await p.inputValue('#cmdline'),'systemctl restart named');
+await p.press('#cmdline','Enter');assert(await ev('state.job.left===5'));
+await cmd('wait');assert(await ev('state.solved===2&&state.min===5&&!state.job&&!dlg.open'));
+assert((await cmd('systemctl is-active dns')).includes('active'));
+await p.keyboard.press('ArrowUp');assert.equal(await p.inputValue('#cmdline'),'systemctl is-active dns');
+await cmd('exit');await cmd('ssh admin@BACKUP.office.test');await cmd('cd /var/log');
+assert((await cmd('ls')).includes('syslog'));assert((await cmd('tail -n 4 syslog')).includes('backup-agent'));
+await cmd('journalctl -f');assert(await ev('!!cli.follow'));await p.press('#cmdline','Control+c');assert(await ev('!cli.follow'));
+await cmd('exit');await cmd('ssh admin@PRINT');await cmd('service cups stop');await cmd('wait');assert(await ev('stopped("s4")&&has("offlines4")'));
+await cmd('systemctl restart cups');await cmd('wait');assert(await ev('!stopped("s4")&&!has("offlines4")'));
+assert((await cmd('ssh admin@example.invalid')).includes('Нет такого'));
+await cmd('nonsense <img src=x>');assert.equal(await p.locator('#transcript img').count(),0);
+await click('tab:network');await click('node:s7');await click('shellnode');assert.equal(await p.inputValue('#cmdline'),'ssh admin@192.0.2.17');
+await p.press('#cmdline','Enter');await p.fill('#cmdline','journalctl -n ');await ev('render()');assert.equal(await p.inputValue('#cmdline'),'journalctl -n ');
+const solved=await ev(`(()=>{let count=0;for(let id of [...expertPool,'dns','quota','lock','session','queue','mail','backup']){
+if(['nic'].includes(id))continue;
+state=init();state.scripted=false;state.next=550;addTicket(id,3);let q=open();let tries=0;
+while(open()&&tries++<10){
+let k=labs[id]?labTarget(q):scope(q.id,q.who);
+executeLine('ssh admin@'+addr(k));
+let call=labs[id]?'run '+labs[id].steps[q.step]:id==='dns'||id.startsWith('offline')?'systemctl restart '+units[k][0]:'run '+id;
+let msg=executeLine(call);if(!state.job)throw Error(id+' / '+call+' / '+msg);
+executeLine('wait')
+}
+if(open())throw Error('still open '+id);count++
+}
+return count})()`);console.log('CLI solved',solved);
 assert.deepEqual(errors,[]);console.log(channel,'PASS')
 }finally{await b.close()}
 }

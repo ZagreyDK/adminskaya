@@ -1,4 +1,4 @@
-const key='adminskaya-v03';
+const key='adminskaya-v04';
 let state,tab='tickets',speed=0,frame=0,canSave=true,noticeTimer;
 const init=()=>({events:[],away:[],burst:null,awards:[],day:1,min:0,stress:18,solved:0,total:0,miss:0,rests:0,job:null,scripted:true,next:12,queue:[],history:[],sel:1,num:0,deck:[],cool:0,lastWho:6});
 const pick=xs=>xs[Math.floor(Math.random()*xs.length)];
@@ -13,7 +13,7 @@ state.history.length=Math.min(150,state.history.length);
 }
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{if(canSave)tell('Автосохранение недоступно в этом браузере');canSave=false}}
 function fresh(){
-state=init();results=[];src='s0';dst='s2';log('Первая смена','Ты один за весь ИТ-отдел. Разбери очередь до 18:00. Время можно поставить на паузу.');
+state=init();cli=newCli();results=[];src='s0';dst='s2';log('Первая смена','Ты один за весь ИТ-отдел. Разбери очередь до 18:00. Время можно поставить на паузу.');
 addTicket('usb',3);addTicket('dns',0);addTicket('share',2);focus='s0';branch=0;state.sel=1;tab='tickets';save()
 }
 function addTicket(id,i){
@@ -93,7 +93,7 @@ state.job={...j,left:len,len};frame=0;mode='main';log('Начата работа
 $('#task').scrollIntoView({block:'nearest'})
 }
 function finishJob(){
-const s=state,j=s.job;s.job=null;if(j.kind==='op'&&resolveOp(j))return;
+const s=state,j=s.job;s.job=null;if(j.cmd==='reboot'&&j.host===cli.remote){writeLine('Соединение с '+hostTitle()+' закрыто при перезапуске. Подключись заново.','dim');cli.remote='';cli.follow=null;cli.cwd='/home/admin'}if(j.kind==='daemon'&&resolveDaemon(j))return;if(j.kind==='op'&&resolveOp(j))return;
 if(j.kind==='wire'&&!j.n){
 const ok=addTicket(j.id,j.who);
 if(ok&&j.id==='dns')addTicket('share',2);recordHost(scope(j.id,j.who),j.label);
@@ -135,7 +135,7 @@ log('День '+s.day,'Начало новой смены. В очереди с�
 if(!s.queue.length){if(s.day%3===0&&s.job?.id!=='dns'){addTicket('dns',0);addTicket('share',2)}else generate()}
 if(s.queue.length<2)generate();speed=0;tab='tickets';update();
 }
-function update(){save();render();hud();queueBurst()}
+function update(){followEvents();save();render();hud();queueBurst()}
 function changeSpeed(n){speed=n;frame=0;hud()}
 function nextEvent(){
 const s=state,candidates=[[540,'Конец дня']];
@@ -157,5 +157,6 @@ update();if(state.min===540)summary()
 function tick(){
 if(!speed||document.hidden||$('#modal').open||state.min>=540)return;
 frame+=speed;
-if(frame>=8){frame-=8;let changed=advance(1);if(state.job?.left===0){finishJob();return}if(state.min===540){speed=0;summary()}save();hud();if(changed)render();queueBurst()}
+if(frame>=8){frame-=8;let changed=advance(1);if(state.job?.left===0){finishJob();return}if(state.min===540){speed=0;summary()}save();hud();if(changed){followEvents();render()};queueBurst()}
 }
+

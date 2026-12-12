@@ -61,7 +61,7 @@ function serviceReport(k){
 const data={
 s0:'Ядро · 7 коммутаторов · AP-01 '+(has('wifi')?'без питания':'PoE on'),
 s1:'Каталог · запущен / DNS · '+(lookup('s1')?'отвечает':'остановлен'),
-s2:'Приложение · '+(has('deploy',3)?'HTTP 503':has('deploy',4)?'обслуживание':'HTTP 200')+' / запись в БД · '+(has('tx',3)||has('walfull',3)?'недоступна':'доступна'),
+s2:'Приложение · '+(has('deploy',3)?'HTTP 503':has('deploy',4)?'обслуживание':'HTTP 200')+' / запись в БД · '+(stopped('s9')||has('tx',3)||has('walfull',3)?'недоступна':'доступна'),
 s3:'SMB · работает / свободно 240 ГБ',
 s4:'Spooler · '+(has('queue')?'очередь заблокирована':'запущен'),
 s5:'Wi-Fi · '+(has('wifi')?'нет питания':'работает'),
@@ -69,7 +69,7 @@ s6:'SMTP · '+(has('tls',2)?'TLS error':'готов'),
 s7:'Репозиторий · '+(has('linux',2)?'точка монтирования пуста':has('backup')?'2 ГБ свободно':'доступен'),
 s9:'SQL · '+(has('walfull',3)?'только чтение':has('tx',2)?'ожидание блокировок':'отвечает')
 };
-return [data[k]||(k[0]==='d'?'Коммутатор · 12 портов · '+(dropping(k)?'99%':'12%'):'Рабочая станция · '+(disconnected(k)?'отключена':'доступна')), ...evidence(k)].join('\n')
+return [stopped(k)&&k!=='s1'?units[k][0]+' · inactive (dead)':data[k]||(k[0]==='d'?'Коммутатор · 12 портов · '+(dropping(k)?'99%':'12%'):'Рабочая станция · '+(disconnected(k)?'отключена':'доступна')), ...evidence(k)].join('\n')
 }
 function probe(a,b,how){
 const title=stationName(b),ip=addr(b),resolved=lookup(b);
@@ -109,7 +109,7 @@ if(a==='catalog')catalog();
 if(a==='challenge')newLab(arg)
 }
 function inspectBar(){
-return '<div class="inspectbar">'+btn('inspect:ip','Ping IP')+btn('inspect:name','Ping по имени')+btn('inspect:logs','Логи')+btn('inspect:services','Службы')+'</div>'
+return '<div class="inspectbar">'+btn('inspect:ip','Ping IP')+btn('inspect:name','Ping по имени')+btn('inspect:logs','Логи')+btn('inspect:services','Службы')+btn('shellnode','SSH','', 'Вставить команду подключения в терминал')+'</div>'
 }
 const clientLog={
 driver:'LABEL · задание принято PRINT · 1 страница, 0 байт полезного вывода',
