@@ -63,6 +63,7 @@ if(state.queue.some(q=>q.id===id))return;
 if(addTicket(id)){state.sel=state.num;tab='tickets';mode='main';state.deck.push(id);dlg.close();update()}
 }
 function catalog(){
-modal('Вызвать инцидент','<p class="sub">Добавь учебную заявку в текущую смену. В обычной игре они приходят сами.</p>'+expertPool.map(id=>state.queue.some(q=>q.id===id)?'<div class="report">'+cases[id].title+' · в очереди</div>':btn('challenge:'+id,cases[id].title+ic('arrow',15),'action')).join(''))
+const buttons=ids=>ids.map(id=>state.queue.some(q=>q.id===id)?'<div class="report">'+cases[id].title+' · в очереди</div>':btn('challenge:'+id,cases[id].title+ic('arrow',15),'action')).join('')
+modal('Вызвать инцидент','<p class="sub">Добавь учебную заявку в текущую смену. В обычной игре они приходят сами.</p>'+'<h3>Звонки и офисные программы</h3>'+buttons(deskIds)+'<h3>Сервисы и оборудование</h3>'+buttons(expertPool))
 }
 

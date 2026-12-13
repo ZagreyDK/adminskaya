@@ -5,7 +5,7 @@ const two=n=>String(n).padStart(2,'0');
 const pc=i=>'PC-'+two(i+1),sw=d=>'SW-'+two(d+1);
 const port=i=>'P'+two(members(deptOf(i)).indexOf(i)+1);
 const manualIds=['usb','loop','lan','keys','mouse'];
-const pcIds=[...manualIds,'printer','quiet','monitor','time'];
+const pcIds=[...manualIds,...deskIds,'printer','quiet','monitor','time'];
 const scope=(id,i)=>id==='loop'?'d'+deptOf(i):(pcIds.includes(id)||cases[id].sys===8)?'p'+i:'s'+cases[id].sys;
 const faultName=id=>id==='share'?'dns':id;
 const same=(q,id,i)=>faultName(q.id)===faultName(id)&&scope(q.id,q.who)===scope(id,i);
@@ -14,7 +14,16 @@ const atPC=i=>state.queue.filter(q=>q.who===i&&pcIds.includes(q.id)&&q.id!=='loo
 const loopIn=d=>fault('loop',members(d)[0]);
 const statusOf=i=>fault('lan',i)?'red':loopIn(deptOf(i))||atPC(i).length?'amber':'';
 const labelOf=i=>disconnected('p'+i)?'Нет связи':dropping('p'+i)?'Потери пакетов':'В сети';
+const deskControls={
+ mic:['Вход звонка','Выбрать гарнитуру','Микрофон камеры','Гарнитура'],
+ pdf:['Печать в приложении','Выбрать офисный принтер','Print to PDF','Офисный принтер'],
+ scroll:['Scroll Lock','Выключить','Включён','Выключен'],
+ filter:['Заказы','Сбросить фильтр','Статус «Закрыт»','Все статусы'],
+ camera:['Шторка камеры','Попросить открыть','Закрыта','Открыта'],
+ zoom:['Масштаб портала','Вернуть 100%','250%','100%']
+};
 const controls={cycle:['Принтер L2','Перезапустить принтер L2','',''],
+...Object.fromEntries(deskIds.map(id=>[id,[...deskControls[id].slice(0,2),'','']])),
 lan:['Ethernet','Подключить','Отключить','Кабель отдохнул. Сотрудник уже идёт к тебе пешком — по сети не получилось.'],
 keys:['USB 1 · Клавиатура','Подключить','Отключить','Пришло голосовое сообщение на четыре минуты. Раньше это было одно слово.'],
 mouse:['USB 2 · Мышь','Подключить','Отключить','Курсор остался на месте. Пользователь двигает коврик.'],
@@ -64,7 +73,8 @@ control('keys',i,'Нет устройства','Подключена · штат
 (fault('usb',i)?control('usb',i,'Накопитель · 32 ГБ · № U74',''):'<div class="device"><div><b>USB 4</b><small>Свободен</small></div></div>')+
 '<div class="devHead">Настройки рабочего места</div>'+
 control('monitor',i,'Вход DP · кабель HDMI 1','HDMI 1 · есть сигнал')+
-control('quiet',i,'Монитор без динамиков','USB-гарнитура')+control('printer',i,'На паузе · 3 копии','Очередь активна')
+control('quiet',i,'Монитор без динамиков','USB-гарнитура')+control('printer',i,'На паузе · 3 копии','Очередь активна')+
+'<details class="operations"><summary>Звонки и офисные программы</summary>'+deskIds.map(id=>control(id,i,...deskControls[id].slice(2))).join('')+'</details>'
 }
 function deptPanel(d){
 const l=loopIn(d),ids=members(d),a=l?.ports||[10,11];

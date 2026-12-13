@@ -1,4 +1,4 @@
-const key='adminskaya-v05';
+const key='adminskaya-v06';
 let state,tab='tickets',speed=0,frame=0,canSave=true,noticeTimer;
 const init=()=>({career:newCareer(),events:[],away:[],burst:null,awards:[],day:1,min:0,stress:18,solved:0,total:0,miss:0,rests:0,job:null,scripted:true,next:12,queue:[],history:[],sel:1,num:0,deck:[],cool:0,lastWho:6});
 const pick=xs=>xs[Math.floor(Math.random()*xs.length)];
@@ -25,8 +25,8 @@ i=pick(ids.filter(x=>x!==state.lastWho))??pick(ids)??pick(people.map((_,x)=>x));
 const n=++state.num;
 const q={id,n,step:0,who:i,age:0,asked:false,checked:false,wrong:[],slot:Math.floor(Math.random()*3),day:state.day,time:clock(state.min)};
 if(id==='loop')q.ports=pick([[9,10],[9,11],[10,11]]);
-state.queue.push(q);if(!open())state.sel=n;
-log('№'+n+' · '+cases[id].title,people[i].name+' — '+cases[id].msg,'new');
+writeStory(q);state.queue.push(q);if(!open())state.sel=n;
+log('№'+n+' · '+cases[id].title,people[i].name+' — '+messageOf(q),'new');
 return true
 }
 function generate(){
@@ -53,7 +53,7 @@ state.min++;let hot=state.stress>=75;changeStress(pressure());if(hot!==(state.st
 for(const q of state.queue){
 q.age++;
 if(q.age===people[q.who].patience&&!state.away.includes(q.who)){
-const p=people[q.who],msg=['Уже можно? А сейчас? А если я постою рядом?','Моя заявка уже достаточно взрослая, чтобы завести собственную заявку.','На всякий случай напомню о своей проблеме.','Перепроверяю каждые пять минут. Всё ещё не работает.','Я пока сам попробую. Где тут у вас настройки?'][q.who%5];
+const p=people[q.who],msg=followUp(q);
 q.reminder=msg;tell(p.name+' · '+msg);log('№'+q.n+' · '+p.name,msg);changed=true
 }}
 if(state.job)state.job.left--;if(staffMinute())changed=true;
@@ -81,7 +81,7 @@ const item=cases[q.id],name=people[q.who].name;
 if(cmd==='ask'||cmd==='test'){
 let ask=cmd==='ask';if(ask&&state.away.includes(q.who))return tell('Сотрудник уже дома. Ответит в следующую смену.');if(q[ask?'asked':'checked'])return;
 q[ask?'asked':'checked']=true;
-log('№'+q.n+' · '+(ask?name:item.test),ask?item.reply:item.obs);
+log('№'+q.n+' · '+(ask?name:item.test),ask?replyOf(q):item.obs);
 advance(ask?askTime():testTime());if(s.min>=540)speed=0;update();if(s.min===540)summary();return
 }
 if(labs[q.id]||manualIds.includes(q.id)||q.wrong.includes(index))return;

@@ -336,3 +336,14 @@ nav button[data-do="tab:career"]:not(.chosen) em{background:#ffde9d;color:#57402
 @media(max-width:920px){nav button{font-size:12px;padding:7px 4px}nav button[data-do="tab:career"] em{display:none}.careerTop h2{font-size:17px}}
 @media(max-width:759px){nav{grid-template-columns:repeat(4,minmax(0,1fr))}nav button{font-size:11px;padding:6px 0;gap:3px}nav button svg{width:15px}.branches,.shelf{grid-template-columns:1fr}.careerTop{flex-wrap:wrap;padding:16px}.levelbox{width:100%}.levelbox>div+div{min-width:0;flex:1}.earn{border:none;padding:0;gap:6px}.earn small{font-size:11px}.careerTabs{gap:4px;justify-content:space-between}.careerTabs button{padding:7px;font-size:12px}.perk{min-height:0}}
 @media(max-width:465px){nav button{flex-direction:column;font-size:10px}nav button[data-do="tab:career"]{grid-column:span 2;flex-direction:row}nav button[data-do="tab:career"] em{display:inline-block}}
+
+.fund{overflow:hidden;margin-bottom:18px}
+.ledger,.fundActions,.staffStats{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ledger{padding:16px 20px;background:#e2f5ee}
+.ledger small,.fundActions,.staffStats{font-size:13px;color:#425969}
+.ledger b{display:block;font-size:17px;margin-top:3px}
+.balance h2{color:#19614c;margin:1px 0}
+.fundActions{padding:11px 20px;border-top:1px solid #bddcd1}
+.staffStats{padding:12px;margin:12px 18px;background:#f1eefb;border-radius:10px;color:#433460}
+.teamSlip{background:#e2f5ee;border-color:#94cbb9}
+@media(max-width:759px){.ledger{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.balance{grid-column:span 2}.balance h2{display:inline;margin:0 10px}.ledger b{font-size:15px}.fundActions{padding:12px 16px}.staffStats{gap:7px}}

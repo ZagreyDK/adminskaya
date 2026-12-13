@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Админская v0.5 · Симулятор ИТ-отдела</title><!-- Rubik
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Админская v0.6 · Симулятор ИТ-отдела</title><!-- Rubik
 Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik) Rubik-Italic[wght].ttf: Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -430,6 +430,17 @@ nav button[data-do="tab:career"]:not(.chosen) em{background:#ffde9d;color:#57402
 @media(max-width:920px){nav button{font-size:12px;padding:7px 4px}nav button[data-do="tab:career"] em{display:none}.careerTop h2{font-size:17px}}
 @media(max-width:759px){nav{grid-template-columns:repeat(4,minmax(0,1fr))}nav button{font-size:11px;padding:6px 0;gap:3px}nav button svg{width:15px}.branches,.shelf{grid-template-columns:1fr}.careerTop{flex-wrap:wrap;padding:16px}.levelbox{width:100%}.levelbox>div+div{min-width:0;flex:1}.earn{border:none;padding:0;gap:6px}.earn small{font-size:11px}.careerTabs{gap:4px;justify-content:space-between}.careerTabs button{padding:7px;font-size:12px}.perk{min-height:0}}
 @media(max-width:465px){nav button{flex-direction:column;font-size:10px}nav button[data-do="tab:career"]{grid-column:span 2;flex-direction:row}nav button[data-do="tab:career"] em{display:inline-block}}
+
+.fund{overflow:hidden;margin-bottom:18px}
+.ledger,.fundActions,.staffStats{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ledger{padding:16px 20px;background:#e2f5ee}
+.ledger small,.fundActions,.staffStats{font-size:13px;color:#425969}
+.ledger b{display:block;font-size:17px;margin-top:3px}
+.balance h2{color:#19614c;margin:1px 0}
+.fundActions{padding:11px 20px;border-top:1px solid #bddcd1}
+.staffStats{padding:12px;margin:12px 18px;background:#f1eefb;border-radius:10px;color:#433460}
+.teamSlip{background:#e2f5ee;border-color:#94cbb9}
+@media(max-width:759px){.ledger{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.balance{grid-column:span 2}.balance h2{display:inline;margin:0 10px}.ledger b{font-size:15px}.fundActions{padding:12px 16px}.staffStats{gap:7px}}
 </style><body>
 <header><div class="wrap top">
 <div class="brand"><div id="logo"></div>Админская</div>
@@ -698,6 +709,202 @@ add('mouse',8,0,'Застыла стрелка','Двигаю мышку, а с�
 
 add('cycle',4,0,'Завис принтер у окна','На экране «Подождите» уже двадцать минут. Мы уважаем его личные границы, но пора печатать.','Кнопки на самом принтере не реагируют, соседний аппарат печатает.','Опросить принтер','Устройство L2 не отвечает с панели, задания не обрабатываются. Обновлений сейчас нет.','Перезапустить принтер L2','После перезапуска самого аппарата L2 тестовый лист вышел. Остальные принтеры продолжили работать.','Проверь, реагирует ли панель. На PRINT можно перезапустить конкретное устройство. Эту заявку может взять помощник.',['Перезапустить диспетчер печати','Диспетчер в порядке. Принтер по-прежнему просит подождать.'],['Сменить бумагу','С новым листом у принтера началась новая жизнь. На экране та же надпись.']);
 
+// Paired messages keep the initial complaint and the follow-up consistent.
+const deskLogs={
+  mic:'Meeting · input Webcam Mic · headset available',
+  pdf:'Print · target Microsoft Print to PDF · waiting for path',
+  scroll:'Keyboard · Scroll Lock ON · Excel active',
+  filter:'Workbook · 8/146 rows visible · filter by status',
+  camera:'Camera · device ready · privacy shutter closed',
+  zoom:'Browser · portal.office.test · site zoom 250%'
+};
+const deskIds=Object.keys(deskLogs);
+add('mic',8,1,'На созвоне выступает кофемашина',
+  'Коллеги различают капучино и латте, а мою фамилию переспросили три раза. Я в гарнитуре.',
+  'Если постучать по камере на мониторе, у всех в звонке грохот. По микрофону у рта стучу — тихо.',
+  'Сравнить уровни входов','В звонке выбран микрофон веб-камеры. Тест гарнитуры даёт чистый сигнал.',
+  'Выбрать микрофон гарнитуры в звонке','Приложение использовало дальний микрофон камеры. В тестовом звонке теперь слышна речь.',
+  'У звонка есть отдельные настройки входа и выхода.',
+  ['Прибавить громкость в наушниках','Теперь докладчик отлично слышит, как остальные просят его говорить погромче.'],
+  ['Усилить текущий микрофон','Из соседнего кабинета пришла просьба передать сахар. Её услышал весь филиал.']);
+add('pdf',8,0,'Принтер спрашивает, где жить',
+  'Жму «Печать», он просит выбрать папку. Выбираю «Документы». Третий раз иду к принтеру с пустыми руками.',
+  'В папке теперь три файла с одинаковой картинкой. Последний называется «Ну пожалуйста.pdf».',
+  'Посмотреть назначение печати','В приложении выбран Microsoft Print to PDF. Очередь офисного принтера пуста.',
+  'Выбрать офисный принтер и напечатать одну копию','Документы сохранялись в PDF. Проверили одну бумажную копию.',
+  'Куда приложение отправляет документ до попадания на сервер печати?',
+  ['Поменять лоток','Папка «Документы» по-прежнему не принимает бумагу формата А4.'],
+  ['Повторить печать в тот же принтер','В семье файлов пополнение. Родился «Ну пожалуйста (1).pdf».']);
+add('scroll',8,0,'Таблица уезжает из-под курсора',
+  'Держу стрелку вправо. Уже вижу столбец AZ, а выделена всё ещё B4. Как догнать выделение?',
+  'Если щёлкнуть мышкой, ячейка выбирается. Внизу рядом с «Готово» появилась надпись Scroll Lock.',
+  'Проверить режим клавиатуры','Включена прокрутка стрелками. Залипания клавиш нет.',
+  'Выключить Scroll Lock','Стрелки снова двигают выделение на одну ячейку.',
+  'Проверь, что изменилось в строке состояния таблицы.',
+  ['Закрепить первую строку','Заголовки остались на месте и с интересом наблюдают за побегом остальных строк.'],
+  ['Заменить мышь','Вторая мышь тоже отказывается отвечать за поведение клавиатуры.']);
+add('filter',8,2,'Осталось восемь заказов из 146',
+  'Вчера закрыли восемь заказов. Утром открываю реестр — там только эти восемь. Остальные где? Копию пока не накатывай!',
+  'Номера строк синие. После 4 сразу 37, потом 81. В шапке у статуса маленькая воронка.',
+  'Сверить строки и историю файла','В книге 146 записей. Видны 8 со статусом «Закрыт». Удалений в журнале нет.',
+  'Снять фильтр по статусу в текущем представлении','Данные сохранились. Скрытые строки снова видны, сегодняшние правки на месте.',
+  'Проверь, исчезли ли сами данные или только часть строк на экране.',
+  ['Открыть вчерашнюю копию в отдельном окне','Теперь две таблицы. Вчерашняя ещё и требует закрыть те восемь заказов.'],
+  ['Отсортировать по номеру','Восемь подозреваемых выстроились по росту. Остальные не явились.']);
+add('camera',8,1,'Вместо лица чёрный квадрат',
+  'На видеовстрече у меня чёрный прямоугольник. Ведущий уже дважды принимал его за слайд и просил переключить.',
+  'Лампочка у объектива горит. Над ней рычажок с красной точкой. После уборки он с другой стороны.',
+  'Проверить камеру и разрешения','Приложение получает кадры, доступ разрешён. Объектив закрыт механической шторкой.',
+  'Попросить открыть шторку и проверить предпросмотр','Сотрудник открыл шторку и сам включил видео после проверки.',
+  'Камера доступна программе. Что находится перед объективом?',
+  ['Выставить максимальное разрешение','Теперь чёрный квадрат в 4K. Ведущий отметил глубину цвета.'],
+  ['Включить размытие фона','Граница между тьмой и тьмой стала заметно мягче.']);
+add('zoom',8,0,'Кнопка «Согласовать» за краем света',
+  'На портале одно слово «Заявление» занимает весь экран. Прокручиваю вниз уже минуту, до подписи ещё далеко.',
+  'Другие сайты обычные. На этом возле адреса лупа и 250%. Перед этим папка легла на Ctrl, пока крутилась мышка.',
+  'Сравнить масштаб сайта и системы','У сайта масштаб 250%. Системный масштаб и разрешение не менялись.',
+  'Вернуть масштаб этой страницы к 100%','Браузер запомнил масштаб конкретного сайта. Форма снова помещается в окно.',
+  'Сравни две вкладки в одном браузере.',
+  ['Снизить разрешение монитора','Теперь на экран помещается только «Заяв». Остальное обещали довезти завтра.'],
+  ['Очистить кэш портала','Огромная кнопка загрузилась заново. По частям.']);
+
+const stories={
+  mic:['Клиент спросил, кто у нас так громко ест яблоко. Это через два стола от меня. Мой голос ему почти не слышен.',
+    'В диктофоне гарнитура работает. В самой встрече шкала прыгает, когда я трогаю вебку.'],
+  pdf:['Каждый раз после Ctrl+P приходится придумывать имя для договора. А как заставить его выйти на бумаге?',
+    'Копии находятся в папке на компьютере, у всех значок PDF. На самом аппарате меня в очереди нет.'],
+  scroll:['В Excel опять режим тренажёра. Жму вниз, вся таблица едет вверх, а цифру ввожу в старую ячейку.',
+    'В блокноте стрелки нормальные. В таблице внизу горит Scroll Lock.'],
+  filter:['Заказчик диктует номер, я его в списке не вижу. В журнале 146 заказов, в таблице всего восемь.',
+    'Все восемь уже закрыты. Номера строк идут с пропусками, рядом со статусом значок воронки.'],
+  camera:['Включаю видео, вижу собственную фамилию на чёрном фоне. Свет в кабинете есть, проверяли.',
+    'И в предпросмотре темно. У камеры горит лампочка, а перед объективом что-то красное.'],
+  zoom:['Открываю портал. На весь экран одна моя фотография с пропуска. Можно обратно маленькую?',
+    'В других вкладках всё нормально. На портале справа от адреса написано 250%.'],
+  dns:['В 1С крутится кружок. Зарплатную ведомость уже трижды проверили на бумаге. Теперь нужна сама 1С.',
+    'У соседей такой же кружок. Ещё по ярлыку не открывается общая папка, хотя интернет работает.'],
+  share:['Машина у рампы. Водитель спрашивает, что грузить. Ярлык «Отгрузки» отвечает, что путь не найден.',
+    'На другом ПК склада тоже. Из бухгалтерии звонят, у них одновременно перестала открываться 1С.'],
+  printer:['Клиент успел прочитать договор с экрана. На бумаге из трёх попыток пока ни одной.',
+    'Сразу после меня коллега распечатал одну страницу. Мои три документа висят у меня на компьютере.'],
+  session:['1С говорит, что я уже работаю. Подскажите, где именно, я туда пойду.',
+    'Связь оборвалась на минуту. Сейчас окно одно, а сеанс в списке остался с прошлого входа.'],
+  lock:['«Итоги.xlsx» занят мной. Можно как-то попросить меня его отпустить?',
+    'Перед обедом программа вылетела. Проверили вместе с коллегой, открытой книги нигде нет.'],
+  queue:['В очереди на печать мы девятые. Уже успели придумать, кому за кем занимать.',
+    'Первым стоит большой PDF. У него с утра ноль страниц из шестидесяти. За ним ещё восемь заданий.'],
+  wifi:['Шесть человек в переговорной одновременно подняли ноутбуки к потолку. Сеть не появилась.',
+    'У двери снова ловит. Обычно на белой коробочке под потолком мигает огонёк, сейчас там темно.'],
+  mail:['Пришло письмо на английском через секунду после отправки презентации. Клиент так быстро даже «ок» не пишет.',
+    'Обычный текст дошёл. В слайдах ещё ролик на 80 мегабайт, его просили оставить со звуком.'],
+  backup:['В утренней сводке пустая клетка напротив сегодняшней копии. Вчера всё было зелёное.',
+    'Вчерашняя проверку прошла. Ночью пришло предупреждение о свободном месте, после него тишина.'],
+  quiet:['На планёрке все кивают. На всякий случай тоже киваю. Что они говорят, не слышно.',
+    'Гарнитура в разъёме. Звук исчез после вчерашнего показа через HDMI.'],
+  quota:['На диске ещё сотни гигабайт, а в мою папку даже пустой файлик не помещается. Мне выделили отдельный маленький диск?',
+    'В общую папку та же копия записалась. Ошибка только в личной сетевой.'],
+  monitor:['Мышка уходит направо и пропадает. Второй экран пишет «Нет сигнала». Кажется, там все мои окна.',
+    'Кабель подключён к HDMI. Пока искали яркость, на экране мелькнуло DisplayPort.'],
+  time:['Компьютер утверждает, что мой пароль ему не подходит. Под этим же именем на соседнем месте вход проходит.',
+    'Ещё странность. Когда на телефоне ровно десять, компьютер показывает 10:19.'],
+  usb:['Появился диск на 32 гигабайта. У нас премии теперь файлами выдают?',
+    'На столе лежала флешка с надписью «Премия». Она сейчас в компьютере. Файлы не трогали.'],
+  loop:['У нас в отделе совещание из двух слов. «Алло» и «слышно». У соседей связь нормальная.',
+    'После перестановки столов нашли второй конец провода и вставили в свободную розетку рядом. Больше ничего не меняли.'],
+  lan:['После переезда тумбочки пропали почта, папки и интернет. Тумбочку уже вернули.',
+    'На разъёме сзади больше ничего не мигает. У соседа обе лампочки работают.'],
+  keys:['пишу с телефона. на компьютере получилось только скопировать слово «уважаемый».',
+    'Мышка в порядке. На клавиатуре ни одна лампочка не горит даже после Caps Lock.'],
+  mouse:['Стрелка застыла над «Удалить». На всякий случай руки держу на виду.',
+    'Клавиатура работает. Мышь с проводом, снизу свет погас.'],
+  cycle:['Аппарат у окна двадцать минут показывает «Подождите». Смены у нас с ним заканчиваются в разное время.',
+    'Кнопка меню тоже не отзывается. На втором принтере лист вышел.'],
+  driver:['На складе рулон белых этикеток превращается в рулон белых этикеток. Только тёплых.',
+    'Пробовали с трёх компьютеров. Вчера на сервере меняли драйвер для этих принтеров.'],
+  printip:['Старый принтер увезли. Есть подозрение, что договоры по-прежнему едут за ним.',
+    'Новый аппарат сам печатает лист настроек. С компьютеров к нему ничего не приходит.'],
+  paper:['Бумаги полный лоток. Принтер просит бумагу. Можешь выступить переводчиком?',
+    'Из блокнота лист вышел сразу. На договоре экран показывает другой размер листа.'],
+  update:['Мы с Windows уже на третьем круге. Я знаю наизусть, где будет 97% и где начнётся откат.',
+    'Номер пакета один и тот же. После вчерашней выгрузки у диска красная полоска.'],
+  nic:['До ночного обновления всё работало. Теперь даже значок сети другой, а папки не открываются.',
+    'Провод на месте, рядом всё работает. Проблема появилась сразу после перезагрузки.'],
+  clientver:['1С прислала два длинных числа через точку. Пароль даже спросить не успела.',
+    'Подписано «клиент» и «сервер». Последние цифры разные. На другом ПК вход проходит.'],
+  ipdup:['Каждый раз, когда включают подменный компьютер, мой на минуту исчезает из сети.',
+    'Подменный вчера стоял здесь. Теперь он в соседнем кабинете, оба включены.'],
+  tx:['Карточка отгрузки открывается за секунду, а после «Провести» можно сходить за обедом.',
+    'Все застряли на записи сразу после массовой загрузки. Утренний импорт ещё висит в списке.'],
+  walfull:['В 1С можно посмотреть любую ошибку в накладной. Исправить хоть одну пока никому не удалось.',
+    'Новые записи тоже не проходят. В ночном письме про архив упоминался журнал базы.'],
+  deploy:['Вместо портала три цифры — 503. В старой вкладке коллега пока работает, закрывать боимся.',
+    'В новой вкладке у него тоже 503. Ночью выкатывали обновление.'],
+  linux:['Наши 90 ГБ за ночь сжались до 12 КБ. Если это новая технология, почему там одна пустая папка?',
+    'Отчёт зелёный. Вчера после работ в стойке перезапускали Linux-сервер.'],
+  tls:['Внутри офиса поздравление дошло. У внешних адресатов праздник пока не наступил.',
+    'Последнее доставленное письмо ушло в 23:59. После полуночи всё наружу застряло.'],
+  stale:['По старому ярлыку вместо смет вижу незнакомый набор папок. Ничего там не открываю.',
+    'По адресу из памятки всё на месте. Только по имени не то. Вчера вечером переносили хранилище.'],
+  groups:['По документам мы уже новый отдел. По мнению общей папки, только половина из нас.',
+    'Список согласован один на всех. После перевода одним открывается, другим пишет «Нет доступа».'],
+  restorefile:['Вместо сметы на месяц теперь идеальный пустой шаблон. Сверху успели внести две свежие строки, их надо оставить.',
+    'Нужна вчерашняя копия до 17:00. Можно положить рядом, чтобы мы перенесли правки?'],
+  wreck:['Под столом нашёлся пробел. Остальную клавиатуру собирают в коробку из-под бумаги.',
+    'Системный блок тоже пострадал. На завтра нужно рабочее место на замену.'],
+  offlines2:['Портал даже не успевает спросить пароль. Сразу пишет, что подключение отклонено.','У всего отдела то же самое после обслуживания.'],
+  offlines3:['Утром все сетевые диски разом перечеркнуло красным.','Сервер отвечает, но ни одна папка после работ не открывается.'],
+  offlines4:['Все очереди печати одновременно стали недоступны. К принтерам уже несут записки от руки.','Даже тестовую страницу с ПК отправить нельзя. Началось после обслуживания.'],
+  offlines6:['Исходящие копятся. Не уходит даже письмо себе с темой «Ты здесь?».','У коллег то же самое после работ на сервере.'],
+  offlines7:['Кто-нибудь видел утреннее письмо от агента копирования? Обычно он пунктуальнее нас всех.','С последнего обслуживания нет ни отчёта, ни сообщения об ошибке.'],
+  offlines9:['Клиент запускается, при подключении к базе сразу отказ. Продажи звонят с тем же вопросом.','На складе тоже. До сервисного окна входили без проблем.']
+};
+const nudges=[
+  'Мне уже трое написали «а когда зарплата». Теперь нас четверо ждут ответа.',
+  'Клиент пошёл за вторым кофе. Третий у нас уже платный.',
+  'Заявку помню, дублировать не буду. Пока сверим остатки вручную.',
+  'Перепроверила по инструкции и у коллег. Всё ещё актуально.',
+  'Я подвинул стол обратно. За провода больше не берусь.',
+  'К планёрке нужен хотя бы примерный срок. Что сказать команде?',
+  'Собрал статистику. Уже две попытки, ноль успехов и один чай.',
+  'Если что, я на месте. Можно подойти в любое время.',
+  'Приложить фото? Могу ещё снять видео, как оно не работает.',
+  'Пока жду, нарисовала значок для этой ошибки. Прислать?',
+  'Закрываем период. Напиши, пожалуйста, сколько ещё ждать.',
+  'В закупки уже предложили купить новое. Скажи, что пока рано.',
+  'Мы в курсе очереди. Если понадобимся для проверки, напиши.',
+  'Второй раз проверили всей сменой. Результат тот же.',
+  'Перенесла встречу на полчаса. Есть шанс успеть?',
+  'Тут уже живая очередь. Она спрашивает, как там электронная.',
+  'Предлагаю считать это письмо напоминанием, а не новой заявкой.',
+  'Подбираю синоним к слову «жду». Пока просто жду.',
+  'Мне скоро выезжать. Ещё раз проверил, ничего не поменялось.',
+  'Со своей стороны всё перепробовал. Даже чужое кресло.',
+  'Машина у ворот. Дай прогноз, чтобы я пересобрала маршрут.',
+  'Подсчитал стоимость простоя. Себе результат показывать не буду.',
+  'Я рядом с телефоном, перезвони, когда удобно проверить.',
+  'Проверил ещё на одном рабочем месте. Подробности могу показать.',
+  'Отложил эксперименты до твоего ответа. Жду.',
+  'Мне сказали спросить старшего. Это ты?',
+  'Нужен скриншот или фотография с драматичным освещением?',
+  'Если нужна помощь для проверки, освобожу кого-нибудь из отдела.',
+  'Сверила по списку два раза. Заявка ещё актуальна.',
+  'Сосед предложил починить. Пока удалось его остановить.'
+];
+function writeStory(q){
+  const counts=state.storyCounts??={};
+  const n=counts[q.id]??0;
+  counts[q.id]=n+1;
+  q.alt=!!stories[q.id]&&n%2===(deskIds.includes(q.id)?1:0);
+}
+const messageOf=q=>q.alt?stories[q.id][0]:cases[q.id].msg;
+const replyOf=q=>q.alt?stories[q.id][1]:cases[q.id].reply;
+function followUp(q){
+  const p=people[q.who];
+  if(q.who===0&&q.id!=='dns')return 'Сколько ещё ждать? Мне нужно успеть до закрытия ведомости.';
+  if(q.who===4&&q.id!=='loop'&&q.id!=='lan')return 'Я пока ничего больше не трогаю. Долго ещё ждать?';
+  return nudges[q.who]
+}
+
 const depts=[...new Set(people.map(p=>p.dept))];
 const deptOf=i=>depts.indexOf(people[i].dept);
 const members=d=>people.map((_,i)=>i).filter(i=>deptOf(i)===d);
@@ -705,7 +912,7 @@ const two=n=>String(n).padStart(2,'0');
 const pc=i=>'PC-'+two(i+1),sw=d=>'SW-'+two(d+1);
 const port=i=>'P'+two(members(deptOf(i)).indexOf(i)+1);
 const manualIds=['usb','loop','lan','keys','mouse'];
-const pcIds=[...manualIds,'printer','quiet','monitor','time'];
+const pcIds=[...manualIds,...deskIds,'printer','quiet','monitor','time'];
 const scope=(id,i)=>id==='loop'?'d'+deptOf(i):(pcIds.includes(id)||cases[id].sys===8)?'p'+i:'s'+cases[id].sys;
 const faultName=id=>id==='share'?'dns':id;
 const same=(q,id,i)=>faultName(q.id)===faultName(id)&&scope(q.id,q.who)===scope(id,i);
@@ -714,7 +921,16 @@ const atPC=i=>state.queue.filter(q=>q.who===i&&pcIds.includes(q.id)&&q.id!=='loo
 const loopIn=d=>fault('loop',members(d)[0]);
 const statusOf=i=>fault('lan',i)?'red':loopIn(deptOf(i))||atPC(i).length?'amber':'';
 const labelOf=i=>disconnected('p'+i)?'Нет связи':dropping('p'+i)?'Потери пакетов':'В сети';
+const deskControls={
+ mic:['Вход звонка','Выбрать гарнитуру','Микрофон камеры','Гарнитура'],
+ pdf:['Печать в приложении','Выбрать офисный принтер','Print to PDF','Офисный принтер'],
+ scroll:['Scroll Lock','Выключить','Включён','Выключен'],
+ filter:['Заказы','Сбросить фильтр','Статус «Закрыт»','Все статусы'],
+ camera:['Шторка камеры','Попросить открыть','Закрыта','Открыта'],
+ zoom:['Масштаб портала','Вернуть 100%','250%','100%']
+};
 const controls={cycle:['Принтер L2','Перезапустить принтер L2','',''],
+...Object.fromEntries(deskIds.map(id=>[id,[...deskControls[id].slice(0,2),'','']])),
 lan:['Ethernet','Подключить','Отключить','Кабель отдохнул. Сотрудник уже идёт к тебе пешком — по сети не получилось.'],
 keys:['USB 1 · Клавиатура','Подключить','Отключить','Пришло голосовое сообщение на четыре минуты. Раньше это было одно слово.'],
 mouse:['USB 2 · Мышь','Подключить','Отключить','Курсор остался на месте. Пользователь двигает коврик.'],
@@ -764,7 +980,8 @@ control('keys',i,'Нет устройства','Подключена · штат
 (fault('usb',i)?control('usb',i,'Накопитель · 32 ГБ · № U74',''):'<div class="device"><div><b>USB 4</b><small>Свободен</small></div></div>')+
 '<div class="devHead">Настройки рабочего места</div>'+
 control('monitor',i,'Вход DP · кабель HDMI 1','HDMI 1 · есть сигнал')+
-control('quiet',i,'Монитор без динамиков','USB-гарнитура')+control('printer',i,'На паузе · 3 копии','Очередь активна')
+control('quiet',i,'Монитор без динамиков','USB-гарнитура')+control('printer',i,'На паузе · 3 копии','Очередь активна')+
+'<details class="operations"><summary>Звонки и офисные программы</summary>'+deskIds.map(id=>control(id,i,...deskControls[id].slice(2))).join('')+'</details>'
 }
 function deptPanel(d){
 const l=loopIn(d),ids=members(d),a=l?.ports||[10,11];
@@ -898,7 +1115,8 @@ if(state.queue.some(q=>q.id===id))return;
 if(addTicket(id)){state.sel=state.num;tab='tickets';mode='main';state.deck.push(id);dlg.close();update()}
 }
 function catalog(){
-modal('Вызвать инцидент','<p class="sub">Добавь учебную заявку в текущую смену. В обычной игре они приходят сами.</p>'+expertPool.map(id=>state.queue.some(q=>q.id===id)?'<div class="report">'+cases[id].title+' · в очереди</div>':btn('challenge:'+id,cases[id].title+ic('arrow',15),'action')).join(''))
+const buttons=ids=>ids.map(id=>state.queue.some(q=>q.id===id)?'<div class="report">'+cases[id].title+' · в очереди</div>':btn('challenge:'+id,cases[id].title+ic('arrow',15),'action')).join('')
+modal('Вызвать инцидент','<p class="sub">Добавь учебную заявку в текущую смену. В обычной игре они приходят сами.</p>'+'<h3>Звонки и офисные программы</h3>'+buttons(deskIds)+'<h3>Сервисы и оборудование</h3>'+buttons(expertPool))
 }
 
 
@@ -917,7 +1135,7 @@ return k[0]==='p'&&(fault('lan',+k.slice(1))||has('nic',2,k)||has('wreck',1,k))
 function deptKey(k){return k[0]==='p'?'d'+deptOf(+k.slice(1)):k[0]==='d'?k:''}
 function dropping(k){const d=deptKey(k);return d&&loopIn(+d.slice(1))||has('ipdup',1,k)}
 function lookup(k){return (has('dns')||has('share'))?null:k==='s3'&&has('stale',2)?'192.0.2.201':addr(k)}
-const logText={cycle:'PRINT · L2 · нет отклика от панели · последнее задание не принято',
+const logText={...deskLogs,cycle:'PRINT · L2 · нет отклика от панели · последнее задание не принято',
 dns:'DNS Server · служба остановлена · нет ответа на запросы зоны office.test',
 share:'DNS Client · FS-01 · время ожидания истекло',
 printer:'Spooler · LOCAL · 3 задания, paused',
@@ -1118,7 +1336,7 @@ if(freezeArt)animate(start+5800);else req=requestAnimationFrame(animate)
 }
 
 
-const key='adminskaya-v05';
+const key='adminskaya-v06';
 let state,tab='tickets',speed=0,frame=0,canSave=true,noticeTimer;
 const init=()=>({career:newCareer(),events:[],away:[],burst:null,awards:[],day:1,min:0,stress:18,solved:0,total:0,miss:0,rests:0,job:null,scripted:true,next:12,queue:[],history:[],sel:1,num:0,deck:[],cool:0,lastWho:6});
 const pick=xs=>xs[Math.floor(Math.random()*xs.length)];
@@ -1145,8 +1363,8 @@ i=pick(ids.filter(x=>x!==state.lastWho))??pick(ids)??pick(people.map((_,x)=>x));
 const n=++state.num;
 const q={id,n,step:0,who:i,age:0,asked:false,checked:false,wrong:[],slot:Math.floor(Math.random()*3),day:state.day,time:clock(state.min)};
 if(id==='loop')q.ports=pick([[9,10],[9,11],[10,11]]);
-state.queue.push(q);if(!open())state.sel=n;
-log('№'+n+' · '+cases[id].title,people[i].name+' — '+cases[id].msg,'new');
+writeStory(q);state.queue.push(q);if(!open())state.sel=n;
+log('№'+n+' · '+cases[id].title,people[i].name+' — '+messageOf(q),'new');
 return true
 }
 function generate(){
@@ -1173,7 +1391,7 @@ state.min++;let hot=state.stress>=75;changeStress(pressure());if(hot!==(state.st
 for(const q of state.queue){
 q.age++;
 if(q.age===people[q.who].patience&&!state.away.includes(q.who)){
-const p=people[q.who],msg=['Уже можно? А сейчас? А если я постою рядом?','Моя заявка уже достаточно взрослая, чтобы завести собственную заявку.','На всякий случай напомню о своей проблеме.','Перепроверяю каждые пять минут. Всё ещё не работает.','Я пока сам попробую. Где тут у вас настройки?'][q.who%5];
+const p=people[q.who],msg=followUp(q);
 q.reminder=msg;tell(p.name+' · '+msg);log('№'+q.n+' · '+p.name,msg);changed=true
 }}
 if(state.job)state.job.left--;if(staffMinute())changed=true;
@@ -1201,7 +1419,7 @@ const item=cases[q.id],name=people[q.who].name;
 if(cmd==='ask'||cmd==='test'){
 let ask=cmd==='ask';if(ask&&state.away.includes(q.who))return tell('Сотрудник уже дома. Ответит в следующую смену.');if(q[ask?'asked':'checked'])return;
 q[ask?'asked':'checked']=true;
-log('№'+q.n+' · '+(ask?name:item.test),ask?item.reply:item.obs);
+log('№'+q.n+' · '+(ask?name:item.test),ask?replyOf(q):item.obs);
 advance(ask?askTime():testTime());if(s.min>=540)speed=0;update();if(s.min===540)summary();return
 }
 if(labs[q.id]||manualIds.includes(q.id)||q.wrong.includes(index))return;
@@ -1279,7 +1497,7 @@ if(frame>=8){frame-=8;let changed=advance(1);if(state.job?.left===0){finishJob()
 
 
 function newCareer(){
-return {level:1,xp:0,points:0,cash:0,daily:0,bonus:0,paid:0,slip:null,skills:[0,0,0,0,0,0],items:[],staff:[],delegated:0,groups:0}
+return {level:1,xp:0,points:0,cash:0,fund:900,teamBonus:0,topUp:0,daily:0,bonus:0,paid:0,slip:null,skills:[0,0,0,0,0,0],items:[],staff:[],delegated:0,groups:0}
 }
 const money=n=>n.toLocaleString('ru-RU')+' ₽';
 const rank=n=>['Стажёр','Младший администратор','Системный администратор','Инженер инфраструктуры','Ведущий инженер','Архитектор ИТ'][[2,4,7,11,16,Infinity].findIndex(x=>n<x)];
@@ -1307,21 +1525,36 @@ const items=[
 ['Резервный SSD',5800,'Ремонт через переключатели на карте и управление службами на 1 мин быстрее.','server']
 ];
 const staffList=[['Коля Соколов',1,2,1400,350],['Вера Жукова',5,4,3400,550]];
-const routines=['cycle','printer','queue','keys','mouse','quiet','monitor','lan'];
+const routines=['cycle','printer','queue','keys','mouse','quiet','monitor','lan',...deskIds];
 const assigned=n=>state.career.staff.findIndex(x=>x.job?.n===n);
 const staffBill=()=>state.career.staff.reduce((t,x,i)=>t+(x.worked?staffList[i][4]:0),0);
+function available(){
+const c=state.career;
+return c.paid===state.day?c.fund:c.fund+c.teamBonus-staffBill()
+}
+const canWork=(x,i)=>x.on&&(x.worked||available()>=staffList[i][4]);
+const refillAmount=()=>Math.min(state.career.cash,Math.max(0,900-available()));
+function migrateBudget(){
+const c=state.career;
+if(c.fund!=null)return;
+c.fund=900;c.teamBonus=0;c.topUp=0;
+c.staff.forEach(x=>{x.closed=0;x.earned=0});
+log('Открыт бюджет отдела','Компания выделила 900 ₽. Уже начисленные премии v0.5 остались на личном счёте. Новые премии помощников пойдут отделу.','ok')
+}
 const mugBenefit=()=>16+skill(5)*4;
 const askTime=()=>gear(1)?2:3;
 const testTime=()=>5-skill(0);
 let careerPane='skills';
-function grantXP(fixed,helper=false){
+function grantXP(fixed,helper=null){
 const c=state.career,old=c.level;
 let xp=0;
 for(const q of fixed){
 if(q.self)continue;
 const hard=!!labs[q.id];
 xp+=helper?8:hard?Math.round((20+labs[q.id].steps.length*10)*(1+.15*skill(3))):20;
-c.bonus+=hard?200:100;
+const reward=hard?200:100;
+if(helper){c.teamBonus+=reward;helper.earned+=reward}
+else c.bonus+=reward;
 }
 if(fixed.length>1)c.groups++;
 c.xp+=xp;c.daily+=xp;
@@ -1335,22 +1568,47 @@ return (xp?'+'+xp+' XP':'Без награды за исправление св�
 function payroll(){
 const c=state.career;
 if(c.paid===state.day)return c.slip;
-const base=basePay(),bill=staffBill(),net=base+c.bonus-bill;
-c.slip={day:state.day,base,bill,bonus:c.bonus,net,team:c.delegated,xp:c.daily,groups:c.groups};
-c.paid=state.day;c.cash+=net;log('Выплата за день '+state.day+' · +'+money(net),'Оклад '+money(base)+' · премия '+money(c.bonus)+' · помощники '+money(bill),'ok');save();return c.slip
+const base=basePay(),bill=staffBill(),net=base+c.bonus;
+const fund=available();
+c.slip={day:state.day,base,bill,bonus:c.bonus,net,team:c.delegated,xp:c.daily,groups:c.groups,
+ opening:c.fund-c.topUp,topUp:c.topUp,teamBonus:c.teamBonus,fund};
+c.paid=state.day;c.cash+=net;c.fund=fund;
+log('Выплата за день '+state.day+' · +'+money(net),'Оклад '+money(base)+' · личная премия '+money(c.bonus),'ok');
+log('Бюджет отдела · '+money(fund),'Премии +'+money(c.teamBonus)+' · зарплаты −'+money(bill),'ok');save();return c.slip
 }
 function receipt(){
 let x=payroll();
+if(x.fund!=null)return '<div class="payslip"><b>Тебе начислено +'+money(x.net)+'</b><small>Оклад '+money(x.base)+' · личная премия +'+money(x.bonus)+'</small><small>Опыт +'+x.xp+' XP · общих ремонтов '+x.groups+'</small></div>'+
+'<div class="payslip teamSlip"><b>Бюджет отдела · '+money(x.fund)+'</b><small>На начало дня '+money(x.opening)+(x.topUp?' · пополнение +'+money(x.topUp):'')+'</small><small>Команда закрыла заявок · '+x.team+' · премии +'+money(x.teamBonus)+' · зарплаты −'+money(x.bill)+'</small></div>';
 return '<div class="payslip"><b>На счёт поступило +'+money(x.net)+'</b><small>Оклад '+money(x.base)+' · премия '+money(x.bonus)+' · команда '+(x.bill?'−':'')+money(x.bill)+'</small><small>Опыт +'+x.xp+' XP · общих ремонтов '+x.groups+' · делегировано '+x.team+'</small></div>'
 }
 function nextPayroll(){
 const c=state.career;c.daily=c.delegated=c.groups=c.bonus=0;
-c.staff.forEach(x=>x.worked=false)
+c.teamBonus=c.topUp=0;
+let carry=c.fund;
+c.staff.forEach((x,i)=>{
+x.worked=false;x.warned=false;x.closed=x.earned=0;
+if(x.job){
+if(carry>=staffList[i][4])carry-=staffList[i][4];
+else x.job=null
+}
+})
 }
 function staffMinute(){
 let c=state.career,changed=false;
 c.staff.forEach((worker,i)=>{
-if(!worker.on)return;
+if(!canWork(worker,i)){
+ if(worker.job){worker.job=null;changed=true}
+ if(worker.on&&state.queue.some(q=>routines.includes(q.id)&&!reserved(q)&&assigned(q.n)<0)){
+  if(!worker.warned){
+   worker.warned=true;
+   const msg=staffList[i][0]+' ждёт пополнения. Карьера → Команда';
+   tell(msg);log('Не хватает на смену',msg)
+  }
+ }
+ return
+}
+worker.warned=false;
 if(worker.job&&!state.queue.some(q=>q.n===worker.job.n))worker.job=null;
 if(!worker.job){
 const q=state.queue.find(x=>routines.includes(x.id)&&assigned(x.n)<0&&!reserved(x));
@@ -1358,14 +1616,16 @@ if(!q)return;
 worker.job={n:q.n,left:i===0?12:9};changed=true;
 log(staffList[i][0]+' в работе','№'+q.n+' · '+cases[q.id].title)
 }
-worker.worked=true;
+if(!worker.worked){worker.worked=true;changed=true;log(staffList[i][0]+' на смене','Из бюджета отдела зарезервировано '+money(staffList[i][4]))}
 if(--worker.job.left>0){if(tab==='career'&&careerPane==='staff')changed=true;return}
 const q=state.queue.find(x=>x.n===worker.job.n);worker.job=null;
 if(!q)return;
 const fixed=state.queue.filter(x=>same(x,q.id,q.who)),n=fixed.length;
 state.queue=state.queue.filter(x=>!fixed.includes(x));c.delegated+=n;state.total+=n;state.solved+=n;changeStress(-8*n);
 if(!open()){state.sel=state.queue[0]?.n||0;mode='main'}
-const report=staffList[i][0]+' · '+numbers(fixed)+' · '+grantXP(fixed,true);
+worker.closed+=n;
+const before=c.teamBonus;
+const report=staffList[i][0]+' · '+numbers(fixed)+' · '+grantXP(fixed,worker)+' · отделу +'+money(c.teamBonus-before);
 log('Помощник закрыл заявку',report+' · '+cases[q.id].fix,'ok');recordHost(scope(q.id,q.who),report);tell(report);if(state.total>=20)prize(5);changed=true
 });
 return changed
@@ -1381,7 +1641,7 @@ if(x.job&&(!state.queue.some(q=>q.n===x.job.n)||state.queue.some(q=>q.n===x.job.
 }
 function staffEvent(events){
 state.career.staff.forEach((x,i)=>{
-if(!x.on)return;
+if(!canWork(x,i))return;
 if(x.job)events.push([state.min+x.job.left,staffList[i][0]+' · №'+x.job.n]);
 else if(state.queue.some(q=>routines.includes(q.id)&&!reserved(q)&&assigned(q.n)<0))events.push([state.min+1,'Распределение заявок'])
 })
@@ -1389,7 +1649,7 @@ else if(state.queue.some(q=>routines.includes(q.id)&&!reserved(q)&&assigned(q.n)
 const careerIcon=()=>sprite(['....oooo....','..ooyyyyoo..','.oyywwwwyyo.','oywwyyyyyyyo','oywyyoooyyyo','oywyyoyoyyyo','oyyyyoooyyyo','oyyyyoyyyyyo','oyyyyoyyyyyo','.oyyyyyyyyo.','..ooyyyyoo..','....oooo....'],{o:ink,y:'#ffc844',w:'#ffed94'},2);
 function profile(){
 const c=state.career;
-return '<div class="careerTop frame"><div class="levelbox"><div class="lvl">'+c.level+'</div><div><h2>'+rank(c.level)+'</h2><div class="xp"><i style="width:'+100*c.xp/need(c.level)+'%"></i></div><small>'+c.xp+' / '+need(c.level)+' XP · очки навыков <b>'+c.points+'</b></small></div></div><div class="earn">'+careerIcon()+'<div><small>На счету</small><h2>'+money(c.cash)+'</h2></div></div><div class="earn">'+ic('clock',24)+'<div><small>В конце смены</small><h2>+'+money(basePay()+c.bonus-staffBill())+'</h2></div></div></div>'
+return '<div class="careerTop frame"><div class="levelbox"><div class="lvl">'+c.level+'</div><div><h2>'+rank(c.level)+'</h2><div class="xp"><i style="width:'+100*c.xp/need(c.level)+'%"></i></div><small>'+c.xp+' / '+need(c.level)+' XP · очки навыков <b>'+c.points+'</b></small></div></div><div class="earn">'+careerIcon()+'<div><small>Личный счёт</small><h2>'+money(c.cash)+'</h2></div></div><div class="earn">'+ic('clock',24)+'<div><small>Твоя выплата</small><h2>+'+money(basePay()+c.bonus)+'</h2></div></div></div>'
 }
 function skillTiles(){
 const c=state.career;
@@ -1402,20 +1662,33 @@ function itemShelf(){
 const c=state.career;
 return '<div class="shelf">'+items.map(([name,price,text,icon],i)=>'<section class="frame product"><div class="pathhead">'+ic(icon,24)+'<h3>'+name+'</h3></div><p>'+text+'</p>'+(gear(i)?'<b>На рабочем месте</b>':c.cash>=price?btn('buy:'+i,'Купить · '+money(price),'improve'):'<small>'+money(price)+' · не хватает '+money(price-c.cash)+'</small>')+'</section>').join('')+'</div>'
 }
+function budgetView(){
+const c=state.career,free=available(),sum=refillAmount();
+const low=c.staff.some((x,i)=>x.on&&!canWork(x,i));
+const rows=[['На начало дня',money(c.fund-c.topUp)],['Пополнения','+'+money(c.topUp)],['За заявки','+'+money(c.teamBonus)],['На зарплаты','−'+money(staffBill())]];
+return '<section class="frame fund">'+
+'<div class="ledger"><div class="balance"><small>Бюджет отдела</small><h2>'+money(free)+'</h2><small>Свободно</small></div>'+
+rows.map(([t,v])=>'<div><small>'+t+'</small><b>'+v+'</b></div>').join('')+'</div>'+
+'<div class="fundActions"><span>'+(low?'На ставку не хватает денег. Новые задачи возьмут те, чья смена оплачена.':'Компания выделяет 900 ₽ один раз. Остаток переходит на завтра.')+'</span>'+
+(sum?btn('refill:'+sum,'Из личных средств +'+money(sum),'improve'):free<900?'<small>Пополнить можно после личной выплаты</small>':'')+'</div></section>'
+}
 function staffView(){
 const c=state.career;
-return '<div class="shelf">'+staffList.map(([name,lv,day,price,wage],i)=>{
+return budgetView()+'<div class="shelf">'+staffList.map(([name,lv,day,price,wage],i)=>{
 const x=c.staff[i],q=x?.job&&state.queue.find(t=>t.n===x.job.n);
-return '<section class="frame product"><div class="pathhead">'+ava(i?14:12)+'<div><h3>'+name+'</h3><small>Первая линия · '+(i?9:12)+' мин на заявку</small></div></div><p>Найм '+money(price)+' · '+money(wage)+' за смену с работой</p>'+(x?
-'<div class="assignment">'+(q?'№'+q.n+' · '+cases[q.id].title+' · осталось '+x.job.left+' мин':x.on?'На линии · следит за очередью':'Помощь приостановлена')+'</div>'+btn('shift:'+i,x.on?(q?'Остановить и вернуть заявку':'Приостановить помощь'):'Возобновить работу','improve'):
+const info=!x?'':!x.on?'Помощь приостановлена':!canWork(x,i)?'Ожидает пополнения · нужно ещё '+money(wage-available()):q?'№'+q.n+' · '+cases[q.id].title+' · осталось '+x.job.left+' мин':'На линии · следит за очередью';
+const net=x?x.earned-(x.worked?wage:0):0;
+return '<section class="frame product"><div class="pathhead">'+ava(i?14:12)+'<div><h3>'+name+'</h3><small>Первая линия · '+(i?9:12)+' мин на заявку</small></div></div>'+
+'<p>'+(x?'Ставка отдела · '+money(wage)+' за смену':'Найм с личного счёта · '+money(price)+'<br>Ставка отдела · '+money(wage)+' за смену')+'</p>'+(x?
+'<div class="assignment">'+info+'</div><div class="staffStats"><span>Закрыто · '+x.closed+'</span><span>Премии +'+money(x.earned)+'</span><b>Итог '+(net>0?'+':'')+money(net)+'</b></div>'+btn('shift:'+i,x.on?(q?'Остановить и вернуть заявку':'Приостановить помощь'):'Возобновить работу','improve'):
 i>c.staff.length?'<small>Сначала найми первого помощника</small>':state.day<day||c.level<lv?'<small>Доступно с '+day+'-го дня · уровень '+lv+'</small>':c.cash<price?'<small>Не хватает '+money(price-c.cash)+'</small>':btn('hire:'+i,'Нанять · '+money(price),'improve'))+'</section>'
-}).join('')+'</div><p class="explain">Помощники автоматически берут печать, очереди принтера, клавиатуры, мыши, звук, мониторы и кабели ПК. Если начнёшь ремонт сам, помощник уступит заявку. За делегированную заявку получаешь 8 XP и обычную премию. Оплата списывается один раз за смену, если помощник работал хотя бы минуту.</p>'
+}).join('')+'</div><p class="explain">Помощники берут простые заявки по печати, периферии, сети и офисным программам. За каждую оплачиваемую заявку ты получаешь 8 XP, отдел получает 100 ₽. С первой минуты работы резервируется полная ставка до конца смены, даже если ты заберёшь заявку. Вечером отдел платит зарплаты из резерва. Переводы с личного счёта добровольные и без возврата.</p>'
 }
 function careerView(){
 const c=state.career;
 return profile()+'<div class="careerTabs">'+Object.entries({skills:'Навыки',shop:'Рабочее место',staff:'Команда'}).map(([k,t])=>btn('pane:'+k,t,careerPane===k?'primary':'')).join('')+'</div>'+
 (careerPane==='skills'?skillTiles():careerPane==='shop'?itemShelf():staffView())+
-'<section class="frame payroll"><b>Смена '+state.day+' · +'+c.daily+' XP</b><div>Оклад '+money(basePay())+' + премия '+money(c.bonus)+' − команда '+money(staffBill())+'</div><small>За заявку полагается 20 XP и 100 ₽, за многошаговую — от 40 XP и 200 ₽. На каждой новой ступени оклад растёт на 100 ₽. До уровня 19 включительно получаешь по одному очку. За исправление собственных ошибок премия и опыт не начисляются.</small>'+(c.slip?'<small>Последняя выплата · день '+c.slip.day+' · '+money(c.slip.net)+'</small>':'')+'</section>'
+'<section class="frame payroll"><b>Смена '+state.day+' · +'+c.daily+' XP</b><div>Оклад '+money(basePay())+' + личная премия '+money(c.bonus)+' · отделу доступно '+money(available())+'</div><small>За личную заявку полагается 20 XP и 100 ₽, за многошаговую — от 40 XP и 200 ₽. На каждой новой ступени оклад растёт на 100 ₽. До уровня 19 включительно получаешь по одному очку. За исправление собственных ошибок премия и опыт не начисляются.</small>'+(c.slip?'<small>Последняя выплата · день '+c.slip.day+' · '+money(c.slip.net)+'</small>':'')+'</section>'
 }
 function careerAction(a,arg){
 let c=state.career,i=+arg;
@@ -1425,7 +1698,9 @@ c.points--;c.skills[i]++;tell(perks[i][0]+' · ранг '+skill(i));log('Нов�
 }else if(a==='buy'&&!gear(i)&&c.cash>=items[i][1]){
 c.cash-=items[i][1];c.items.push(i);tell(items[i][0]+' на рабочем месте');log('Покупка · '+items[i][0],'−'+money(items[i][1]));paint(anim,state.min,state.stress)
 }else if(a==='hire'&&c.staff.length===i&&c.level>=staffList[i][1]&&state.day>=staffList[i][2]&&c.cash>=staffList[i][3]){
-c.cash-=staffList[i][3];c.staff.push({on:true,worked:false,job:null});log('Новый сотрудник · '+staffList[i][0],'−'+money(staffList[i][3]));tell('Помощник выйдет на линию со следующей минуты')
+c.cash-=staffList[i][3];c.staff.push({on:true,worked:false,job:null,closed:0,earned:0});log('Новый сотрудник · '+staffList[i][0],'−'+money(staffList[i][3]));tell(available()>=staffList[i][4]?'Помощник выйдет на линию со следующей минуты':'Для выхода на линию пополни бюджет отдела')
+}else if(a==='refill'&&state.min<540&&refillAmount()>0&&i===refillAmount()){
+c.cash-=i;c.fund+=i;c.topUp+=i;log('Пополнение бюджета отдела','С личного счёта переведено '+money(i),'ok');tell('В бюджет отдела поступило '+money(i))
 }else if(a==='shift'&&c.staff[i]){
 let x=c.staff[i];x.on=!x.on;x.job=null
 }else return;
@@ -1495,7 +1770,7 @@ if(state.queue.filter(q=>q.id===base.id).length>=3)return false;
 const i=pick(people.map((_,x)=>x).filter(x=>!state.away.includes(x)&&!state.queue.some(q=>q.who===x)));
 if(i===undefined)return false;
 const q={...base,n:++state.num,who:i,day:state.day,time:clock(state.min),age:0,wrong:[],asked:false,checked:false,reminder:null,slot:Math.floor(Math.random()*3)};
-state.queue.push(q);log('№'+q.n+' · '+cases[q.id].title,people[i].name+' · Та же жалоба из другого кабинета.','new');
+writeStory(q);state.queue.push(q);log('№'+q.n+' · '+cases[q.id].title,people[i].name+' — '+messageOf(q),'new');
 tell('Новая заявка · '+people[i].name);return true
 }
 
@@ -1556,6 +1831,7 @@ const j=state.job;
 return j?'В работе · '+j.label+' · осталось '+j.left+' мин.\nwait — дождаться результата, next — ближайшее событие.':'Сейчас нет активной работы.'
 }
 const extraOps={cycle:['s4','Перезапустить принтер L2'],
+...Object.fromEntries(deskIds.filter(id=>id!=='camera').map(id=>[id,['p',cases[id].fix]])),
 session:['s2','Закрыть зависший сеанс'],quota:['s3','Расширить квоту'],lock:['s3','Снять устаревшую блокировку'],queue:['s4','Отменить повреждённое задание'],mail:['s6','Отправить ссылку вместо вложения'],backup:['s7','Расширить том и проверить копию'],time:['p','Синхронизировать часы'],printer:['p','Убрать дубли и снять паузу'],quiet:['p','Переключить звук на гарнитуру']
 };
 function canRun(k){
@@ -1665,6 +1941,7 @@ return serviceJob(k,action)
 function clue(q){
 if(!q)return 'Заявка не найдена. Набери tickets.';
 const id=q.id,extra=labs[id];
+if(id==='camera')return cases[id].hint+" Открой карточку заявки или раздел «Звонки и офисные программы» на ПК.";
 let k=extra?labTarget(q):scope(id,q.who);
 let action=extra?'run '+extra.steps[q.step]:['share','dns'].includes(id)||id.startsWith('offline')?'systemctl start '+units[k][0]:Object.hasOwn(extraOps,id)?'run '+id:'';
 const physical=!action||disconnected(k)||!canRun(k).some(x=>x[0]===action.slice(4))&&action.startsWith('run');
@@ -1761,7 +2038,7 @@ if(cmd==='ticket'||cmd==='hint'){
 const q=arg?state.queue.find(x=>x.n===Number(arg.replace(/^[№#]/,''))):open();
 if(cmd==='hint')return clue(q);
 if(!q)return 'Нет такой открытой заявки. Набери tickets.';
-state.sel=q.n;save();return '№'+q.n+' · '+cases[q.id].title+'\n'+people[q.who].name+' · '+pc(q.who)+'\n'+cases[q.id].msg
+state.sel=q.n;save();return '№'+q.n+' · '+cases[q.id].title+'\n'+people[q.who].name+' · '+pc(q.who)+'\n'+messageOf(q)
 }
 if(cmd==='status')return busyText();
 if(cmd==='wait'||cmd==='next'){
@@ -1849,7 +2126,7 @@ inp.value=x;cli.draft=x;focusInput();inp.setSelectionRange(x.length,x.length);su
 function mountShell(){
 const log=$('#transcript'),inp=$('#cmdline');
 if(!inp)return;
-if(!cli.started){cli.started=true;writeLine('АДМИНСКАЯ  /  office.test  /  v0.5','echo');writeLine('Учебная консоль · все машины и данные вымышлены.\n\nНачни с hosts или выбери узел в шпаргалке.\nhelp ssh — как подключиться к серверу.\nhelp — список команд. Пароли здесь не нужны.','dim')}
+if(!cli.started){cli.started=true;writeLine('АДМИНСКАЯ  /  office.test  /  v0.6','echo');writeLine('Учебная консоль · все машины и данные вымышлены.\n\nНачни с hosts или выбери узел в шпаргалке.\nhelp ssh — как подключиться к серверу.\nhelp — список команд. Пароли здесь не нужны.','dim')}
 for(const line of cli.lines){const pre=document.createElement('pre');pre.textContent=line.text;pre.className=line.kind;log.appendChild(pre)}
 log.scrollTop=cli.scroll??log.scrollHeight;
 log.onscroll=()=>{if(log.isConnected)cli.scroll=log.scrollHeight-log.scrollTop-log.clientHeight<10?null:log.scrollTop};
@@ -1919,9 +2196,9 @@ function details(){
 const q=open();if(!q&&state.job)return '<div class="blank"><h2>Работа ещё идёт</h2>'+btn('skip','К событию · '+clock(nextEvent()[0]),'action primary')+'</div>';if(!q)return '<div class="blank">'+ic('check',48)+'<h2>Очередь пуста</h2><p>Кот разрешает перемотать время.</p>'+btn('skip',state.next<=500?'К следующей заявке':'Завершить день','primary')+'</div>';
 const a=cases[q.id],p=people[q.who],slow=state.stress>=75;
 let s='<div class="detailTitle"><h2><span>№'+String(q.n).padStart(3,'0')+'</span> '+a.title+'</h2>'+btn('hint',ic('bulb',17)+'Подсказка','hint')+'</div>'+
-'<div class="quote"><div class="person">'+ava(q.who)+'<div><b>'+p.name+'</b><small>'+p.role+' · '+p.dept+'</small></div></div><p>'+a.msg+'</p></div>';
+'<div class="quote"><div class="person">'+ava(q.who)+'<div><b>'+p.name+'</b><small>'+p.role+' · '+p.dept+'</small></div></div><p>'+messageOf(q)+'</p></div>';
 if(state.away.includes(q.who))s+='<div class="report">Сотрудник дома до завтра</div>';if(q.reminder)s+='<div class="report warn">'+q.reminder+'</div>';
-if(q.asked)s+='<div class="report">'+ic('chat',17)+'<span>'+a.reply+'</span></div>';
+if(q.asked)s+='<div class="report">'+ic('chat',17)+'<span>'+replyOf(q)+'</span></div>';
 if(q.checked)s+='<div class="report note">'+ic('glass',17)+'<span>'+a.obs+'</span></div>';
 s+='<div class="fromticket">'+btn('node:p'+q.who,ic('pc',16)+pc(q.who)+' · Рабочее место','link')+
 btn('frompc:'+q.who,ic('diag',16)+'Диагностика','link')+'</div>';
@@ -1995,9 +2272,9 @@ speed=0;hud();const s=state;
 modal('Итоги дня '+s.day,receipt()+'<div class="result win">'+(s.queue.length===0?'В 18:00 все ушли домой. Даже проблемы.':s.queue.length<=3?'Вечер прошёл тихо. Из-под двери иногда просовывают заявки.':'Заявки решили переночевать в офисе. Завтра встретят тебя у входа.')+'</div><p>Решено за смену — '+s.solved+'<br>Неудачных решений — '+s.miss+'<br>Перерывов — '+s.rests+'<br>Стресс к вечеру — '+Math.floor(s.stress)+'%</p>'+(s.job?'<p>Работа «'+s.job.label+'» продолжится завтра. Осталось '+s.job.left+' мин.</p>':'')+'<p>На завтра перейдёт '+s.queue.length+' '+plural(s.queue.length,'заявка','заявки','заявок')+'. За ночь стресс снизится на 35 пунктов.</p>'+btn('next','Начать следующий день','action primary')+btn('nextCareer','Новый день · открыть карьеру','action'),true)
 }
 function help(){
-modal('Как играть','<p>Ты единственный админ в компании из 30 человек. Смена идёт с 09:00 до 18:00. Постарайся разобрать очередь до вечера.</p><h3>Время</h3><p>Нажми ▶ или пробел. На обычной скорости минута идёт две секунды. После выбора решения начнётся работа. Нажми «Дальше» или N, чтобы перейти к ближайшей заявке, напоминанию, завершению работы или концу дня. Кнопка снова поставит время на паузу. Опрос, проверка и кофе тратят время сразу. При открытом диалоге часы стоят.</p><h3>Карта сети</h3><p>Открой ПК из заявки или выбери коммутатор отдела и нужный компьютер на карте. Проверь устройства и порты. Действия меняют состояние сети. Отключишь исправное устройство — получишь новую заявку. Физические действия, например подключение кабеля, доступны на карте.</p><h3>Терминал</h3><p>Команда hosts показывает игровые адреса. Открой SSH по имени или IP. Службы доступны через systemctl, журналы через journalctl. Набери ops для операций текущего узла. wait завершит работу, hint подскажет следующий шаг. Все команды исполняет сама игра.</p><h3>Расследования</h3><p>Карта не показывает аварии. В «Диагностике» сравни пинг по IP и имени, прочитай логи нескольких узлов. На карте открой «Обслуживание» на нужном сервере или ПК. После каждой операции перечитывай логи. Подсказка в карточке содержит план ремонта. Дополнительные сценарии доступны через «＋ Учебная заявка».</p><h3>Заявки</h3><p>Уточни детали, проверь сервис и выбери решение. Иногда у разных проблем общая причина. Ошибки могут вызвать новые сбои. Подсказка всегда бесплатна.</p><h3>Карьера</h3><p>Общий ремонт закрывает все готовые заявки на том же узле. Каждый уровень повышает оклад. В конце дня получишь зарплату и премию. В «Карьере» прокачивай навыки, обустраивай стол и нанимай помощников.</p><h3>Стресс</h3><p>С третьей заявки стресс растёт. Напоминания от заждавшихся коллег ускоряют рост. При 75% ремонт займёт на 5 минут дольше. Успех снимает 8 пунктов за заявку, ошибка добавляет 7. При стрессе 95–99% каждую игровую минуту есть 12% риска срыва. При 100% срыв неизбежен. Кофе без улучшений снимает 16 за 10 минут, очередь в это время растёт как обычно.</p>'+btn('close','Понятно','action primary'))
+modal('Как играть','<p>Ты единственный админ в компании из 30 человек. Смена идёт с 09:00 до 18:00. Постарайся разобрать очередь до вечера.</p><h3>Время</h3><p>Нажми ▶ или пробел. На обычной скорости минута идёт две секунды. После выбора решения начнётся работа. Нажми «Дальше» или N, чтобы перейти к ближайшей заявке, напоминанию, завершению работы или концу дня. Кнопка снова поставит время на паузу. Опрос, проверка и кофе тратят время сразу. При открытом диалоге часы стоят.</p><h3>Карта сети</h3><p>Открой ПК из заявки или выбери коммутатор отдела и нужный компьютер на карте. Проверь устройства и порты. Действия меняют состояние сети. Отключишь исправное устройство — получишь новую заявку. Физические действия, например подключение кабеля, доступны на карте.</p><h3>Терминал</h3><p>Команда hosts показывает игровые адреса. Открой SSH по имени или IP. Службы доступны через systemctl, журналы через journalctl. Набери ops для операций текущего узла. wait завершит работу, hint подскажет следующий шаг. Все команды исполняет сама игра.</p><h3>Расследования</h3><p>Карта не показывает аварии. В «Диагностике» сравни пинг по IP и имени, прочитай логи нескольких узлов. На карте открой «Обслуживание» на нужном сервере или ПК. После каждой операции перечитывай логи. Подсказка в карточке содержит план ремонта. Дополнительные сценарии доступны через «＋ Учебная заявка».</p><h3>Заявки</h3><p>Уточни детали, проверь сервис и выбери решение. Иногда у разных проблем общая причина. Ошибки могут вызвать новые сбои. Подсказка всегда бесплатна.</p><h3>Карьера</h3><p>Общий ремонт закрывает все готовые заявки на том же узле. Каждый уровень повышает оклад. В конце дня получишь зарплату и премию. В «Карьере» прокачивай навыки, обустраивай стол и нанимай помощников. Найм идёт с личного счёта. Премии за их работу и расходы на зарплаты учитываются в бюджете отдела. Если на ставку не хватает, открой «Карьера → Команда».</p><h3>Стресс</h3><p>С третьей заявки стресс растёт. Напоминания от заждавшихся коллег ускоряют рост. При 75% ремонт займёт на 5 минут дольше. Успех снимает 8 пунктов за заявку, ошибка добавляет 7. При стрессе 95–99% каждую игровую минуту есть 12% риска срыва. При 100% срыв неизбежен. Кофе без улучшений снимает 16 за 10 минут, очередь в это время растёт как обычно.</p>'+btn('close','Понятно','action primary'))
 }
-function settings(){modal('Настройки','<p>'+(canSave?'Версия 0.5. Игра автоматически сохраняется в этом браузере. При переносе файла сохранение может остаться на старом месте.':'Браузер запретил автосохранение. Игра доступна до закрытия страницы.')+'</p><p>Все данные вымышлены. Игра работает без подключения к сети.</p>'+btn('art',freezeArt?'Включить анимацию':'Выключить анимацию','action')+btn('demo','Посмотреть сцену срыва','action')+btn('reset','Начать заново','action'))}
+function settings(){modal('Настройки','<p>'+(canSave?'Версия 0.6. Игра автоматически сохраняется в этом браузере. При переносе файла сохранение может остаться на старом месте.':'Браузер запретил автосохранение. Игра доступна до закрытия страницы.')+'</p><p>Все данные вымышлены. Игра работает без подключения к сети.</p>'+btn('art',freezeArt?'Включить анимацию':'Выключить анимацию','action')+btn('demo','Посмотреть сцену срыва','action')+btn('reset','Начать заново','action'))}
 function closeDialog(){dlg.close();if(state.min>=540)summary()}
 dlg.oncancel=e=>{e.preventDefault();if(dlg.dataset.locked!=='1')closeDialog()};
 dlg.onclick=e=>{if(e.target===dlg&&dlg.dataset.locked!=='1'){let R=dlg.getBoundingClientRect();if(e.clientX<R.left||e.clientX>R.right||e.clientY<R.top||e.clientY>R.bottom)closeDialog()}};
@@ -2030,8 +2307,8 @@ if(a==='reset')modal('Начать заново?','<p>Текущая смена 
 if(a==='fresh'){dlg.close();speed=0;mode='main';fresh();update()}
 };
 for(let x of ['help','settings'])$('[data-do='+x+']').innerHTML=ic(x,21);
-try{state=JSON.parse(localStorage.getItem(key))}catch{}
-if(!state||!Array.isArray(state.queue))fresh();state.awards??=[];
+try{state=JSON.parse(localStorage.getItem(key)??localStorage.getItem("adminskaya-v05"))}catch{}
+if(!state||!Array.isArray(state.queue))fresh();state.awards??=[];migrateBudget();
 if(location.hash==='#terminal')tab='terminal';musicLabel();update();if(tab==='terminal')focusInput();if(state.min===540)summary();
 let anim=0;paint(0,state.min,state.stress);
 setInterval(()=>{if(!document.hidden&&!freezeArt)paint(++anim,state.min,state.stress)},125);

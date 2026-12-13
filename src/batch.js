@@ -61,6 +61,6 @@ if(state.queue.filter(q=>q.id===base.id).length>=3)return false;
 const i=pick(people.map((_,x)=>x).filter(x=>!state.away.includes(x)&&!state.queue.some(q=>q.who===x)));
 if(i===undefined)return false;
 const q={...base,n:++state.num,who:i,day:state.day,time:clock(state.min),age:0,wrong:[],asked:false,checked:false,reminder:null,slot:Math.floor(Math.random()*3)};
-state.queue.push(q);log('№'+q.n+' · '+cases[q.id].title,people[i].name+' · Та же жалоба из другого кабинета.','new');
+writeStory(q);state.queue.push(q);log('№'+q.n+' · '+cases[q.id].title,people[i].name+' — '+messageOf(q),'new');
 tell('Новая заявка · '+people[i].name);return true
 }

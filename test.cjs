@@ -88,7 +88,7 @@ assert((await cmd('ssh admin@example.invalid')).includes('Нет такого'))
 await cmd('nonsense <img src=x>');assert.equal(await p.locator('#transcript img').count(),0);
 await click('tab:network');await click('node:s7');await click('shellnode');assert.equal(await p.inputValue('#cmdline'),'ssh admin@192.0.2.17');
 await p.press('#cmdline','Enter');await p.fill('#cmdline','journalctl -n ');await ev('render()');assert.equal(await p.inputValue('#cmdline'),'journalctl -n ');
-const solved=await ev(`(()=>{let count=0;for(let id of [...expertPool,'dns','quota','lock','session','queue','mail','backup']){
+const solved=await ev(`(()=>{let count=0;for(let id of [...expertPool,'dns','quota','lock','session','queue','mail','backup',...deskIds.filter(id=>id!=='camera')]){
 if(['nic'].includes(id))continue;
 state=init();state.scripted=false;state.next=550;addTicket(id,3);let q=open();let tries=0;
 while(open()&&tries++<10){
@@ -112,8 +112,11 @@ await click('nextCareer');await click('pane:staff');await click('hire:0');
 assert(await ev('state.career.staff.length===1&&state.career.cash===400'));
 await ev('state.queue=[];addTicket("queue",3);jump()');assert(await ev('assigned(open().n)===0&&staffBill()===350'));
 await p.reload();await click('skip');assert(await ev('state.career.delegated===1&&state.solved===1&&state.career.daily===8'));
-await ev('state.min=540;summary()');assert.equal(await ev('state.career.cash'),1750);await click('nextCareer');await click('pane:shop');await click('buy:0');assert(await ev('gear(0)&&state.career.cash===800'));
-await p.reload();assert(await ev('gear(0)&&testTime()===4&&state.career.cash===800'));
+await ev('state.min=540;summary()');assert.equal(await ev('state.career.cash'),2000);
+assert(await ev('state.career.fund===650 && available()===650 && state.career.slip.teamBonus===100'));
+await p.reload();assert(await ev('available()===650&&state.career.cash===2000'));
+await click('nextCareer');await click('pane:shop');await click('buy:0');assert(await ev('gear(0)&&state.career.cash===1050'));
+await p.reload();assert(await ev('gear(0)&&testTime()===4&&state.career.cash===1050'));
 const shared=await ev(`(()=>{
 function reset(){state=init();state.scripted=false;state.next=550;tab='tickets';update()}
 function check(pass,msg){if(!pass)throw Error(msg)}
@@ -128,6 +131,47 @@ reset();serviceJob('s1','stop');jump();closeDialog();serviceJob('s1','start');ju
 reset();state.career.level=5;state.day=4;state.career.cash=10000;careerAction('hire','0');careerAction('hire','1');addTicket('printer',0);addTicket('mouse',1);addTicket('queue',4);jump();check(assigned(1)===0&&assigned(2)===1,'unique staff');act('fix',open().slot);check(assigned(1)<0,'yield');advance(10);finishJob();closeDialog();check(state.solved===2&&state.career.delegated===1&&staffBill()===900,'parallel staff');advance(3);check(state.solved===3,'continued');
 reset();state.career.points=18;for(let i=0;i<6;i++)for(let r=1;r<=3;r++)careerAction('learn',i);state.career.cash=50000;for(let i=0;i<4;i++)careerAction('buy',i);check(duration('choice')===4&&duration('mouse')===1&&testTime()===2&&askTime()===2&&opTime('mount')===1&&mugBenefit()===28,'modifier math');
 reset();state.day=2;state.career.cash=1800;careerAction('hire',0);addTicket('cycle',2);jump();jump();check(state.career.delegated===1&&state.solved===1,'printer reboot');return true})()`);console.log('progress, team, batch OK',shared);
+await ev(`(()=>{
+function check(test,label){if(!test)throw Error(label)}
+state=init();state.next=550;state.scripted=false;tab='tickets';
+for(const id of Object.keys(cases)){
+ const variants=new Set();
+ for(let n=0;n<2;n++){
+  addTicket(id,3);const q=open();const text=messageOf(q);
+  check(text&&replyOf(q)&&state.history[0].body.includes(text),'log '+id);
+  check(executeLine('ticket '+q.n).includes(text),'terminal '+id);
+  check(messageOf(JSON.parse(JSON.stringify(q)))===text,'save '+id);
+  variants.add(text);state.queue=[];
+ }
+ check(variants.size===2,'variants '+id)
+}
+check(new Set(people.map((p,who)=>followUp({who,id:'dns'}))).size===30,'reminders');
+state=init();state.day=5;state.next=550;state.scripted=false;
+const c=state.career;c.level=5;c.cash=10000;
+careerAction('hire',0);careerAction('hire',1);
+check(c.cash===5200&&available()===900,'hire source');
+addTicket('mic',2);addTicket('pdf',3);advance(1);check(available()===0&&staffBill()===900,'reserve');
+advance(11);check(c.teamBonus===200&&c.bonus===0&&c.daily===16&&available()===200,'two helpers');
+grantXP([{id:'mouse'}]);check(c.bonus===100&&available()===200,'own bonus');
+payroll();payroll();check(c.cash===7200&&c.fund===200,'pay once');
+nextPayroll();state.day++;addTicket('zoom',2);advance(1);
+check(staffBill()===0&&assigned(open().n)===-1&&nextEvent()[0]>state.min+1,'low funds');
+careerAction('refill',700);careerAction('refill',700);check(c.cash===6500&&available()===900,'transfer once');
+open().self=true;advance(12);check(!open()&&c.teamBonus===0&&c.daily===0&&available()===550,'no farming');
+check(payroll().fund===550&&c.slip.topUp===700,'carry');
+nextPayroll();state.day++;check(payroll().fund===550&&c.slip.bill===0,'idle');
+state=init();state.day=4;state.career.cash=2100;state.career.bonus=300;
+delete state.career.fund;state.career.staff=[{on:true,worked:true,job:null}];
+localStorage.removeItem(key);localStorage.setItem('adminskaya-v05',JSON.stringify(state))
+})()`);
+await p.reload();
+assert(await ev('state.day===4&&state.career.cash===2100&&available()===550&&state.career.bonus===300'));
+await click('tab:career');await click('pane:staff');await click('refill:350');
+await p.reload();assert(await ev('available()===900&&state.career.cash===1750&&state.career.staff[0].closed===0'));
+await click('tab:tickets');await click('catalog');await click('challenge:mic');
+assert(await ev('open().id==="mic"&&messageOf(open()).includes("капучино")'));
+await click('ask');assert((await p.locator('.report').first().textContent()).includes('камере'));
+console.log(channel,'migration, budget, 47 paired stories OK');
 assert.deepEqual(errors,[]);console.log(channel,'PASS')
 }finally{await b.close()}
 }

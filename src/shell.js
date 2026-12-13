@@ -55,6 +55,7 @@ const j=state.job;
 return j?'В работе · '+j.label+' · осталось '+j.left+' мин.\nwait — дождаться результата, next — ближайшее событие.':'Сейчас нет активной работы.'
 }
 const extraOps={cycle:['s4','Перезапустить принтер L2'],
+...Object.fromEntries(deskIds.filter(id=>id!=='camera').map(id=>[id,['p',cases[id].fix]])),
 session:['s2','Закрыть зависший сеанс'],quota:['s3','Расширить квоту'],lock:['s3','Снять устаревшую блокировку'],queue:['s4','Отменить повреждённое задание'],mail:['s6','Отправить ссылку вместо вложения'],backup:['s7','Расширить том и проверить копию'],time:['p','Синхронизировать часы'],printer:['p','Убрать дубли и снять паузу'],quiet:['p','Переключить звук на гарнитуру']
 };
 function canRun(k){
@@ -164,6 +165,7 @@ return serviceJob(k,action)
 function clue(q){
 if(!q)return 'Заявка не найдена. Набери tickets.';
 const id=q.id,extra=labs[id];
+if(id==='camera')return cases[id].hint+" Открой карточку заявки или раздел «Звонки и офисные программы» на ПК.";
 let k=extra?labTarget(q):scope(id,q.who);
 let action=extra?'run '+extra.steps[q.step]:['share','dns'].includes(id)||id.startsWith('offline')?'systemctl start '+units[k][0]:Object.hasOwn(extraOps,id)?'run '+id:'';
 const physical=!action||disconnected(k)||!canRun(k).some(x=>x[0]===action.slice(4))&&action.startsWith('run');
@@ -260,7 +262,7 @@ if(cmd==='ticket'||cmd==='hint'){
 const q=arg?state.queue.find(x=>x.n===Number(arg.replace(/^[№#]/,''))):open();
 if(cmd==='hint')return clue(q);
 if(!q)return 'Нет такой открытой заявки. Набери tickets.';
-state.sel=q.n;save();return '№'+q.n+' · '+cases[q.id].title+'\n'+people[q.who].name+' · '+pc(q.who)+'\n'+cases[q.id].msg
+state.sel=q.n;save();return '№'+q.n+' · '+cases[q.id].title+'\n'+people[q.who].name+' · '+pc(q.who)+'\n'+messageOf(q)
 }
 if(cmd==='status')return busyText();
 if(cmd==='wait'||cmd==='next'){
