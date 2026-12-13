@@ -37,7 +37,7 @@ const assigned=n=>state.career.staff.findIndex(x=>x.job?.n===n);
 const sameRepair=(a,b)=>a&&b&&same(a,b.id,b.who);
 function clearOwner(q){delete q.owner;delete q.order}
 function reserved(q){
-  if(dc.unavailable(q))return true;
+  if(noc.unavailable(q)||dc.unavailable(q))return true;
   if(mailBlocked(q.id,tenant(q)))return true;
   const j=state.job;
   if(!j||tenant(q)!==(j.site??0))return false;
@@ -69,7 +69,7 @@ function candidate(w,i){
 }
 function staffEvent(events){
   state.career.staff.forEach((w,i)=>{
-    if(!canWork(w,i))return;
+    if(noc.busy(i)||!canWork(w,i))return;
     if(w.job)events.push([state.min+w.job.left,firstName(i)+' · №'+w.job.n]);
     else if(candidate(w,i))events.push([state.min+1,'Распределение заявок'])
   })
@@ -107,7 +107,7 @@ function staffMinute(){
   let changed=false;
   releaseStaff();
   state.career.staff.forEach((w,i)=>{
-    if(!w.on)return;
+    if(!w.on||noc.busy(i))return;
     const q=w.job?ticketByNo(w.job.n):candidate(w,i);
     if(!q)return;
     if(!canWork(w,i)){
@@ -138,6 +138,7 @@ function staffMinute(){
 // Manual assignments take priority over automatic pickup. A negative owner
 // keeps a ticket with the player even while time is running.
 function blockReason(q,w,i){
+  if(noc.busy(i))return 'Собирает диагностику L3';
   if(requiredLevel(q.id)>crewLevel(w))return 'Нужен уровень '+requiredLevel(q.id);
   if(!w.on)return 'Помощь приостановлена';
   if(!canWork(w,i))return 'Не хватает '+money(staffAt(i)[4]-available())+' на смену';
@@ -178,7 +179,8 @@ function dispatchBar(q){
   const job=w?.job,task=job&&ticketByNo(job.n);
   const progress=active>=0?(labs[task.id]?' · этап '+(task.step+1)+'/'+labs[task.id].steps.length:'')+' · ещё '+remainingMinutes(task,i)+' мин':'';
   let status='Нужен уровень '+requiredLevel(q.id);
-  if(w)status=firstName(i)+(active>=0?progress:!canWork(w,i)?' · ждёт пополнения':job?' · после №'+job.n:' · в очереди');
+  if(w&&noc.busy(i))status=firstName(i)+' · на паузе до отчёта L3';
+  else if(w)status=firstName(i)+(active>=0?progress:!canWork(w,i)?' · ждёт пополнения':job?' · после №'+job.n:' · в очереди');
   if(i===-1)status='На тебе · автоподбор выключен';
   return '<div class="dispatch">'+ic('users',18)+'<span>'+status+'</span>'+btn('dispatch:'+q.n,i==null?'Поручить':'Сменить исполнителя','improve')+'</div>'
 }
@@ -204,7 +206,8 @@ function crewPanel(w,i){
   const percent=target?100*w.xp/target:100;
   const active=w.job&&ticketByNo(w.job.n);
   const waiting=pendingFor(i);
-  const status=!w.on?'Приостановлено':!canWork(w,i)?'На смену не хватает '+money(staffAt(i)[4]-available()):active?'В работе':waiting.length?'Начнёт через минуту':w.policy?'Следит за очередью':'Ждёт поручения';
+  const probe=noc.busy(i);
+  const status=probe?'Диагностика L3 · №'+probe.q.n+' · '+probe.task.left+' мин':!w.on?'Приостановлено':!canWork(w,i)?'На смену не хватает '+money(staffAt(i)[4]-available()):active?'В работе':waiting.length?'Начнёт через минуту':w.policy?'Следит за очередью':'Ждёт поручения';
   const taskLink=(q,live)=>btn('sel:'+q.n,'<span>'+companies[tenant(q)].tag+' · №'+q.n+' · '+ticketTitle(q)+'</span><b>'+(live?remainingMinutes(q,i)+' мин':'В очереди')+'</b>','crewTask');
   return '<div class="crewPanel"><div class="crewTitle"><b>Уровень '+level+'</b><span>'+w.xp+(target?' / '+target:'')+' XP</span></div>'+
     '<div class="xp"><i style="width:'+percent+'%"></i></div><small>'+(target?'Дальше · '+crewScopes[level]:'Все виды заявок открыты')+'</small>'+

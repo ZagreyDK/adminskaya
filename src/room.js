@@ -87,7 +87,7 @@ const dc=(()=>{
       const demand=queue.filter(q=>services.includes(cases[q.id].sys)).length;
       const cores=services.reduce((a,k)=>a+needs(k)[0]*(.72+.31*Math.sin(t*.076+k*1.7)),0);
       const backup=services.includes(7)&&t>=390&&t<465;
-      const utilization=Math.round(Math.min(100,5+cores/c[0]*110+wave*8+demand*7+(active?9:0)+(backup?22:0)+vms.length*2));
+      const utilization=noc.spike(n,services)?96:Math.round(Math.min(100,5+cores/c[0]*110+wave*8+demand*7+(active?9:0)+(backup?22:0)+vms.length*2));
       const ram=Math.min(100,Math.round(100*(load[1]*.6+allocated[1]*.35+demand+wave)/c[1]));
       const disk=Math.round(100*allocated[2]/c[2]);
       const watts=x.off?0:Math.round((x.kind==='pro'?123:83)+utilization*2.7+vms.length*6);

@@ -3,7 +3,7 @@ const songs=[
 {title:'Пакеты в пути',style:'Чиптюн',bpm:126,wave:'square',chords:[[45,57,60,64,69],[41,53,57,60,65],[48,55,60,64,67],[43,55,59,62,67]],tune:[69,72,76,-1,79,76,72,76,77,-1,72,69,72,69,65,67,67,72,76,79,84,-1,83,79,74,71,67,71,74,76,74,71]},
 {title:'После шести',style:'Эмбиент',bpm:62,wave:'triangle',chords:[[41,53,60,64,69],[40,52,59,62,67],[38,50,57,60,65],[36,48,55,59,64]],tune:[81,-1,-1,79,-1,-1,76,-1,-1,-1,71,-1,74,-1,-1,-1,72,-1,-1,69,-1,65,-1,-1,67,-1,-1,-1,64,-1,-1,-1]}
 ];
-let audio,bus,musicTimer,pos,when,playing=false,track=0,volume=32;
+let audio,bus,musicTimer,pos,when,playing=false,track=5,volume=23;
 function tone(f,start,dur,gain,wave,attack=.02,bend=0){
 let a=audio.createOscillator(),v=audio.createGain();a.type=wave;a.frequency.value=f;
 if(bend){a.frequency.setValueAtTime(f,start);a.frequency.exponentialRampToValueAtTime(bend,start+dur*.7)}
@@ -13,6 +13,7 @@ function schedule(){
 let s=songs[track],step=30/s.bpm,chip=track===1,air=track===2;
 if(when<audio.currentTime)when=audio.currentTime+.02;
 while(when<audio.currentTime+.3){
+if(track===5){windowLight(when,pos,step);pos++;when+=step;continue}
 if(track>=3){dread(when,pos,step);pos++;when+=step;continue}let k=pos%8,bar=Math.floor(pos/8)%4,ch=s.chords[bar],t=when+(!track&&k%2?.04:0);
 function note(n,d,g,w='sine',at=.015,delay=0){tone(440*2**((n-69)/12),t+delay,d*step,g,w,at)}
 if(k===0||k===4&&!air)note(ch[0]-(chip?0:12),air?12:4,.36,chip?'triangle':'sine',.04);
@@ -34,8 +35,59 @@ musicLabel()
 function chooseSong(i){if(playing)toggleMusic();track=i;toggleMusic()}
 function loud(n){volume=+n;if(playing)bus.gain.setTargetAtTime(volume/100,audio.currentTime,.015);$('#vol').textContent=n+'%'}
 songs.push({title:'Час пик',style:'Тёмный синт',bpm:94},{title:'Красная зона',style:'Тревога',bpm:136});
+// A slow 16-bar electric piano theme with long rests and a soft pad.
+songs.push({title:'Свет в окне',style:'Лоу-фай · электропиано',bpm:74});
+let brush;
+function softBeat(t,k,bar,step){
+  if(k===0||k===4||k===7&&bar%4===2){
+    tone(k===7?84:102,t,.24,k===7?.072:.19,'sine',.009,46);
+    tone(48,t+.016,.34,.08,'sine',.013)
+  }
+  if(k===2||k===6){
+    tone(167,t+.016,.22,.077,'sine',.01,138);
+    tone(275,t+.02,.11,.031,'sine',.01,220)
+  }
+  if(!k||k===4)return;
+  if(!brush||brush.sampleRate!==audio.sampleRate){
+    brush=audio.createBuffer(1,Math.ceil(audio.sampleRate*.25),audio.sampleRate);
+    const data=brush.getChannelData(0);
+    let seed=1329;
+    for(let i=0;i<data.length;i++){seed=seed*16807%2147483647;data[i]=seed/1073741824-1}
+  }
+  const rim=k%2===0,start=t+(rim?.018:step*.115);
+  const a=audio.createBufferSource(),g=audio.createGain(),filter=audio.createBiquadFilter();
+  a.buffer=brush;filter.type='bandpass';filter.frequency.value=rim?1140:3400;filter.Q.value=.85;
+  g.gain.setValueAtTime(.0001,start);
+  g.gain.linearRampToValueAtTime(rim?.095:k===3?.025:.017,start+.007);
+  g.gain.exponentialRampToValueAtTime(.0001,start+(rim?.215:.102));
+  a.connect(filter);filter.connect(g);g.connect(bus);a.start(start)
+}
+function windowLight(t,b,step){
+  const progression=[
+    [41,53,57,60,64],[41,53,57,60,67],[40,52,55,59,62],[45,52,55,60,64],
+    [38,50,53,57,60],[43,50,53,57,62],[36,48,55,59,64],[36,52,55,59,62],
+    [41,53,57,60,64],[43,55,57,60,62],[40,52,55,59,62],[45,52,55,59,64],
+    [38,50,53,57,60],[43,50,53,57,62],[36,52,55,59,62],[36,52,55,57,60]
+  ];
+  const bar=Math.floor(b/8)%16,k=b%8,ch=progression[bar],cycle=Math.floor(b/128)%3;
+  const hz=n=>440*2**((n-69)/12);
+  if(bar%8!==7||k<6)softBeat(t,k,bar,step);
+  if(!k){
+    tone(hz(ch[0]),t,step*13,.16,'sine',.42);
+    ch.slice(1).forEach((n,j)=>tone(hz(n),t+.047*j,step*14,.058,'sine',.72))
+  }
+  const motif=[[4,3,null,2],[null,3,2,1],[3,null,2,null],[null,4,3,null],
+    [2,null,3,4],[null,3,null,2],[3,4,null,2],[1,null,null,null]];
+  const n=motif[(bar+cycle*4)%8][k>>1];
+  if(k===5&&bar%2===0)tone(hz(ch[1]+12),t+step*.12,step*2,.056,'sine',.032);
+  if(k%2||!n||cycle===2&&bar%4<2)return;
+  const f=hz(ch[n]+(bar>=8&&n<3?12:0)),g=k===0?.146:.108;
+  tone(f,t,step*8,g,'sine',.065);
+  tone(2*f,t,step*3,g*.105,'sine',.046);
+  tone(f,t+step*1.52,step*6,g*.18,'sine',.12)
+}
 let autoAudio=true,started=false;
-function stressTrack(v){return v>=95?4:v>=75?3:v>=45?1:v>=20?0:2}
+function stressTrack(v){return v>=95?4:v>=75?3:v>=60?1:v>=45?0:5}
 function syncAudio(){
 if(!started||!autoAudio)return;
 let n=defense.danger()?4:stressTrack(state.stress);if(n!==track||!playing)chooseSong(n)
@@ -63,7 +115,7 @@ if(b%16===0){tone(critical?354:277,t,step*15,.051,'triangle',.95,critical?443:29
 if(critical&&b%2)tone(1950,t,.054,.02,'triangle',.005,590)
 }
 function musicPanel(){
-modal('Музыка',btn('autoplay',ic('heart',16)+'По уровню стресса'+(autoAudio?' · включено':''),'action'+(autoAudio?' selected':''))+'<p class="sub">При критическом прорыве включается «Красная зона». Выбери трек для ручного режима.</p>'+songs.map((s,i)=>btn('song:'+i,ic(playing&&i===track?'pause':'play',16)+s.title+'<small>'+s.style+'</small>','action'+(playing&&i===track?' selected':''))).join('')+'<label>Громкость <input id="volume" type="range" min="0" max="100" value="'+volume+'"><span id="vol">'+volume+'%</span></label>'+btn('hush',playing?'Выключить музыку':'Включить музыку','action'))
+modal('Музыка',btn('autoplay',ic('heart',16)+'По уровню стресса'+(autoAudio?' · включено':''),'action'+(autoAudio?' selected':''))+'<p class="sub">В спокойные часы звучит «Свет в окне». При критическом прорыве включается «Красная зона». Выбери трек для ручного режима.</p>'+songs.map((s,i)=>btn('song:'+i,ic(playing&&i===track?'pause':'play',16)+s.title+'<small>'+s.style+'</small>','action'+(playing&&i===track?' selected':''))).join('')+'<label>Громкость <input id="volume" type="range" min="0" max="100" value="'+volume+'"><span id="vol">'+volume+'%</span></label>'+btn('hush',playing?'Выключить музыку':'Включить музыку','action'))
 }
 function audioActions(a,arg){
 if(!['song','hush','autoplay'].includes(a))return;

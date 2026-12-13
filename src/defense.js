@@ -49,7 +49,7 @@ function expand(){
 function autoSurge(w,live){
   if(w.pad!=null)return;
   const i=hired(4),worker=state.career.staff[i];
-  if(!worker||!canWork(worker,i))return;
+  if(!worker||noc.busy(i)||!canWork(worker,i))return;
   const target=live.filter(e=>e.pos>length*.26&&(worker.zone==null||worker.zone<0||worker.zone===zone(e))).sort((a,b)=>b.hp-a.hp)[0];
   if(!target)return;
   const index=d().slots.findIndex((t,k)=>t&&!support(t)&&sector(k)===zone(target)&&inZone(k,target));

@@ -10,13 +10,13 @@ function recordHost(host,text){
 state.events.unshift({site:site(),host,text,time:clock(state.min),day:state.day});if(state.events.length>200)state.events.pop()
 }
 function disconnected(k){
-if(dc.blocked(k))return true;
+if(noc.down(k)||dc.blocked(k))return true;
 if(k==='s5'&&has('wifi'))return true;
 return k[0]==='p'&&(fault('lan',+k.slice(1))||has('nic',2,k)||has('wreck',1,k))
 }
 function deptKey(k){return k[0]==='p'?'d'+deptOf(+k.slice(1)):k[0]==='d'?k:''}
-function dropping(k){const d=deptKey(k);return d&&loopIn(+d.slice(1))||has('ipdup',1,k)}
-function lookup(k){return (dc.blocked('s1')||has('dns')||has('share'))?null:k==='s3'&&has('stale',2)?firm().net+'201':addr(k)}
+function dropping(k){if(noc.loss(k))return true;const d=deptKey(k);return d&&loopIn(+d.slice(1))||has('ipdup',1,k)}
+function lookup(k){return (noc.down('s1')||dc.blocked('s1')||has('dns')||has('share'))?null:k==='s3'&&has('stale',2)?firm().net+'201':addr(k)}
 const logText={...deskLogs,cycle:'PRINT · L2 · нет отклика от панели · последнее задание не принято',
 dns:'DNS Server · служба остановлена · нет ответа на запросы зоны office.test',
 share:'DNS Client · FS-01 · время ожидания истекло',
@@ -37,7 +37,7 @@ lan:'Ethernet · link down',keys:'HID · USB 1 disconnected',mouse:'HID · USB 2
 function evidence(key){
 let rows=[];
 for(const q of localQueue()){
-if(q.id==='rack')continue;
+if(q.id==='rack'||noc.major(q))continue;
 let t=q.changed||q.time;
 if(mailBlocked(q.id)){
   if(key==='p'+q.who)rows.push(clock(state.min)+'  Клиент · MAIL · соединение отклонено, письмо осталось в исходящих');
@@ -61,14 +61,17 @@ if(key==='p'+q.who&&!pcIds.includes(q.id))rows.push(t+'  '+(q.id==='dns'?'APP-01
 if(q.id==='lan'&&key==='d'+deptOf(q.who))rows.push(t+'  '+port(q.who)+' · link down');
 if(q.id==='wifi'&&key==='s0')rows.push(t+'  AP-01 · PoE off')
 }
+if(noc.trace(key))rows.push(noc.trace(key));
 return rows.map(line=>line.replaceAll('office.test',firm().domain).replaceAll('192.0.2.',firm().net))
 }
 function hostLog(k){
+if(noc.down(k))return 'Нет маршрута. Проверь конструктор.';
 if(dc.blocked(k))return 'Нет связи с узлом. Проверь серверную.';
 const journal=state.events.filter(r=>(r.site??0)===site()&&r.host===k).slice(0,8).map(r=>'Д'+r.day+' '+r.time+'  '+r.text);
 return ['СОБЫТИЯ · '+stationName(k),'08:44  Загрузка конфигурации OK','08:56  Системный журнал подключён',...journal.reverse(),'','ТЕКУЩИЕ ЗАПИСИ',...(evidence(k).length?evidence(k):['Новых ошибок нет'])].join('\n')
 }
 function serviceReport(k){
+if(noc.down(k))return 'Нет маршрута. Проверь конструктор.';
 if(dc.blocked(k))return 'Нет связи с узлом. Проверь серверную.';
 const data={
 s0:'Ядро · 7 коммутаторов · AP-01 '+(has('wifi')?'без питания':'PoE on'),
@@ -93,7 +96,7 @@ if(how==='name'&&!resolved)return 'Не удалось определить ад
 const bad=a!==b&&disconnected(b),loss=a!==b&&(dropping(a)||dropping(b)),wrong=how==='name'&&resolved!==ip;
 if(how==='path'){
 const stations=[...new Set([a,deptKey(a),deptKey(a)&&deptKey(a)===deptKey(b)?'':'s0',deptKey(b),b].filter(Boolean))];
-return 'Физический путь · инвентаризация\n'+(a===b?[a]:stations).map((k,i)=>two(i+1)+'   '+stationName(k)+'   '+(disconnected(k)?'линк отсутствует':dropping(k)?'нестабильно':'линк есть')).join('\n')
+return 'Физический путь · инвентаризация\n'+(a===b?[a]:stations).map((k,i)=>two(i+1)+'   '+stationName(k)+'   '+(disconnected(k)?'линк отсутствует':dropping(k)?'нестабильно':'линк есть')).join('\n')+noc.route(b)
 }
 let miss=0,rows=[];
 for(let i=0;i<4;i++){const out=bad||loss&&(i===1||i===3);if(out)miss++;

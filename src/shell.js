@@ -16,7 +16,7 @@ add(id,+k.slice(1),2,title,msg,'У соседей та же история. На
 manualIds.push(id);expertPool.push(id);
 logText[id]=unit+'.service · stopped · запуск после обслуживания не выполнен';
 }
-function stopped(k){if(dc.blocked(k))return true;return k==='s1'?!lookup(k):!!units[k]&&has(unitFault(k))}
+function stopped(k){if(noc.down(k)||dc.blocked(k))return true;return k==='s1'?!lookup(k):!!units[k]&&has(unitFault(k))}
 const mailWait='MAIL не принимает соединения. Повтори после запуска Postfix.';
 const mailBlocked=(id,n=site())=>(id==='mail'||id==='tls')&&atSite(n,()=>stopped('s6'));
 function unitMatch(k,s){
@@ -33,9 +33,10 @@ update();outcome('Служба остановлена',units[k][1]+' · '+statio
 }
 recordHost(k,unit+'.service · active (running)');
 if(q)return false;
-log(j.label,'Служба активна. Перезапуск выполнен.');update();outcome('Служба активна',unit+'.service · active (running)','Проверь результат в журнале. Перезапуск сам по себе не исправляет конфигурацию.',true);return true
+log(j.label,'Служба активна. Перезапуск выполнен.');update();outcome('Служба активна',unit+'.service · active (running)',j.restored?'Проверочный запрос прошёл. Инцидент L3 закрыт.':'Проверь результат в журнале. Перезапуск сам по себе не исправляет конфигурацию.',true);return true
 }
 function serviceJob(k,action){
+if(noc.down(k))return 'Нет маршрута. Проверь конструктор.';
 if(dc.blocked(k))return 'Нет связи с хостом. Проверь серверную.';
 if(state.job)return busyText();
 if(!units[k])return 'На этом узле нет управляемых служб.';
@@ -168,6 +169,7 @@ if(ssh||action==='list-units')return 'Для SSH доступен только �
 return serviceJob(k,action)
 }
 function clue(q){
+if(noc.unavailable(q))return cases[noc.major(q)?q.id:'uplink'].hint;
 if(dc.unavailable(q))return cases.rack.hint;
 if(mailBlocked(q?.id))return mailWait;
 if(!q)return 'Заявка не найдена. Набери tickets.';

@@ -185,7 +185,7 @@ function writeStory(q){
   counts[q.id]=n+1;
   q.alt=!!stories[q.id]&&n%2===(deskIds.includes(q.id)?1:0);
 }
-const ticketTitle=q=>q.id==='rack'?nodes[q.node][0]+' · нет связи':mailBlocked(q.id,tenant(q))?'Письмо осталось в исходящих':cases[q.id].title;
+const ticketTitle=q=>noc.major(q)?noc.subject(q):q.id==='rack'?nodes[q.node][0]+' · нет связи':mailBlocked(q.id,tenant(q))?'Письмо осталось в исходящих':cases[q.id].title;
 function hostComplaint(q){
   return ({
     1:'В домен не пускает весь отдел. Пароль я уже вспомнил, осталось уговорить сервер.',
@@ -196,7 +196,7 @@ function hostComplaint(q){
     7:'Хранилище копий не отвечает. Скажи, что у бэкапа есть бэкап.'
   })[q.node]||nodes[q.node][0]+' недоступен всему отделу. Уже перезагрузили чайник, пока без изменений.'
 }
-const messageOf=q=>langOf(q)?foreign(q)[langOf(q)]:q.id==='rack'?hostComplaint(q):mailBlocked(q.id,tenant(q))?"Письмо зависло в исходящих, клиент не может подключиться к серверу.":q.alt?stories[q.id][0]:cases[q.id].msg;
+const messageOf=q=>noc.major(q)?noc.message(q):langOf(q)?foreign(q)[langOf(q)]:q.id==='rack'?hostComplaint(q):mailBlocked(q.id,tenant(q))?"Письмо зависло в исходящих, клиент не может подключиться к серверу.":q.alt?stories[q.id][0]:cases[q.id].msg;
 const replyOf=q=>langOf(q)?localReply(q):q.alt?stories[q.id][1]:cases[q.id].reply;
 function followUp(q){
   const p=people[q.who];
