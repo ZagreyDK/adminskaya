@@ -1,4 +1,4 @@
-const key='adminskaya-v07';
+const key='adminskaya-v08';
 let state,tab='tickets',speed=0,frame=0,canSave=true,noticeTimer;
 const init=()=>({career:newCareer(),events:[],away:[],burst:null,awards:[],day:1,min:0,stress:18,solved:0,total:0,miss:0,rests:0,job:null,scripted:true,next:12,queue:[],history:[],sel:1,num:0,deck:[],cool:0,lastWho:6});
 const pick=xs=>xs[Math.floor(Math.random()*xs.length)];
@@ -13,7 +13,7 @@ state.history.length=Math.min(150,state.history.length);
 }
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{if(canSave)tell('Автосохранение недоступно в этом браузере');canSave=false}}
 function fresh(){
-state=init();careerPane='skills';cli=newCli();results=[];src='s0';dst='s2';log('Первая смена','Ты один за весь ИТ-отдел. Разбери очередь до 18:00. Время можно поставить на паузу.');
+state=init();defense.init();careerPane='skills';cli=newCli();results=[];src='s0';dst='s2';log('Первая смена','Ты один за весь ИТ-отдел. Разбери очередь до 18:00. Время можно поставить на паузу.');
 addTicket('usb',3);addTicket('dns',0);addTicket('share',2);focus='s0';branch=0;state.sel=1;tab='tickets';save()
 }
 function addTicket(id,i){
@@ -57,6 +57,7 @@ const p=people[q.who],msg=followUp(q);
 q.reminder=msg;tell(p.name+' · '+msg);log('№'+q.n+' · '+p.name,msg);changed=true
 }}
 if(state.job)state.job.left--;if(staffMinute())changed=true;
+if(defense.minute())changed=true;
 if(state.min>=state.next&&state.min<=500){generate();changed=true;state.next=state.min+pick([39,43,48,53])}
 if(state.stress>=95&&Math.random()<0.12)triggerBurst();if(state.burst)break;
 }
@@ -127,7 +128,7 @@ const msg=pick(['Кот занял кресло. Теперь у тебя сто
 log('Перерыв',msg);tell(msg+(state.rests===3?prize(3):''));update();if(state.min===540)summary()
 }
 function nextDay(){
-const s=state;nextPayroll();s.day++;s.away=[];s.min=0;s.next=38;s.cool=s.solved=s.miss=s.rests=0;changeStress(-35);
+const s=state;nextPayroll();s.day++;s.away=[];s.min=0;s.next=38;s.cool=s.solved=s.miss=s.rests=0;defense.init();changeStress(-35);
 log('День '+s.day,'Начало новой смены. В очереди со вчерашнего дня — '+s.queue.length+'.');
 if(!s.queue.length){if(s.day%3===0&&s.job?.id!=='dns'){addTicket('dns',0);addTicket('share',2)}else generate()}
 if(s.queue.length<2)generate();speed=0;tab='tickets';update();
@@ -142,7 +143,7 @@ for(const q of s.queue){
 if(state.away.includes(q.who))continue;const left=people[q.who].patience-q.age;
 if(left>0)candidates.push([s.min+left,'Напоминание №'+q.n])
 }
-staffEvent(candidates);return candidates.sort((a,b)=>a[0]-b[0])[0]
+defense.addEvent(candidates);staffEvent(candidates);return candidates.sort((a,b)=>a[0]-b[0])[0]
 }
 function jump(){
 if(state.min>=540)return;

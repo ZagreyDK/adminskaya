@@ -113,8 +113,8 @@ assert(await ev('state.career.staff.length===1&&state.career.cash===400'));
 await ev('state.queue=[];addTicket("queue",3);jump()');assert(await ev('assigned(open().n)===0&&staffBill()===350'));
 await p.reload();await click('skip');assert(await ev('state.career.delegated===1&&state.solved===1&&state.career.daily===8'));
 await ev('state.min=540;summary()');assert.equal(await ev('state.career.cash'),2000);
-assert(await ev('state.career.fund===650 && available()===650 && state.career.slip.teamBonus===100'));
-await p.reload();assert(await ev('available()===650&&state.career.cash===2000'));
+assert(await ev('state.career.fund===2650 && available()===2650 && state.career.slip.teamBonus===100'));
+await p.reload();assert(await ev('available()===2650&&state.career.cash===2000'));
 await click('nextCareer');await click('pane:shop');await click('buy:0');assert(await ev('gear(0)&&state.career.cash===1050'));
 await p.reload();assert(await ev('gear(0)&&testTime()===4&&state.career.cash===1050'));
 const shared=await ev(`(()=>{
@@ -165,8 +165,8 @@ delete state.career.fund;state.career.staff=[{on:true,worked:true,job:null}];
 localStorage.removeItem(key);localStorage.setItem('adminskaya-v05',JSON.stringify(state))
 })()`);
 await p.reload();
-assert(await ev('state.day===4&&state.career.cash===2100&&available()===550&&state.career.bonus===300'));
-await click('tab:career');await click('pane:staff');await click('refill:350');
+assert(await ev('state.day===4&&state.career.cash===2100&&available()===1550&&state.career.bonus===300'));
+await ev('state.career.fund-=1000;update()');await click('tab:career');await click('pane:staff');await click('refill:350');
 await p.reload();assert(await ev('available()===900&&state.career.cash===1750&&state.career.staff[0].closed===0'));
 await click('tab:tickets');await click('catalog');await click('challenge:mic');
 assert(await ev('open().id==="mic"&&messageOf(open()).includes("капучино")'));

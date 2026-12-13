@@ -38,7 +38,7 @@ let autoAudio=true,started=false;
 function stressTrack(v){return v>=95?4:v>=75?3:v>=45?1:v>=20?0:2}
 function syncAudio(){
 if(!started||!autoAudio)return;
-let n=stressTrack(state.stress);if(n!==track||!playing)chooseSong(n)
+let n=defense.danger()?4:stressTrack(state.stress);if(n!==track||!playing)chooseSong(n)
 }
 function prime(){
 if(started)return;started=true;syncAudio()
@@ -63,7 +63,7 @@ if(b%16===0){tone(critical?354:277,t,step*15,.051,'triangle',.95,critical?443:29
 if(critical&&b%2)tone(1950,t,.054,.02,'triangle',.005,590)
 }
 function musicPanel(){
-modal('Музыка',btn('autoplay',ic('heart',16)+'По уровню стресса'+(autoAudio?' · включено':''),'action'+(autoAudio?' selected':''))+'<p class="sub">От спокойного эмбиента до тревожного пульса. Выбери трек для ручного режима.</p>'+songs.map((s,i)=>btn('song:'+i,ic(playing&&i===track?'pause':'play',16)+s.title+'<small>'+s.style+'</small>','action'+(playing&&i===track?' selected':''))).join('')+'<label>Громкость <input id="volume" type="range" min="0" max="100" value="'+volume+'"><span id="vol">'+volume+'%</span></label>'+btn('hush',playing?'Выключить музыку':'Включить музыку','action'))
+modal('Музыка',btn('autoplay',ic('heart',16)+'По уровню стресса'+(autoAudio?' · включено':''),'action'+(autoAudio?' selected':''))+'<p class="sub">При критическом прорыве включается «Красная зона». Выбери трек для ручного режима.</p>'+songs.map((s,i)=>btn('song:'+i,ic(playing&&i===track?'pause':'play',16)+s.title+'<small>'+s.style+'</small>','action'+(playing&&i===track?' selected':''))).join('')+'<label>Громкость <input id="volume" type="range" min="0" max="100" value="'+volume+'"><span id="vol">'+volume+'%</span></label>'+btn('hush',playing?'Выключить музыку':'Включить музыку','action'))
 }
 function audioActions(a,arg){
 if(!['song','hush','autoplay'].includes(a))return;

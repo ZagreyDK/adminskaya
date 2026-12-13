@@ -35,6 +35,7 @@ let rows=[];
 for(const q of state.queue){
 let t=q.changed||q.time;
 if(labs[q.id]){
+if(key==='s7'&&q.id==='restorefile')rows.push(t+'  FS-01 · Смета.xlsx · вчера 16:40 · проверенная копия · доступно восстановление отдельных файлов');
 if(key==='p'+q.who&&clientLog[q.id])rows.push(q.time+'  '+clientLog[q.id]);
 for(let [host,v] of entries(q))if(host===key)rows.push(t+'  '+v);
 continue
@@ -103,6 +104,10 @@ if(a==='inspect'){src='s0';dst=focus;runProbe(arg);window.scrollTo(0,0)}
 if(a==='frompc'){src='p'+arg;dst='s0';tool='ip';tab='diag';render();window.scrollTo(0,0)}
 if(a==='op'){
 if(state.job)return tell('Сначала заверши текущую работу');
+if(arg==='recoverfile'){
+if(!state.queue.some(q=>q.id==='restorefile'))return tell('Нет заявок на восстановление отдельного файла');
+modal('Восстановить отдельный файл','<p>FS-01 · Смета.xlsx</p><div class="report note">Последняя копия до 17:00 · вчера, 16:40</div><p>Копия попадёт в папку «Восстановлено» на FS-01. Сегодняшний файл останется на месте.</p><p class="sub">Система сверит контрольную сумму и проверит доступ отдела. Останавливать задания не нужно.</p>'+btn('execute:recoverfile','Восстановить копию · '+opTime(arg)+' мин','action primary')+btn('close','Отмена','action'));return
+}
 modal(stationName(focus),'<p>'+commands[arg][1]+' · '+opTime(arg)+' мин</p>'+btn('execute:'+arg,'Выполнить','action primary')+btn('close','Отмена','action'))}
 if(a==='execute'){dlg.close();runOp(arg)}
 if(a==='catalog')catalog();

@@ -2,6 +2,7 @@
 const restartStep={s2:'workers',s4:'requeue',s6:'bind'};
 const numbers=qs=>qs.map(q=>'№'+q.n).join(', ');
 function opMatches(j,q){
+if(j.kind==='op'&&j.cmd==='recoverfile'&&j.host==='s7')return q.id==='restorefile';
 if(!labs[q.id]||labTarget(q)!==j.host)return false;
 const required=labs[q.id].steps[q.step];
 return (j.kind==='op'&&required===j.cmd)||(j.kind==='daemon'&&j.action==='restart'&&restartStep[j.host]===required)
@@ -18,13 +19,14 @@ const serviceID=restarted?unitFault(j.host):null;
 for(const q of s.queue){
 if(labs[q.id]){
 if(!opMatches(j,q))continue;
-if(q.step+1===labs[q.id].steps.length)done.push(q);
+if(j.cmd==='recoverfile'||q.step+1===labs[q.id].steps.length)done.push(q);
 else progressed.push(q)
 }else if((base&&!labs[base.id]&&same(q,base.id,base.who))||
 (restarted&&faultName(q.id)===serviceID&&scope(q.id,q.who)===j.host))done.push(q)
 }
 if(!done.length&&!progressed.length)return false;
 const host=j.host||scope(base.id,base.who);
+if(j.cmd==='recoverfile')recordHost('s3','Восстановлено / Смета.xlsx · 16:40 · SHA совпадает · доступ отдела проверен · оригинал сохранён');
 if(restarted)recordHost(host,units[host][0]+'.service · active (running)');
 recordHost(host,j.label+' · выполнено · '+numbers([...done,...progressed]));
 for(const q of progressed){

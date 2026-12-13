@@ -20,7 +20,7 @@ async function test(channel){
       addTicket('printer',3);addTicket('mouse',4);addTicket('mic',5);addTicket('usb',6);
       localStorage.setItem('adminskaya-v06',JSON.stringify(state));localStorage.removeItem(key)`);
     await p.reload();
-    assert(await ev('state.career.staff.every(w=>w.xp===0&&w.policy===1)&&available()===1600'));
+    assert(await ev('state.career.staff.every(w=>w.xp===0&&w.policy===1)&&available()===2600'));
     await click('tab:career');await click('pane:staff');
     await click('policy:0,0');await click('policy:1,0');await click('ladder:0');
     assert.equal(await p.locator('.crewRank').count(),4);await click('close');

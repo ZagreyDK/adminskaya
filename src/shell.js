@@ -66,6 +66,7 @@ function maint(k,id){
 if(!canRun(k).some(x=>x[0]===id))return 'Операция недоступна на этом узле. Набери ops для списка.';
 if(state.job)return busyText();
 if(stopped(k))return 'Служба остановлена. Проверь systemctl status.';
+if(id==='recoverfile'&&!has('restorefile'))return 'Нет заявок на восстановление отдельного файла.';
 if(Object.hasOwn(extraOps,id)){
 const q=state.queue.find(x=>x.id===id&&scope(x.id,x.who)===k);
 if(!q)return 'Подходящих объектов нет. Проверь журнал.';
@@ -165,6 +166,7 @@ return serviceJob(k,action)
 function clue(q){
 if(!q)return 'Заявка не найдена. Набери tickets.';
 const id=q.id,extra=labs[id];
+if(id==='restorefile'&&cli.remote==='s7')return 'Верни вчерашнюю копию за 16:40 в отдельную папку на FS-01.\nrun recoverfile\nwait';
 if(id==='camera')return cases[id].hint+" Открой карточку заявки или раздел «Звонки и офисные программы» на ПК.";
 let k=extra?labTarget(q):scope(id,q.who);
 let action=extra?'run '+extra.steps[q.step]:['share','dns'].includes(id)||id.startsWith('offline')?'systemctl start '+units[k][0]:Object.hasOwn(extraOps,id)?'run '+id:'';
