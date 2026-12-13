@@ -110,13 +110,13 @@ await ev('state.min=540;summary()');
 assert.equal(await ev('state.career.cash'),1800);await p.reload();assert.equal(await ev('state.career.cash'),1800);
 await click('nextCareer');await click('pane:staff');await click('hire:0');
 assert(await ev('state.career.staff.length===1&&state.career.cash===400'));
-await ev('state.queue=[];addTicket("queue",3);jump()');assert(await ev('assigned(open().n)===0&&staffBill()===350'));
+await click('beginShift');await ev('state.queue=[];addTicket("queue",3);jump()');assert(await ev('assigned(open().n)===0&&staffBill()===350'));
 await p.reload();await click('skip');assert(await ev('state.career.delegated===1&&state.solved===1&&state.career.daily===8'));
 await ev('state.min=540;summary()');assert.equal(await ev('state.career.cash'),2000);
 assert(await ev('state.career.fund===2650 && available()===2650 && state.career.slip.teamBonus===100'));
 await p.reload();assert(await ev('available()===2650&&state.career.cash===2000'));
 await click('nextCareer');await click('pane:shop');await click('buy:0');assert(await ev('gear(0)&&state.career.cash===1050'));
-await p.reload();assert(await ev('gear(0)&&testTime()===4&&state.career.cash===1050'));
+await p.reload();assert(await ev('state.prep&&gear(0)&&testTime()===4&&state.career.cash===1050'));await click('beginShift');
 const shared=await ev(`(()=>{
 function reset(){state=init();state.scripted=false;state.next=550;tab='tickets';update()}
 function check(pass,msg){if(!pass)throw Error(msg)}
@@ -128,7 +128,7 @@ reset();runOp('sample','s4');addTicket('paper',1);open().step=1;jump();check(sta
 reset();addTicket('keys',3);addTicket('keys',7);startJob({kind:'wire',id:'keys',n:1,who:3,label:'Keyboard'},2);jump();check(state.solved===1&&open().who===7,'different PC');closeDialog();
 reset();addTicket('driver',1);state.next=2;startJob({kind:'op',cmd:'driver',host:'s4',id:'driver',n:1,who:1,label:'Driver'},4);const saved=Math.random;Math.random=()=>.1;jump();Math.random=saved;check(state.queue.length===2,'linked complaints');jump();check(state.queue.every(q=>q.step===1)&&state.solved===0,'advance both');closeDialog();
 reset();serviceJob('s1','stop');jump();closeDialog();serviceJob('s1','start');jump();check(state.career.daily===0&&state.career.bonus===0,'self');closeDialog();
-reset();state.career.level=5;state.day=4;state.career.cash=10000;careerAction('hire','0');careerAction('hire','1');addTicket('printer',0);addTicket('mouse',1);addTicket('queue',4);jump();check(assigned(1)===0&&assigned(2)===1,'unique staff');act('fix',open().slot);check(assigned(1)<0,'yield');advance(10);finishJob();closeDialog();check(state.solved===2&&state.career.delegated===1&&staffBill()===900,'parallel staff');advance(3);check(state.solved===3,'continued');
+reset();state.career.level=5;state.day=4;state.career.cash=10000;careerAction('hire','0');careerAction('hire','1');addTicket('printer',0);addTicket('mouse',1);addTicket('queue',4);jump();check(assigned(1)===0&&assigned(2)===1,'unique staff');act('fix',open().slot);check(assigned(1)<0,'yield');advance(10);finishJob();closeDialog();check(state.solved===3&&state.career.delegated===2&&staffBill()===900,'parallel staff and first-line speed bonus');advance(3);check(state.solved===3,'continued');
 reset();state.career.points=18;for(let i=0;i<6;i++)for(let r=1;r<=3;r++)careerAction('learn',i);state.career.cash=50000;for(let i=0;i<4;i++)careerAction('buy',i);check(duration('choice')===4&&duration('mouse')===1&&testTime()===2&&askTime()===2&&opTime('mount')===1&&mugBenefit()===28,'modifier math');
 reset();state.day=2;state.career.cash=1800;careerAction('hire',0);addTicket('cycle',2);jump();jump();check(state.career.delegated===1&&state.solved===1,'printer reboot');return true})()`);console.log('progress, team, batch OK',shared);
 await ev(`(()=>{
@@ -153,10 +153,10 @@ check(c.cash===5200&&available()===900,'hire source');
 addTicket('mic',2);addTicket('pdf',3);advance(1);check(available()===0&&staffBill()===900,'reserve');
 advance(11);check(c.teamBonus===200&&c.bonus===0&&c.daily===16&&available()===200,'two helpers');
 grantXP([{id:'mouse'}]);check(c.bonus===100&&available()===200,'own bonus');
-payroll();payroll();check(c.cash===7200&&c.fund===200,'pay once');
+payroll();payroll();check(c.cash===11000&&c.slip.weekend===3800&&c.fund===200,'pay once');
 nextPayroll();state.day++;addTicket('zoom',2);advance(1);
 check(staffBill()===0&&assigned(open().n)===-1&&nextEvent()[0]>state.min+1,'low funds');
-careerAction('refill',700);careerAction('refill',700);check(c.cash===6500&&available()===900,'transfer once');
+careerAction('refill',700);careerAction('refill',700);check(c.cash===10300&&available()===900,'transfer once');
 open().self=true;advance(12);check(!open()&&c.teamBonus===0&&c.daily===0&&available()===550,'no farming');
 check(payroll().fund===550&&c.slip.topUp===700,'carry');
 nextPayroll();state.day++;check(payroll().fund===550&&c.slip.bill===0,'idle');

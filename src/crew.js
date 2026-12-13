@@ -4,10 +4,11 @@ const crewThresholds=[0,30,90,210];
 const crewScopes=['Офис, печать, периферия','USB, Wi-Fi, почта, файлы и сеансы 1С','DNS, службы, обновления, ПК и печать','Базы, серверы, архивы и права доступа'];
 const crewModes=['Вручную','Рутина','По уровню'];
 const crewLevel=w=>crewThresholds.filter(t=>w.xp>=t).length;
-const firstName=i=>staffList[i][0].split(' ')[0];
+const firstName=i=>staffAt(i)[0].split(' ')[0];
 const ticketByNo=n=>state.queue.find(q=>q.n===n);
 function initCrew(){
   for(const w of state.career.staff){
+    w.role??=state.career.staff.indexOf(w);w.zone??=-1;
     w.xp??=0;
     w.todayXP??=0;
     w.policy??=1;
@@ -22,8 +23,9 @@ function requiredLevel(id){
 }
 function stepMinutes(q,i,step=q.step){
   const tier=requiredLevel(q.id),cmd=labs[q.id]?.steps[step];
-  if(cmd)return (i?5:6)+(['archive','restore','install','spare','consistency'].includes(cmd)?5:0);
-  return (i?9:12)+(tier-1)*3
+  const base=cmd?(roleOf(i)?5:6)+(['archive','restore','install','spare','consistency'].includes(cmd)?5:0):(roleOf(i)?9:12)+(tier-1)*3;
+  const total=base+(step===0&&tenant(q)?state.career.staff[i].zone===tenant(q)?1:4:0);
+  return state.career.staff[i].role===specialty(q)?Math.max(1,Math.round(total*.65)):total
 }
 function remainingMinutes(q,i){
   const job=state.career.staff[i].job;
@@ -35,9 +37,9 @@ const assigned=n=>state.career.staff.findIndex(x=>x.job?.n===n);
 const sameRepair=(a,b)=>a&&b&&same(a,b.id,b.who);
 function clearOwner(q){delete q.owner;delete q.order}
 function reserved(q){
-  if(mailBlocked(q.id))return true;
+  if(mailBlocked(q.id,tenant(q)))return true;
   const j=state.job;
-  if(!j)return false;
+  if(!j||tenant(q)!==(j.site??0))return false;
   return j.n===q.n||sameRepair(q,ticketByNo(j.n))||
     (j.kind==='wire'&&same(q,j.id,j.who))||opMatches(j,q)||
     (j.kind==='daemon'&&faultName(q.id)===unitFault(j.host)&&scope(q.id,q.who)===j.host)
@@ -60,8 +62,9 @@ function candidate(w,i){
   const eligible=q=>requiredLevel(q.id)<=crewLevel(w)&&!reserved(q)&&activeFor(q)<0;
   const explicit=pendingFor(i).find(eligible);
   if(explicit||w.policy===0)return explicit;
-  return state.queue.find(q=>q.owner==null&&(w.policy===2||requiredLevel(q.id)===1)&&
-    eligible(q)&&!state.queue.some(t=>t.owner!=null&&sameRepair(t,q)))
+  const pool=state.queue.filter(q=>(w.zone==null||w.zone<0||w.zone===tenant(q))&&q.owner==null&&(w.policy===2||requiredLevel(q.id)===1)&&
+    eligible(q)&&!state.queue.some(t=>t.owner!=null&&sameRepair(t,q)));
+  return pool.find(q=>w.role===specialty(q))||pool[0]
 }
 function staffEvent(events){
   state.career.staff.forEach((w,i)=>{
@@ -80,7 +83,7 @@ function creditWorker(w,fixed,host){
   log(title,report+' · '+cases[fixed[0].id].why,'ok');
   recordHost(host,title);tell(title+' · отделу +'+money(c.teamBonus-before));
   if(crewLevel(w)>old){
-    const promotion=staffList[i][0]+' · уровень '+crewLevel(w);
+    const promotion=staffAt(i)[0]+' · уровень '+crewLevel(w);
     log(promotion,'Теперь доступны новые задачи. '+crewScopes[crewLevel(w)-1],'ok');
     tell(promotion+' · '+crewRanks[crewLevel(w)-1])
   }
@@ -91,7 +94,7 @@ function helperStep(q,w,i){
   const cmd=labs[q.id]?.steps[q.step];
   const host=cmd?labTarget(q):scope(q.id,q.who);
   const label=firstName(i)+' · '+(cmd?commands[cmd][1]:cases[q.id].fix||ticketTitle(q));
-  const job={kind:cmd?'op':'wire',cmd,host,n:q.n,who:q.who,id:q.id,label};
+  const job={site:tenant(q),kind:cmd?'op':'wire',cmd,host,n:q.n,who:q.who,id:q.id,label};
   w.job=null;
   processBatch(job,q,w);
   releaseStaff();
@@ -110,7 +113,7 @@ function staffMinute(){
       if(w.job){w.job=null;changed=true}
       if(!w.warned){
         w.warned=true;
-        const msg=staffList[i][0]+' ждёт пополнения. Карьера → Команда';
+        const msg=staffAt(i)[0]+' ждёт пополнения. Карьера → Команда';
         tell(msg);log('Не хватает на смену',msg)
       }
       return
@@ -119,13 +122,13 @@ function staffMinute(){
     if(!w.job){
       w.job={n:q.n,left:stepMinutes(q,i),step:q.step};
       changed=true;
-      log(staffList[i][0]+' в работе','№'+q.n+' · '+ticketTitle(q))
+      log(staffAt(i)[0]+' в работе','№'+q.n+' · '+ticketTitle(q))
     }
     if(!w.worked){
       w.worked=true;changed=true;
-      log(staffList[i][0]+' на смене','Из бюджета отдела зарезервировано '+money(staffList[i][4]))
+      log(staffAt(i)[0]+' на смене','Из бюджета отдела зарезервировано '+money(staffAt(i)[4]))
     }
-    if(--w.job.left===0){helperStep(q,w,i);changed=true}
+    if(--w.job.left===0){atSite(tenant(q),()=>helperStep(q,w,i));changed=true}
     else if((tab==='career'&&careerPane==='staff')||(tab==='tickets'&&state.sel===q.n))changed=true
   });
   return changed
@@ -136,7 +139,7 @@ function staffMinute(){
 function blockReason(q,w,i){
   if(requiredLevel(q.id)>crewLevel(w))return 'Нужен уровень '+requiredLevel(q.id);
   if(!w.on)return 'Помощь приостановлена';
-  if(!canWork(w,i))return 'Не хватает '+money(staffList[i][4]-available())+' на смену';
+  if(!canWork(w,i))return 'Не хватает '+money(staffAt(i)[4]-available())+' на смену';
   return ''
 }
 function assignTo(q,i){
@@ -155,7 +158,7 @@ function assignTo(q,i){
     const target=previous===i?ticketByNo(w.job.n):q;
     target.owner=i;target.order=order
   }
-  const text=i===-2?'Автоподбор':i===-1?'Беру на себя':staffList[i][0];
+  const text=i===-2?'Автоподбор':i===-1?'Беру на себя':staffAt(i)[0];
   log('Назначение · №'+q.n,text);tell('№'+q.n+' · '+text);
   return true
 }
@@ -185,8 +188,8 @@ function dispatchDialog(q){
     const why=blockReason(q,w,i),chosen=current===i;
     const waiting=w.job||pendingFor(i).length;
     const desc=chosen?'Назначено':why||(waiting?'В очередь · ':'Поручить · ')+remainingMinutes(q,i)+' мин';
-    const cost=w.worked?'Ставка в резерве':'Ставка '+money(staffList[i][4]);
-    const content=ava(i?14:12)+'<span><b>'+staffList[i][0]+' · ур. '+crewLevel(w)+'</b><small>'+cost+'</small><strong>'+desc+'</strong></span>';
+    const cost=w.worked?'Ставка в резерве':'Ставка '+money(staffAt(i)[4]);
+    const content=ava([12,14,18,3,24][roleOf(i)])+'<span><b>'+staffAt(i)[0]+' · ур. '+crewLevel(w)+'</b><small>'+cost+'</small><strong>'+desc+'</strong></span>';
     return chosen||why?'<button disabled class="dispatchChoice '+(chosen?'current':'')+'">'+content+'</button>':btn('give:'+q.n+','+i,content,'dispatchChoice')
   }).join('');
   modal('Кому поручить №'+q.n+'?',
@@ -200,12 +203,13 @@ function crewPanel(w,i){
   const percent=target?100*w.xp/target:100;
   const active=w.job&&ticketByNo(w.job.n);
   const waiting=pendingFor(i);
-  const status=!w.on?'Приостановлено':!canWork(w,i)?'На смену не хватает '+money(staffList[i][4]-available()):active?'В работе':waiting.length?'Начнёт через минуту':w.policy?'Следит за очередью':'Ждёт поручения';
-  const taskLink=(q,live)=>btn('sel:'+q.n,'<span>№'+q.n+' · '+ticketTitle(q)+'</span><b>'+(live?remainingMinutes(q,i)+' мин':'В очереди')+'</b>','crewTask');
+  const status=!w.on?'Приостановлено':!canWork(w,i)?'На смену не хватает '+money(staffAt(i)[4]-available()):active?'В работе':waiting.length?'Начнёт через минуту':w.policy?'Следит за очередью':'Ждёт поручения';
+  const taskLink=(q,live)=>btn('sel:'+q.n,'<span>'+companies[tenant(q)].tag+' · №'+q.n+' · '+ticketTitle(q)+'</span><b>'+(live?remainingMinutes(q,i)+' мин':'В очереди')+'</b>','crewTask');
   return '<div class="crewPanel"><div class="crewTitle"><b>Уровень '+level+'</b><span>'+w.xp+(target?' / '+target:'')+' XP</span></div>'+
     '<div class="xp"><i style="width:'+percent+'%"></i></div><small>'+(target?'Дальше · '+crewScopes[level]:'Все виды заявок открыты')+'</small>'+
     '<div class="crewMode">'+crewModes.map((name,k)=>btn('policy:'+i+','+k,name,w.policy===k?'primary':'')).join('')+'</div>'+
     '<small>'+['Только твои поручения','Автоматически берёт только простые заявки','Берёт все доступные по уровню заявки'][w.policy]+'</small>'+
+    (countSites()>1?'<small class="zoneTitle">Зона автоподбора</small><div class="zones">'+['Все',...companies.slice(0,countSites()).map(c=>c.tag)].map((s,k)=>btn('territory:'+i+','+(k-1),s,(w.zone??-1)===k-1?'primary':'')).join('')+'</div>':'')+
     '<div class="crewStatus">'+status+'</div>'+(active?taskLink(active,true):'')+waiting.map(q=>taskLink(q,false)).join('')+
     btn('ladder:'+i,'Навыки и уровни '+ic('arrow',15),'link')+'</div>'
 }
@@ -227,7 +231,7 @@ function crewAction(a,arg){
     update()
   }
   if(a==='ladder'&&w){
-    modal(staffList[id][0]+' · '+w.xp+' XP',
+    modal(staffAt(id)[0]+' · '+w.xp+' XP',
       '<p class="sub">Опыт остаётся между сменами. За исправление ошибок администратора опыта нет.</p>'+
       crewRanks.map((name,i)=>'<div class="crewRank '+(crewLevel(w)>i?'unlocked':'')+'"><b>'+(i+1)+'. '+name+'</b><small>'+crewThresholds[i]+' XP · +'+(i+1)*10+' XP за заявку</small><span>'+crewScopes[i]+'</span></div>').join('')+
       btn('close','К команде','action primary'))

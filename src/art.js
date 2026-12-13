@@ -7,7 +7,7 @@ return '<svg aria-hidden="true" width="'+rows[0].length*scale+'" height="'+rows.
 }
 $('#logo').innerHTML=sprite(['..############..','.#+----------+#.','.#-##########-#.','.#-#bbbbbbbb#-#.','.#-#bgbbbgbb#-#.','.#-#bgbbbgbb#-#.','.#-#bbgggbbb#-#.','.#-#bbbbbbbb#-#.','.#-##########-#.','.#---------gg-#.','..############..','......#--#......','....########....'],{'#':ink,'+':'#efeaff','-':'#a489ff',b:'#433973',g:'#71ffd1'},3);
 function face(i){
-const long=[0,3,5,7,9,10,14,15,17,20,22,25,26,28].includes(i), glasses=i%4===0||i===5;
+const long=people[i]?.woman??[0,3,5,7,9,10,14,15,17,20,22,25,26,28].includes(i), glasses=i%4===0||i===5;
 let h=[['....hhhhhh....','..hhHHHHHhh...','..hHHHHHHHhh..','.hHHhhHHHHHh..','.hHhsshhhHHHh.','.hhhsssssshhh.'],['....hh..hh....','..hhHHhhHhh...','..hHHHHHHHhh..','..hhHHHHHHHh..','..hshhhhhhhh..','..hssssssssh..'],['......hhhhhh..','...hhhHHHHHh..','..hHHHHHHHhh..','..hHhhhhhhh...','..hhhssssshh..','..hssssssssh..']][long?0:1+i%2];
 return sprite([...h,glasses?'..h###ss###h..':'..hs#ssss#sh..',glasses?'.ss#s#ss#s#ss.':'.sss#ssss#sss.','..stssssssts..',long?'.hhssskkssshh.':'...ssskksss...',long?'.hHhttsssthhh.':'....ttssst....',long?'.hHhccTttcchh.':'...cccTttcc...', '..cccCcTccCcc.','..cccCccccCcc.'],{s:i%6===5?'#ce8662':'#ffce98',t:i%6===5?'#9c5540':'#ed956e',h:['#74382e','#3a2a3c','#4f3730','#814332','#36304b','#533248','#5b463e'][i%7],H:['#bc6136','#543952','#7f5340','#fa9344','#5b506b','#80486b','#aa9181'][i%7],k:'#8b4140',c:['#8555c5','#3373a0','#468e74','#d85f5e','#d79143'][i%5],C:'#ffe7c0',T:'#fff','#':ink},3)
 }

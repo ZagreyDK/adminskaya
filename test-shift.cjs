@@ -26,7 +26,7 @@ async function test(channel){
   }
   await ev("cli=newCli();executeLine('ssh root@MAIL');");
   await check("cli.remote==='s6'&&promptText()==='root@mail:~#'&&executeLine('whoami')==='root'&&executeLine('pwd')==='/root'");
-  await check("new Set([...people.map(x=>x.name),...staffList.map(x=>x[0])]).size===32");
+  await check("new Set([...people.map(x=>x.name),...staffList.map(x=>x[0])]).size===35");
   await ev("state=init();state.next=550;state.career.level=1;defense.init();tab='security';update()");
   await td('pad-3');await td('priority');await td('start');await click('speed:0');
   await td('over');await click('skip');await td('drop');await ev("defense.action('drop')");

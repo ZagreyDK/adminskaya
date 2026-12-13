@@ -1,10 +1,13 @@
-const allHosts=[...nodes.map((_,i)=>'s'+i).filter(x=>x!=='s8'),...depts.map((_,i)=>'d'+i),...people.map((_,i)=>'p'+i)];
-function addr(key){return '192.0.2.'+({p:50,d:30,s:10}[key[0]]+(+key.slice(1)))}
+function hostsHere(){
+  return [...[0,1,2,3,4,5,6,7,9,...specialKeys()].map(n=>'s'+n),...depts.map((_,i)=>'d'+i),...idsHere().map(i=>'p'+i)]
+}
+const allHosts=[...Array.from({length:10},(_,i)=>'s'+i).filter(x=>x!=='s8'),...depts.map((_,i)=>'d'+i),...people.map((_,i)=>'p'+i)];
+function addr(key){return firm().net+({p:50,d:30,s:10}[key[0]]+(+key.slice(1))-(key[0]==='p'?firm().start:0))}
 let src='s0',dst='s2',tool='name',results=[];
 const tests={name:'Ping · имя',ip:'Ping · IP',dns:'DNS',path:'Путь',services:'Службы',logs:'Логи'};
-function has(id,k=100,host=null){return state.queue.some(q=>q.id===id&&q.step<k&&(!host||host==='p'+q.who))}
+function has(id,k=100,host=null){return localQueue().some(q=>q.id===id&&q.step<k&&(!host||host==='p'+q.who))}
 function recordHost(host,text){
-state.events.unshift({host,text,time:clock(state.min),day:state.day});if(state.events.length>200)state.events.pop()
+state.events.unshift({site:site(),host,text,time:clock(state.min),day:state.day});if(state.events.length>200)state.events.pop()
 }
 function disconnected(k){
 if(k==='s5'&&has('wifi'))return true;
@@ -12,7 +15,7 @@ return k[0]==='p'&&(fault('lan',+k.slice(1))||has('nic',2,k)||has('wreck',1,k))
 }
 function deptKey(k){return k[0]==='p'?'d'+deptOf(+k.slice(1)):k[0]==='d'?k:''}
 function dropping(k){const d=deptKey(k);return d&&loopIn(+d.slice(1))||has('ipdup',1,k)}
-function lookup(k){return (has('dns')||has('share'))?null:k==='s3'&&has('stale',2)?'192.0.2.201':addr(k)}
+function lookup(k){return (has('dns')||has('share'))?null:k==='s3'&&has('stale',2)?firm().net+'201':addr(k)}
 const logText={...deskLogs,cycle:'PRINT · L2 · нет отклика от панели · последнее задание не принято',
 dns:'DNS Server · служба остановлена · нет ответа на запросы зоны office.test',
 share:'DNS Client · FS-01 · время ожидания истекло',
@@ -32,7 +35,7 @@ lan:'Ethernet · link down',keys:'HID · USB 1 disconnected',mouse:'HID · USB 2
 };
 function evidence(key){
 let rows=[];
-for(const q of state.queue){
+for(const q of localQueue()){
 let t=q.changed||q.time;
 if(mailBlocked(q.id)){
   if(key==='p'+q.who)rows.push(clock(state.min)+'  Клиент · MAIL · соединение отклонено, письмо осталось в исходящих');
@@ -56,10 +59,10 @@ if(key==='p'+q.who&&!pcIds.includes(q.id))rows.push(t+'  '+(q.id==='dns'?'APP-01
 if(q.id==='lan'&&key==='d'+deptOf(q.who))rows.push(t+'  '+port(q.who)+' · link down');
 if(q.id==='wifi'&&key==='s0')rows.push(t+'  AP-01 · PoE off')
 }
-return rows
+return rows.map(line=>line.replaceAll('office.test',firm().domain).replaceAll('192.0.2.',firm().net))
 }
 function hostLog(k){
-const journal=state.events.filter(r=>r.host===k).slice(0,8).map(r=>'Д'+r.day+' '+r.time+'  '+r.text);
+const journal=state.events.filter(r=>(r.site??0)===site()&&r.host===k).slice(0,8).map(r=>'Д'+r.day+' '+r.time+'  '+r.text);
 return ['СОБЫТИЯ · '+stationName(k),'08:44  Загрузка конфигурации OK','08:56  Системный журнал подключён',...journal.reverse(),'','ТЕКУЩИЕ ЗАПИСИ',...(evidence(k).length?evidence(k):['Новых ошибок нет'])].join('\n')
 }
 function serviceReport(k){
@@ -74,15 +77,15 @@ s6:'SMTP · '+(has('tls',2)?'TLS error':'готов'),
 s7:'Репозиторий · '+(has('linux',2)?'точка монтирования пуста':has('backup')?'2 ГБ свободно':'доступен'),
 s9:'SQL · '+(has('walfull',3)?'только чтение':has('tx',2)?'ожидание блокировок':'отвечает')
 };
-return [stopped(k)&&k!=='s1'?units[k][0]+' · inactive (dead)':data[k]||(k[0]==='d'?'Коммутатор · 12 портов · '+(dropping(k)?'99%':'12%'):'Рабочая станция · '+(disconnected(k)?'отключена':'доступна')), ...evidence(k)].join('\n')
+return [stopped(k)&&k!=='s1'?units[k][0]+' · inactive (dead)':data[k]||units[k]?.[1]&&units[k][0]+' · active (running)'||(k[0]==='d'?'Коммутатор · '+(site()?16:12)+' портов · '+(dropping(k)?'99%':'12%'):'Рабочая станция · '+(disconnected(k)?'отключена':'доступна')), ...evidence(k)].join('\n')
 }
 function probe(a,b,how){
 const title=stationName(b),ip=addr(b),resolved=lookup(b);
 if(how==='logs')return hostLog(b);
 if(how==='services')return serviceReport(b);
 if(a!==b&&disconnected(a))return stationName(a)+' · интерфейс не отвечает. Исходящий трафик отсутствует.';
-if(how==='dns')return 'DNS · DC-01 · '+addr('s1')+'\n'+title+'.office.test · '+(resolved?'A '+resolved:'сервер не ответил за 2 с');
-if(how==='name'&&!resolved)return 'Не удалось определить адрес '+title+'.office.test. ICMP не отправлялся.';
+if(how==='dns')return 'DNS · DC-01 · '+addr('s1')+'\n'+title+'.'+firm().domain+' · '+(resolved?'A '+resolved:'сервер не ответил за 2 с');
+if(how==='name'&&!resolved)return 'Не удалось определить адрес '+title+'.'+firm().domain+'. ICMP не отправлялся.';
 const bad=a!==b&&disconnected(b),loss=a!==b&&(dropping(a)||dropping(b)),wrong=how==='name'&&resolved!==ip;
 if(how==='path'){
 const stations=[...new Set([a,deptKey(a),deptKey(a)&&deptKey(a)===deptKey(b)?'':'s0',deptKey(b),b].filter(Boolean))];
@@ -93,9 +96,9 @@ for(let i=0;i<4;i++){const out=bad||loss&&(i===1||i===3);if(out)miss++;
 rows.push('  '+(i+1)+'   '+(out?'Превышено время ожидания':(wrong?'старый FS-01':(has('ipdup',1,b)?'другой MAC':title))+'   '+(a===b?0:loss?136+17*i:1+i%2)+' мс'))}
 return 'ICMP · '+(how==='name'?resolved:ip)+' · 32 байта\n'+rows.join('\n')+'\nОтветов '+(4-miss)+'/4 · потери '+(miss*25)+'%'
 }
-function options(k){return allHosts.map(z=>'<option value="'+z+'" '+(z===k?'selected':'')+'>'+stationName(z)+' · '+addr(z)+(z[0]==='p'?' · '+people[+z.slice(1)].name:'')+'</option>').join('')}
+function options(k){return hostsHere().map(z=>'<option value="'+z+'" '+(z===k?'selected':'')+'>'+stationName(z)+' · '+addr(z)+(z[0]==='p'?' · '+people[+z.slice(1)].name:'')+'</option>').join('')}
 function diagView(){
-return '<div class="lab frame"><div class="listCap"><h2>Диагностика сети</h2>'+btn('node:'+dst,ic('network',17)+'К узлу '+stationName(dst),'hint')+'</div><div class="endpoints"><label>Откуда<select id="source">'+options(src)+'</select></label>'+btn('reverse','⇄','square','Поменять местами')+'<label>Куда<select id="dest">'+options(dst)+'</select></label></div><div class="checks">'+Object.keys(tests).map(k=>btn('testnet:'+k,tests[k],k===tool?'chosen':'')).join('')+'</div><div class="term"><div class="terminalBar">IT / office.test '+btn('clearlog','Очистить','plain')+'</div><div id="resultset">'+(results.map(x=>'<div class="run"><b>'+x.name+'</b><pre>'+x.body+'</pre></div>').join('')||'<p>Выбери проверку. Пинги по имени используют DNS. Путь показывает физические соединения. Логи и службы читаются локально на выбранном узле.</p>')+'</div></div><div class="sub">Снимки на момент проверки · последние 12 результатов. Все запросы выполняются внутри игры.</div></div>'
+return '<div class="lab frame"><div class="listCap"><h2>Диагностика сети</h2>'+btn('node:'+dst,ic('network',17)+'К узлу '+stationName(dst),'hint')+'</div><div class="endpoints"><label>Откуда<select id="source">'+options(src)+'</select></label>'+btn('reverse','⇄','square','Поменять местами')+'<label>Куда<select id="dest">'+options(dst)+'</select></label></div><div class="checks">'+Object.keys(tests).map(k=>btn('testnet:'+k,tests[k],k===tool?'chosen':'')).join('')+'</div><div class="term"><div class="terminalBar">IT / '+firm().domain+' '+btn('clearlog','Очистить','plain')+'</div><div id="resultset">'+(results.map(x=>'<div class="run"><b>'+x.name+'</b><pre>'+x.body+'</pre></div>').join('')||'<p>Выбери проверку. Пинги по имени используют DNS. Путь показывает физические соединения. Логи и службы читаются локально на выбранном узле.</p>')+'</div></div><div class="sub">Снимки на момент проверки · последние 12 результатов. Все запросы выполняются внутри игры.</div></div>'
 }
 function runProbe(how){
 tool=how;results.unshift({name:'Д'+state.day+' '+clock(state.min)+'  /  '+tests[how]+'  /  '+(['logs','services'].includes(how)?'':stationName(src)+' → ')+stationName(dst),body:probe(src,dst,how)});results.length=Math.min(12,results.length);tab='diag';render()
@@ -109,7 +112,7 @@ if(a==='frompc'){src='p'+arg;dst='s0';tool='ip';tab='diag';render();window.scrol
 if(a==='op'){
 if(state.job)return tell('Сначала заверши текущую работу');
 if(arg==='recoverfile'){
-if(!state.queue.some(q=>q.id==='restorefile'))return tell('Нет заявок на восстановление отдельного файла');
+if(!localQueue().some(q=>q.id==='restorefile'))return tell('Нет заявок на восстановление отдельного файла');
 modal('Восстановить отдельный файл','<p>FS-01 · Смета.xlsx</p><div class="report note">Последняя копия до 17:00 · вчера, 16:40</div><p>Копия попадёт в папку «Восстановлено» на FS-01. Сегодняшний файл останется на месте.</p><p class="sub">Система сверит контрольную сумму и проверит доступ отдела. Останавливать задания не нужно.</p>'+btn('execute:recoverfile','Восстановить копию · '+opTime(arg)+' мин','action primary')+btn('close','Отмена','action'));return
 }
 modal(stationName(focus),'<p>'+commands[arg][1]+' · '+opTime(arg)+' мин</p>'+btn('execute:'+arg,'Выполнить','action primary')+btn('close','Отмена','action'))}

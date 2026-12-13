@@ -3,14 +3,14 @@ const shellGuide=[
 ];
 function sideExamples(){
 const k=shellHost(),service=units[k]?.[0];
-if(cli.side==='hosts')return allHosts.map(z=>['ssh root@'+addr(z),stationName(z)+' · '+(z[0]==='p'?people[+z.slice(1)].name:z[0]==='d'?depts[+z.slice(1)]:nodes[+z.slice(1)][1])]);
-if(cli.side==='tickets')return state.queue.map(q=>['ticket '+q.n,ticketTitle(q)]);
+if(cli.side==='hosts')return hostsHere().map(z=>['ssh root@'+addr(z),stationName(z)+' · '+(z[0]==='p'?people[+z.slice(1)].name:z[0]==='d'?siteDepts[site()][+z.slice(1)]:nodes[+z.slice(1)][1])]);
+if(cli.side==='tickets')return localQueue().map(q=>['ticket '+q.n,ticketTitle(q)]);
 if(cli.side==='ops')return canRun(k).map(([id,n])=>['run '+id,n]);
-return !cli.remote?shellGuide:[['systemctl list-units','Список служб'],['journalctl -n 10','Последние события'],...(service?[
+return !cli.remote?shellGuide.map(([cmd,label])=>[cmd.replaceAll('192.0.2.',firm().net),label]):[['systemctl list-units','Список служб'],['journalctl -n 10','Последние события'],...(service?[
 ['systemctl status '+service,'Состояние службы'],['journalctl -u '+service,'События службы'],['systemctl restart '+service,'Перезапустить службу']]:[]),['df -h','Занятое место'],['lsblk','Диски и точки монтирования'],['ops','Команды обслуживания'],['wait','Дождаться завершения'],['exit','Вернуться на ADMIN-PC'],['help','Все команды'],['hint','Подсказка по заявке']]
 }
 function consoleView(){
-const remote=cli.remote,examples=sideExamples(),q=open();
+const remote=cli.remote,examples=sideExamples(),q=open()&&here(open())?open():localQueue()[0];
 const groups={guide:'Команды',hosts:'Узлы',tickets:'Заявки',...(remote?{ops:'Ремонт'}:{})};
 if(!groups[cli.side]){cli.side='guide';return consoleView()}
 return '<section class="consoleLayout"><div class="frame consoleBox"><div class="cliBar"><b>'+ic('terminal',19)+hostTitle()+'</b><span>'+(remote?'SSH · '+addr(remote):'Локальная консоль')+'</span>'+(cli.follow?btn('unfollow','Прервать','clean'):btn('wipe','Очистить','clean'))+'</div><div id="transcript" tabindex="0" role="log" aria-label="Вывод терминала"></div><form id="cmdform" autocomplete="off"><span id="prompt"></span><input aria-label="Команда" id="cmdline" maxlength="256" placeholder="Введи команду" autocapitalize="off" spellcheck="false" autocomplete="off"><button type="submit" title="Выполнить (Enter)" aria-label="Выполнить">↵</button></form><div id="complete"></div><div class="cliFoot"><span>Tab · дополнить</span><span>↑ ↓ · история</span><span>Ctrl+C · прервать</span></div></div>'+
@@ -23,7 +23,7 @@ if(!dlg.open&&tab==='terminal')$('#cmdline')?.focus({preventScroll:true})
 function cmdOptions(){
 const k=shellHost(),words=[...Object.keys(helpDesk),'ticket','next','status','clear','hostname','whoami','date','uptime','cd','ls','pwd','service','systemctl list-units','ip a','ip route','df -h','ls /var/log','cat /var/log/syslog','journalctl -n 10','journalctl -f'];
 for(const u of Object.keys(helpDesk))words.push('help '+u);
-for(const z of allHosts){
+for(const z of hostsHere()){
 for(const c of ['ssh root@','ssh ','ping ','nslookup ','path '])words.push(c+stationName(z),c+addr(z))
 }
 if(cli.remote){
@@ -51,7 +51,7 @@ inp.value=x;cli.draft=x;focusInput();inp.setSelectionRange(x.length,x.length);su
 function mountShell(){
 const log=$('#transcript'),inp=$('#cmdline');
 if(!inp)return;
-if(!cli.started){cli.started=true;writeLine('АДМИНСКАЯ  /  office.test  /  v0.9','echo');writeLine('Учебная консоль · все машины и данные вымышлены.\n\nНачни с hosts или выбери узел в шпаргалке.\nhelp ssh — как подключиться к серверу.\nhelp — список команд. Пароли здесь не нужны.','dim')}
+if(!cli.started){cli.started=true;writeLine('АДМИНСКАЯ  /  '+firm().domain+'  /  v1.0','echo');writeLine('Учебная консоль · все машины и данные вымышлены.\n\nНачни с hosts или выбери узел в шпаргалке.\nhelp ssh — как подключиться к серверу.\nhelp — список команд. Пароли здесь не нужны.','dim')}
 for(const line of cli.lines){const pre=document.createElement('pre');pre.textContent=line.text;pre.className=line.kind;log.appendChild(pre)}
 log.scrollTop=cli.scroll??log.scrollHeight;
 log.onscroll=()=>{if(log.isConnected)cli.scroll=log.scrollHeight-log.scrollTop-log.clientHeight<10?null:log.scrollTop};

@@ -452,3 +452,70 @@ nav button em.tdPing{display:inline-block;background:#ff655c;color:#211832;font-
 @media(max-width:600px){.routes{gap:7px;font-size:11px;padding:6px}.tdDrone i{height:13px;width:28px}.tdDrone b{font-size:10px}.tdDrone{line-height:11px}.labList>div{grid-template-columns:1fr auto}.labList>div>svg{display:none}.opsSummary>div{width:45%}}
 
 .pcrow .unit small{white-space:normal;overflow-wrap:anywhere;line-height:1.2}.pcrow .unit{min-width:0}.card b,.person b{overflow-wrap:anywhere}
+
+/* Group operations */
+.holdHead,.envelope,.prepare,.firmMetrics,.picker,.zones,.mapTabs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.holdHead,.prepare,.envelope{margin-bottom:18px}
+.holdHead{padding:10px 0 0;gap:10px 24px}
+.holdHead div:first-child,.prepare div,.envelope div{margin-right:auto}
+.holdHead h2,.prepare h2{font-size:25px;margin-top:3px}
+.holdHead small,.prepare small{color:#6550b8;font-size:12px;font-weight:650;letter-spacing:1.2px}
+.holdHead b{font-size:21px}
+.companies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.company{padding:0;overflow:hidden}
+.district canvas{width:100%;height:auto;image-rendering:pixelated;display:block}
+.district{border-bottom:2px solid #25213c}
+.firmBody{padding:18px 20px}
+.firmBody h2{margin:4px 0;font-size:22px}
+.firmBody p,.advice p,.prepare p{margin:6px 0 14px;font-size:14px;color:#55536a}
+.firmBody small,.envelope small,.letter small{display:block;color:#575077;font-size:13px;font-weight:500}
+.firmMetrics{justify-content:space-between;padding:12px 0;margin:13px 0;border-block:1px solid #d5d1e4;font-size:14px}
+.firmBody progress{width:100%;height:13px;accent-color:var(--tone)}
+.firmBody .action{justify-content:center;margin:10px 0 0}
+.f0{--tone:#7050ce;--tint:#eee8ff}.f1{--tone:#086b61;--tint:#d9f6ed}.f2{--tone:#9b4416;--tint:#ffe5cb}
+.forecast{background:var(--tint);padding:16px;border-radius:10px;margin:12px 0;line-height:1.5;color:var(--tone)}
+.envelope{background:#ffedc3;padding:16px 21px;border:var(--bold);border-radius:14px;box-shadow:3px 3px var(--ink)}
+.envelope small{margin-top:5px}
+.advice{margin:20px 0;padding:16px 21px}.advice p{margin-bottom:0}
+.letter{padding:18px;background:#fff2d6;border-radius:10px;margin-top:15px;line-height:1.45}
+.letter h3{margin:8px 0}.spec{padding:8px;background:#f0ebff;margin-bottom:4px;border-radius:7px}
+.firmTag{background:var(--tint);color:var(--tone);font-size:11px;font-weight:600;display:inline-block;width:fit-content;padding:3px 7px;border-radius:5px;margin:0 6px 3px 0}
+.timeLeft+.firmTag{margin-left:7px;font-size:13px}
+.remote{display:block;color:#585574;margin:3px 0 9px}
+.picker{margin:0 0 17px;gap:7px}.picker button{font-size:13px;padding:8px 14px}
+.zones{gap:4px}.zones button{font-size:12px;padding:6px 10px}.specialty{font-size:13px;color:#534390}
+.siteRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px}
+.siteRow .unit{padding:6px}.siteRow .unit small{white-space:normal;overflow-wrap:anywhere}
+.prep .hero,.prep .tabrow,.prep #task,.prep #speeds,.prep #jump,.prep .tools,.prep .payroll,.prep .crewTask{display:none}
+.prepare{padding:20px;background:#f1edff}.prepare p{margin:6px 0 0}.prepare .primary{padding:14px}
+.opsSummary{margin-top:14px}
+nav .newMail{background:#ffd878;color:#6b3627}
+.mapTabs{padding:7px 10px;background:#12142d;gap:5px}
+.mapTabs button{padding:7px 10px;font-size:13px;background:#272849;color:#e4e6ff;border:1px solid #575681;box-shadow:none}
+.mapTabs button.chosen{background:#ebe7ff;color:#282645}
+.cityField .tdPad{width:5.7%;min-width:0}
+.campus .tdSide{position:sticky;top:88px}
+.campus .tdBoard{display:flex;flex-direction:column}
+.campus .tdHead{padding-block:10px}
+.campus .tdTools{order:-1;padding:8px 14px;background:#201e39}
+.campus .tdSkill,.campus .tdToggle{padding:6px 12px}
+.campus .tdDrone{top:50%;left:45%;width:9%}
+@media(min-width:1001px){nav button{padding:7px 6px!important;font-size:13px;gap:5px}.tabrow{gap:6px}.pcrow:has(.unit:nth-child(9)){grid-template-columns:repeat(6,minmax(0,1fr));row-gap:12px}}
+@media(min-width:760px) and (max-width:1100px){.companies{gap:10px}.firmBody{padding:14px}.firmMetrics{font-size:12px}.tabrow{flex-wrap:wrap}.pcrow:has(.unit:nth-child(8)){grid-template-columns:repeat(4,minmax(0,1fr));row-gap:12px}}
+@media(max-width:759px){.companies{grid-template-columns:1fr}.holdHead{gap:10px}.holdHead div:first-child{width:100%}.holdHead h2,.prepare h2{font-size:21px}.envelope{padding:14px}.envelope>svg{display:none}.picker{gap:4px}.picker button,.zones button{font-size:11px;padding:7px}.mapTabs{display:grid;grid-template-columns:1fr 1fr}.mapTabs button{font-size:11px;padding:6px}.campus .tdSide{position:static}.campus .tdTools{padding:6px}.campus .tdSkill,.campus .tdToggle{font-size:10px;padding:7px}.cityField .tdPad{width:6.4%;min-width:0}.campus .tdDrone{width:11%}nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}nav button{gap:3px!important;font-size:10px!important}.prep .prepare .primary{width:100%}.siteRow .unit small{font-size:11px}.holdHead button{margin-left:auto}.pcrow .unit{padding-inline:3px}}
+
+
+
+.intl{padding-top:10px}.intl small,.rebus{display:flex;align-items:center;gap:8px}.intl small{font-weight:550;font-size:13px;color:#625599}
+.intl p[lang=ar]{font-family:Tahoma,Arial,sans-serif;font-size:19px;line-height:1.75;text-align:right}
+.rebus{background:#fffcf5;border:1px solid #e4dcc8;padding:9px 13px;border-radius:10px;margin-top:12px;flex-wrap:wrap}
+.rebus span{font-size:23px;line-height:1.4;color:#493b6a}
+.district canvas{position:static}
+
+#cal span{font-size:12px;color:#625b78}.calendar{background:#f4f1ff}.calendar+.opsSummary{margin-top:0}.cityScroll{overflow-x:auto}.campus .tdSide{align-self:start}@media(max-width:759px){#cal span{display:none}.cityScroll.focused .cityField{min-width:720px}.tdField.cityField canvas{object-fit:fill}}
+
+.crewPanel .zoneTitle{display:block;margin:10px 0 5px;font-weight:600}.shiftChoice{position:sticky;bottom:-23px;padding:10px 0 16px;background:var(--paper);border-top:1px solid #d5d0e6}.shiftChoice .action{justify-content:center;margin:5px 0}.shiftChoice .action:last-child{margin-bottom:0}dialog:has(.shiftChoice){padding-bottom:10px}
+
+.teamReport summary{cursor:pointer;font-size:13px;font-weight:600;margin-top:8px}.intl [lang=ar],.quote [dir=auto]{unicode-bidi:isolate}dialog:has(.shiftChoice){max-height:92dvh}.prep .prepare .primary{font-weight:550}.subject .firmTag{display:inline-block}
+
+@media(min-width:1000px){.holdHead{margin-bottom:20px}.campus .tdSide{top:84px}}

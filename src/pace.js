@@ -15,6 +15,7 @@ function workMinute(){
   for(const q of state.queue){
     if(!q.overdue&&q.age>=deadline(q)){
       q.overdue=true;
+      if(state.contracts?.[tenant(q)])state.contracts[tenant(q)].late++;
       state.late=(state.late||0)+1;
       changeStress(1+3*intensity());
       log('Нарушен срок · №'+q.n,ticketTitle(q),'bad');
@@ -30,11 +31,12 @@ function workRelief(count,delegated){
 function trustScore(){
   const c=state.career;
   const old=c.trust??70;
-  const late=state.late||0,leaks=state.defense?.leaks||0;
-  const reward=(state.solved>=5?4:state.solved>=2?2:0)+(state.defense?.wins===5?3:0);
+  const office=state.contracts?.[0],late=countSites()>1?office.late:state.late||0,leaks=countSites()>1?office.leaks:state.defense?.leaks||0;
+  const solved=countSites()>1?office.solved:state.solved;
+  const reward=(solved>=5?4:solved>=2?2:0)+(state.defense?.wins===5?3:0);
   const penalty=Math.min(14,late*2+Math.min(5,state.miss)+Math.min(5,leaks));
   c.trust=Math.max(0,Math.min(100,old+reward-penalty));
-  return {old,value:c.trust,late,penalty,reward}
+  return {old,value:c.trust,late:state.late||0,penalty,reward}
 }
 function workGrant(){
   const score=state.career.trust??70;
@@ -42,10 +44,10 @@ function workGrant(){
 }
 function trustUI(){
   const score=state.career.trust??70;
-  return '<section class="frame opsSummary"><div><small>Нагрузка</small><b>'+loadLevel()+' / 25</b></div><div><small>Интервал заявок</small><b>'+ticketInterval(39)+'–'+ticketInterval(53)+' мин</b></div><div><small>Просрочено сегодня</small><b>'+(state.late||0)+'</b></div><div><small>Доверие руководства</small><b>'+score+'%</b></div>'+btn('workinfo','Как считается','improve')+'</section>'
+  return '<section class="frame opsSummary"><div><small>Нагрузка</small><b>'+loadLevel()+' / 25</b></div><div><small>Интервал заявок</small><b>'+groupInterval(39)+'–'+groupInterval(53)+' мин</b></div><div><small>Просрочено сегодня</small><b>'+(state.late||0)+'</b></div><div><small>Доверие руководства</small><b>'+score+'%</b></div>'+btn('workinfo','Как считается','improve')+'</section>'
 }
 function workInfo(){
-  modal('Нагрузка и доверие','<p>Нагрузка растёт с уровнем администратора до 25-го. Новые заявки приходят чаще, растёт доля сложных ремонтов и усиливаются волны. Срок и сложность уже начавшейся задачи не меняются.</p><p>На текущем уровне новые заявки приходят примерно раз в '+ticketInterval(39)+'–'+ticketInterval(53)+' мин. Очередь и атаки повышают стресс. Новая срочная заявка из обычной очереди добавляет ещё '+urgentStress().toFixed(1)+' ед. Закрытие одной задачи снимает '+workRelief(1,false).toFixed(1)+' ед., у помощника — '+workRelief(1,true).toFixed(1)+' ед.</p><h3>Итоги смены</h3><p>От двух закрытых заявок дают +2 к доверию, от пяти +4. За пять волн без прорыва ещё +3. Просрочка стоит 2 пункта, ошибки и прорывы — по одному, до пяти за каждый вид. Общий штраф ограничен 14 пунктами.</p><p>Финансирование утром · ниже 40% — 750 ₽, от 40% — 1 000 ₽, от 85% — 1 500 ₽. На личную зарплату это не влияет.</p>'+btn('close','Понятно','action primary'))
+  modal('Нагрузка и доверие','<p>Нагрузка растёт с уровнем администратора до 25-го. Новые заявки приходят чаще, растёт доля сложных ремонтов и усиливаются волны. Срок и сложность уже начавшейся задачи не меняются.</p><p>На текущем уровне новые заявки приходят примерно раз в '+groupInterval(39)+'–'+groupInterval(53)+' мин. Очередь и атаки повышают стресс. При нескольких компаниях заявки в работе у помощников дают небольшую нагрузку на координацию. Доверие офиса учитывает его заявки, общий итог обороны и ошибки смены. Новая срочная заявка из обычной очереди добавляет ещё '+(urgentStress()/countSites()).toFixed(1)+' ед. Закрытие одной задачи снимает '+workRelief(1,false).toFixed(1)+' ед., у помощника — '+workRelief(1,true).toFixed(1)+' ед.</p><h3>Итоги смены</h3><p>От двух закрытых заявок дают +2 к доверию, от пяти +4. За пять волн без прорыва ещё +3. Просрочка стоит 2 пункта, ошибки и прорывы — по одному, до пяти за каждый вид. Общий штраф ограничен 14 пунктами.</p><p>Финансирование утром · ниже 40% — 750 ₽, от 40% — 1 000 ₽, от 85% — 1 500 ₽. На личную зарплату это не влияет.</p>'+btn('close','Понятно','action primary'))
 }
 function deadlineText(q){
   const left=deadline(q)-q.age;

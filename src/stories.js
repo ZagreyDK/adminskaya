@@ -185,12 +185,13 @@ function writeStory(q){
   counts[q.id]=n+1;
   q.alt=!!stories[q.id]&&n%2===(deskIds.includes(q.id)?1:0);
 }
-const ticketTitle=q=>mailBlocked(q.id)?'Письмо осталось в исходящих':cases[q.id].title;
-const messageOf=q=>mailBlocked(q.id)?"Письмо зависло в исходящих, клиент не может подключиться к серверу.":q.alt?stories[q.id][0]:cases[q.id].msg;
-const replyOf=q=>q.alt?stories[q.id][1]:cases[q.id].reply;
+const ticketTitle=q=>mailBlocked(q.id,tenant(q))?'Письмо осталось в исходящих':cases[q.id].title;
+const messageOf=q=>langOf(q)?foreign(q)[langOf(q)]:mailBlocked(q.id,tenant(q))?"Письмо зависло в исходящих, клиент не может подключиться к серверу.":q.alt?stories[q.id][0]:cases[q.id].msg;
+const replyOf=q=>langOf(q)?localReply(q):q.alt?stories[q.id][1]:cases[q.id].reply;
 function followUp(q){
   const p=people[q.who];
+  if(p.lang)return p.lang==='ar'?'هل هناك أي جديد؟ ما زلت أنتظر.':'Any news? I’m still waiting.';
   if(q.who===0&&q.id!=='dns')return 'Сколько ещё ждать? Мне нужно успеть до закрытия ведомости.';
   if(q.who===4&&q.id!=='loop'&&q.id!=='lan')return 'Я пока ничего больше не трогаю. Долго ещё ждать?';
-  return nudges[q.who]
+  return nudges[q.who%30]
 }

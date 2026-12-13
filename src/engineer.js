@@ -48,11 +48,11 @@ function runOp(id,host=focus){
 if(host==='s6'&&stopped(host))return tell(mailWait);
 if(state.job)return tell('Сначала заверши текущую работу');
 if(id==='recoverfile'&&host==='s7'){
-const q=state.queue.find(x=>x.id==='restorefile');
+const q=localQueue().find(x=>x.id==='restorefile');
 if(!q)return tell('Нет заявок на восстановление отдельного файла');
 startJob({kind:'op',cmd:id,id:q.id,who:q.who,n:q.n,label:'BACKUP · Смета.xlsx · копия за 16:40',host},opTime(id));return
 }
-const label=commands[id][1],q=[open(),...state.queue].find(x=>x&&labs[x.id]&&labTarget(x)===host&&labs[x.id].steps[x.step]===id);
+const label=commands[id][1],q=[open(),...localQueue()].find(x=>x&&here(x)&&labs[x.id]&&labTarget(x)===host&&labs[x.id].steps[x.step]===id);
 startJob({kind:'op',cmd:id,id:q?.id||'maintenance',who:q?.who??0,n:q?.n||0,label:stationName(host)+' · '+label,host},opTime(id))
 }
 function resolveOp(j){
@@ -65,11 +65,11 @@ log(j.label,text,'bad');recordHost(j.host,j.label+' · без изменений
 update();outcome('Нет изменений',j.label,'Проверь текущее состояние узла.',false);
 }
 function newLab(id){
-if(state.queue.some(q=>q.id===id))return;
-if(addTicket(id)){state.sel=state.num;tab='tickets';mode='main';state.deck.push(id);dlg.close();update()}
+if(localQueue().some(q=>q.id===id))return;
+if(addTicket(id)){if(state.filterSite>=0)state.filterSite=site();state.sel=state.num;tab='tickets';mode='main';state.deck.push(id);dlg.close();update()}
 }
 function catalog(){
-const buttons=ids=>ids.map(id=>state.queue.some(q=>q.id===id)?'<div class="report">'+cases[id].title+' · в очереди</div>':btn('challenge:'+id,cases[id].title+ic('arrow',15),'action')).join('')
-modal('Вызвать инцидент','<p class="sub">Добавь учебную заявку в текущую смену. В обычной игре они приходят сами.</p>'+'<h3>Звонки и офисные программы</h3>'+buttons(deskIds)+'<h3>Сервисы и оборудование</h3>'+buttons(expertPool))
+const buttons=ids=>ids.map(id=>localQueue().some(q=>q.id===id)?'<div class="report">'+cases[id].title+' · в очереди</div>':btn('challenge:'+id,cases[id].title+ic('arrow',15),'action')).join('')
+modal('Вызвать инцидент','<p class="sub">Добавь учебную заявку в текущую смену. В обычной игре они приходят сами.</p>'+'<h3>Звонки и офисные программы</h3>'+buttons(deskIds)+'<h3>Сервисы и оборудование</h3>'+buttons(expertPool.filter(allowed)))
 }
 
