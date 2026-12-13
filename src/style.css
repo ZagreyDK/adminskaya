@@ -742,3 +742,294 @@ nav .newMail{background:#ffd878;color:#6b3627}
 @media(min-width:1121px) and (max-width:1230px){.tabrow nav button{font-size:12px;padding-inline:2px}.tabrow nav button .icon{width:15px}}
 
 .languages{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0}.languages b{margin-right:auto}.languages button[aria-pressed=true]{color:white;background:#7151d9}
+
+/* Admin Desk · shared workspace */
+:root{--ink:#252744;--muted:#656782;--pur:#6946da;--soft:#f0ecff;--paper:#fffefa;--line:#deddea;--edge:#cdcddd;
+ --shadow:0 2px 3px #35304b09,0 6px 16px -6px #30245221;--bold:1px solid var(--edge)}
+body{background:radial-gradient(ellipse at 8% 0%,#eae6fb70,transparent 58%),radial-gradient(ellipse at 100% 10%,#dcf2ef80,transparent 58%),#f7f6f2;background-attachment:fixed;min-height:100vh}
+header{background:#fffeffed;border-bottom:1px solid #dcdbe7;box-shadow:0 2px 10px #31254a05}
+.brand{font-weight:720;letter-spacing:-.9px}
+#time,.timeLeft,.end small,.entry small,.ledger b,#percent{font-variant-numeric:tabular-nums}
+#speeds{background:#f3f2f9;border-color:#d6d4e5;box-shadow:inset 0 1px 3px #251b5309}
+#speeds button.on{background:#343352;box-shadow:0 1px 3px #22174021}
+#jump,#coffee{border:1px solid #8ccfbe;box-shadow:inset 0 1px #ffffff90,0 2px 4px #25413409;color:#154e43;background:linear-gradient(180deg,#c8f6e8,#a0edd6)}
+#jump:hover{background:#97edd3}
+#coffee{border-color:#e7c68b;color:#684319;background:linear-gradient(180deg,#fff1ce,#ffe4b2)}
+#coffee:hover{background:#ffde9e}
+.tools button,.square{border:1px solid #d6d3e6;box-shadow:0 1px 3px #2926500a}
+#music{background:#f0ebff;color:#523897;border-color:#ddcffb}
+button{transition:background-color .15s,box-shadow .15s,border-color .15s,transform .12s}
+button:active{transform:translateY(1px)}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #7e54f2;outline-offset:2px}
+.primary,nav button.chosen{color:white;border:1px solid #6743d2;background:linear-gradient(165deg,#7a59e7,#6542d6);box-shadow:inset 0 1px #ffffff35,0 2px 4px #52389d35}
+.primary:not(:disabled):hover,nav button.chosen:hover{border-color:#5838bf;background:linear-gradient(165deg,#7151d9,#5934ca);box-shadow:0 3px 8px #583eb849}
+.frame{border-color:#d9d7e4}
+.hero{background:#fffefa;border:1px solid #cbc8df}
+.hero .scene{overflow:hidden}
+#office{object-position:center 57%;image-rendering:auto}
+#meter{height:13px;border:1px solid #e1dfec;border-radius:20px;box-shadow:inset 0 1px 2px #1f164b11}
+#meter:after{right:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1.5px),#ffffffc0 calc(10% - 1.5px) 10%)}
+#percent{color:#19705b}
+.hero:has(#meter[data-risk="warm"]) #percent{color:#9a550f}
+.hero:has(#meter[data-risk="hot"]) #percent{color:#ba323c}
+.hero .heart{color:#f35e73;stroke:#bf3850}
+#toast,dialog{box-shadow:0 8px 36px #27204629,0 2px 6px #27204614}
+dialog{border:1px solid #cac5de}
+dialog::backdrop{background:#24224161;backdrop-filter:blur(4px)}
+.hintPlan{padding:10px 12px;border-radius:10px;color:#533ca4;background:#f2effe;margin-bottom:12px}
+.hintPlan summary{font-weight:550;cursor:pointer}
+.hintPlan p{color:var(--ink);margin:7px 0 1px}
+.tabrow{margin:18px 0}
+.tabrow nav{min-width:0;width:100%;display:flex;flex-flow:row nowrap;justify-content:space-between;align-items:center;gap:3px;padding:4px;background:#fffefd;border:1px solid #dcdaea;border-radius:14px;box-shadow:0 2px 7px #30245209;overflow:auto;scrollbar-width:thin;scrollbar-color:#cec8e9 transparent}
+.tabrow nav button{flex:0 0 auto;flex-direction:row;white-space:nowrap;gap:5px;border-width:1px;border-radius:10px;font-size:13px;letter-spacing:-.1px;min-height:37px}
+.tabrow nav button:not(.chosen){color:#464462}
+.tabrow nav button svg{width:17px}
+.tabrow nav button:not(.chosen):hover{background:#f3efff;color:#5f3cc5}
+.tabrow nav button em{display:inline-block;font-size:11px;padding:0 4px;line-height:19px;height:19px;min-width:19px;border-radius:6px;white-space:nowrap}
+.tabrow nav button:focus-visible{outline-offset:-2px}
+.picker{gap:7px;margin-bottom:15px}
+.picker button:not(.primary),.catalog{border:1px solid #dcd9e9;background:#ffffffa8}
+.picker button:not(.primary):hover,.catalog:hover{border-color:#aa92f4;color:#5b3cc0;background:#f3efff}
+.picker button{padding:7px 13px}
+.list{scrollbar-color:#c4bfdc transparent;scrollbar-width:thin}
+.listCap h2{letter-spacing:-.4px}
+.list .listCap{position:sticky;top:0;z-index:1;padding:3px 0 9px;margin:0;background:#f6f5f5}
+.ticket,.ticket.active{padding:13px 14px;gap:12px;background:#fffefd;border:1px solid #d9d7e5;box-shadow:0 2px 6px #35205f07;display:flex;justify-content:flex-start;min-height:80px;margin-bottom:10px}
+.ticket:hover,.ticket.active:hover{border-color:#aa91fa;background:#f8f6ff}
+.ticket.active{background:linear-gradient(105deg,#ede8ff,#f7f4ff);box-shadow:inset 0 0 0 1px #805aef,0 3px 10px #3f209815;border-color:#805aef}
+.ticket.escalated .subject strong{color:#a72944}
+.ticket.blocked .ticketStatus{color:#9c510a}
+.ticket.escalated .ticketStatus{color:#ae3243}
+.ticket:focus-visible{outline-offset:-2px}
+.subject{min-width:0;gap:6px;flex:auto;display:flex;flex-direction:column}
+.subject strong{font-size:15px;overflow-wrap:anywhere;line-height:1.26}
+.sender,.ticketStatus,.ticketTiming,.end small,.requestInfo{display:flex;align-items:center}
+.sender{gap:6px;flex-wrap:wrap}
+.sender b{font-size:13px;line-height:1.25;font-weight:400;overflow-wrap:anywhere}
+.sender .firmTag,.practice{font-size:11px;font-weight:550;padding:2px 6px;margin:0}
+.sender .firmTag{color:var(--tone)}
+.practice{background:#e2eefc;color:#264c85;border-radius:5px}
+.ticket .ava,.person .ava{border-color:#8f84ad47;border-radius:12px;box-shadow:inset 0 -4px 8px #36175b0c}
+.ticket .end{gap:6px;flex:none;display:flex;align-items:flex-end;flex-direction:column}
+.ticketStatus{font-size:12px;font-weight:500;gap:4px;color:#56467f}
+.ticketTiming{gap:6px;white-space:nowrap}
+.ticketTiming .badge{font-size:11px;padding:3px 6px}
+.end small{gap:3px;font-size:12px;color:#51526b}
+.end small.tight{color:#ad223a;font-weight:600}
+.p2{color:#ac2840;background:#ffe0e4}.p1{color:#8e550d;background:#ffedc5}.p0{color:#176147;background:#daf4e9}
+.quote{background:linear-gradient(125deg,#f3f2f9,#f7f7fb)}
+.requestInfo{gap:6px 8px;flex-wrap:wrap;margin:8px 0}
+.requestInfo>*{margin:0}
+.requestInfo .timeLeft+.firmTag{margin:0}
+.requestInfo .remote{font-size:12px}
+.fromticket .link{margin:0}
+.report{line-height:1.45}
+.dispatch{background:#f2f3fc}
+.action:not(.primary){border-color:#d6d3e4;box-shadow:0 1px 3px #39285408}
+.action:not(.primary):not(:disabled):hover{background:#f5f1ff;border-color:#977fe3}
+.link:hover,.hint:hover{color:#472898}
+.link:hover{text-decoration:underline}
+.card{background:#fbfaff;border-color:#e2dfed}
+.unit{box-shadow:0 2px 4px #2513430e;background:linear-gradient(180deg,#fdfcff,#f2f1fa);border-color:#c5c0d8}
+.unit.picked,.unit:hover{outline:none;border-color:#7353dd;box-shadow:0 0 0 1px #7353dd,0 4px 10px #6044d32d}
+.workbar{background:linear-gradient(90deg,#ebfaf7,#f8fffb);border:1px solid #b6e2d4;box-shadow:var(--shadow)}
+.shiftLog .entry{display:grid;grid-template-columns:115px 30px 1fr;gap:13px;border-top:1px solid #ecebf2;margin:0;padding:13px 0;font-size:14px;align-items:start;overflow-wrap:anywhere}
+.shiftLog .entry small{font-size:13px;margin:2px 0}
+.entry .logIcon{border-radius:8px;background:#f0edf8;color:#5a4782;display:grid;place-items:center;width:26px;height:26px}
+.entry.bad .logIcon{background:#ffe0e5;color:#992840}
+.entry.ok .logIcon{background:#dcf6ec;color:#107455}
+.entry.new .logIcon{background:#e6eeff;color:#3559b3}
+.entry.routine{color:#66667c;font-size:13px;padding:8px 0}
+.entry.routine b{font-weight:500}
+.entry p{margin:3px 0 0;color:#575671}
+.entry.routine p{font-size:13px}
+
+/* Career and server hardware */
+.careerTop{background:linear-gradient(115deg,#f8f6ff,#fff 50%,#f1f9f8)}
+.careerTabs button:not(.primary){border-color:#d4d0e3}
+.pathhead{border-color:#dfdfe9}
+.payroll,.opsSummary,.careerTop,.ledger{padding:13px 17px;gap:12px}
+.opsSummary,.careerTabs,.payroll{margin-top:12px;margin-bottom:12px}
+.opsSummary b{font-variant-numeric:tabular-nums}
+.ledger{background:linear-gradient(120deg,#ddf7eb,#f3fbf9);border-color:#bfded2}
+.dcCab{background:linear-gradient(145deg,#424765,#292c48 48%,#303551);border-color:#30314e;box-shadow:inset 0 2px #777e9c,inset 0 -4px #23263e,0 6px 12px #2923441c}
+.dcCab .dcRoof{color:#f6f7ff}
+.dcFrame{box-shadow:inset 0 2px 6px #05071c9c,0 1px #757b99}
+.dcDevice:not(.offline,.picked,.ups,.fan){background:linear-gradient(#646f96,#414b6d 54%,#363e5d 95%,#2b324d);box-shadow:inset 0 1px #939ac2,inset 0 -1px #26293d,0 2px 5px #0e193244}
+.dcDevice.ups:not(.picked,.offline){background:linear-gradient(#696a80,#45455e,#36384f)}
+.dcDevice.fan:not(.picked,.offline){background:linear-gradient(#39757a,#2e4e67)}
+.dcGrille{background:radial-gradient(#13172a 1.1px,#323853 1.5px) 0 0/4px 4px;box-shadow:inset 0 2px 3px #15162e7d}
+.dcDevice strong{background:#121c2c;text-shadow:0 0 5px color-mix(in srgb,var(--light) 44%,transparent)}
+.dcModel b:before{box-shadow:0 0 5px 1px var(--light),inset 0 1px #fff9}
+.dcFans i{background:radial-gradient(circle,#25303b 21%,transparent 23%),repeating-conic-gradient(#57d6c6 0 24deg,#152535 24deg 60deg)}
+.dcRow.active{background:#ebe7fc}
+.dcScope{box-shadow:0 5px 15px #24253f24}
+@media(min-width:1121px) and (max-width:1280px){
+ .tabrow nav button{font-size:12px;gap:4px;padding-inline:4px!important}
+ .tabrow nav button svg{width:15px}
+}
+@media(min-width:760px) and (max-width:1120px){
+ .tabrow nav{justify-content:start}
+ .tabrow nav button{padding-inline:7px!important}
+ .ticket,.ticket.active{padding:10px;gap:9px}
+ .ticket .ava{width:38px;height:38px}
+ .ticket .ava svg{max-width:100%;height:auto}
+ .subject strong{font-size:14px}
+ .sender b{font-size:12px}
+}
+@media(min-width:760px) and (max-width:960px){
+ .ticket,.ticket.active{display:grid;grid-template-columns:40px 1fr;padding:11px}
+ .ticket .ava{grid-row:span 2}
+ .ticket .end{align-items:center;justify-content:space-between;flex-direction:row;flex-wrap:wrap;width:100%}
+ .ticketTiming,.ticketStatus{gap:3px}
+ .ticketTiming .badge{font-size:10px;padding:2px 4px}
+ .ticket .end small,.ticket .end .ticketStatus{font-size:11px}
+ .ticket .end svg{display:none}
+}
+@media(min-width:1000px) and (max-height:840px){
+ .top{height:56px}
+ main.wrap{padding-top:12px}
+ .hero{height:148px;min-height:0}
+ .hero aside{padding:9px 18px}
+ .hero #meter{margin:7px 0}
+ .hero #coffee{margin-top:8px;padding:6px 11px}
+ .tabrow{margin:12px 0}
+ .tabrow nav{padding:3px}
+ .tabrow nav button{padding-block:5px!important;min-height:33px}
+ .picker{margin-bottom:10px}
+ .picker button{padding:6px 11px}
+ .desk{gap:14px}
+ .desk .list{padding-top:0;max-height:calc(100dvh - 340px);min-height:320px}
+ .ticket,.ticket.active{padding:10px 12px;min-height:70px;margin-bottom:8px}
+ .ticket .ava{width:42px;height:42px}
+ .ticketStatus{line-height:1.15}
+ article{padding:13px 17px}
+ .detailTitle h2{font-size:19px}
+ article .hint{padding:3px 6px}
+ .quote{margin:8px 0 4px;padding:9px 12px}
+ .quote p{margin-top:5px;font-size:14px;line-height:1.4}
+ .requestInfo{margin:6px 0}
+ .fromticket{gap:8px}
+ .fromticket .link{padding:3px 0}
+ .dispatch{padding:5px 10px;margin:6px 0}
+ .dispatch .improve{padding:5px 9px}
+ .caption{margin:7px 0 6px;font-size:14px}
+ .action{padding:7px 13px;min-height:37px;margin-top:5px}
+ .report{margin-top:6px;padding:7px 11px}
+ .workbar{margin-bottom:12px;padding:9px 15px}
+ .careerTop,.ledger,.opsSummary,.payroll{padding:10px 15px;gap:9px}
+ .careerTop h2,.ledger h2{font-size:19px}
+ .opsSummary,.careerTabs,.payroll{margin-top:10px;margin-bottom:10px}
+ .dcCab{--u:28px}
+ .dcModel b{font-size:13px}
+ .dcDevice strong,.dcCell{font-size:11px;padding:2px 4px}
+ .dcTop{margin-bottom:10px}
+}
+@media(max-width:759px){
+ .top{padding:7px 0;gap:6px}
+ .brand{gap:6px;font-size:19px}
+ .timebox{gap:4px}
+ #jump{padding:4px 7px}
+ #speeds button{width:29px;height:27px}
+ main.wrap{padding-top:9px}
+ .hero{min-height:0}
+ .hero .scene{height:clamp(74px,21vw,136px)}
+ .hero aside{padding:7px 12px;column-gap:9px;row-gap:1px}
+ .hero #meter{height:10px;margin:3px 0}
+ #trend{font-size:11px}
+ .hero #coffee{padding:5px 8px}
+ .hero #coffee small{font-size:11px}
+ .tabrow{margin:10px 0}
+ .tabrow nav{justify-content:start;scrollbar-width:none;scroll-snap-type:x proximity;gap:4px;padding:3px;scroll-padding-inline:6px}
+ .tabrow nav::-webkit-scrollbar,.picker::-webkit-scrollbar{display:none}
+ .tabrow nav button,.tabrow nav button[data-do]{display:flex;flex-direction:row;padding:7px 10px;gap:6px;font-size:13px;min-height:35px;scroll-snap-align:start}
+ .tabrow nav button svg{width:16px;height:16px}
+ .tabrow nav button[data-do] em{display:inline-block;min-width:17px;font-size:11px}
+ .picker{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:5px;margin-bottom:7px;padding:2px 2px 4px}
+ .picker button{flex:none;padding:6px 9px;white-space:nowrap;font-size:12px}
+ .desk{grid-template-columns:minmax(0,1fr);gap:8px}
+ .desk .list{padding:0 2px;max-height:clamp(125px,21dvh,190px);scroll-padding-top:42px}
+ .list .listCap{padding:0 0 6px}
+ .list .listCap h2{font-size:17px}
+ .list .listCap button{font-size:12px;padding:6px 8px}
+ .ticket,.ticket.active{padding:9px;min-height:58px;gap:8px;margin-bottom:6px;border-radius:11px}
+ .ticket .ava{width:35px;height:35px}
+ .ticket .ava svg{max-width:100%;height:auto}
+ .ticket .subject{gap:4px}
+ .subject strong{font-size:13px}
+ .sender b,.ticketStatus{font-size:11.5px}
+ .sender .firmTag,.sender .practice{font-size:10px;padding:1px 5px}
+ .ticket .end,.ticketTiming{gap:4px}
+ .ticketTiming .badge{font-size:10px;padding:2px 4px}
+ .end small{font-size:11px}
+ .ticket .end svg{width:12px}
+ article,.sheet{padding:13px}
+ .detailTitle h2{font-size:17px}
+ .detailTitle .hint{flex:none;font-size:12px}
+ .quote{padding:10px;margin:10px 0 4px;font-size:14px}
+ .quote p{margin-top:6px;line-height:1.4}
+ .requestInfo{margin:6px 0}
+ .fromticket .link{padding:4px 0}
+ .caption{margin:9px 0 6px;font-size:14px}
+ .dispatch{padding:7px 9px;margin:5px 0}
+ .action{font-size:14px;min-height:40px;margin-top:6px;padding:9px 10px}
+ .shiftLog .entry{grid-template-columns:26px minmax(0,1fr);column-gap:10px;row-gap:3px}
+ .entry .logIcon{grid-row:1/3;grid-column:1}
+ .entry small{grid-column:2}
+ .entry p{font-size:13px}
+ .careerTop,.ledger,.opsSummary,.payroll{gap:9px;padding:12px}
+ .careerTop h2,.balance h2{font-size:16px}
+}
+@media(max-width:380px){
+ .ticket .ava{display:none}
+ .timebox #speeds button{width:25px}
+ .ticketTiming svg{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ button,#toast,nav .tdPing{animation:none!important;transition:none}
+}
+
+/* Keep critical information within reach on short and narrow displays. */
+#cal .today,#cal .mapStress{display:inline-flex;align-items:center;gap:6px;color:inherit;font-size:inherit}
+#cal .mapStress{display:none}
+.onmap #cal .dayNo{display:none}
+.onmap #cal .mapStress{display:inline-flex;font-size:13px;font-weight:600;gap:4px;padding:4px 6px;border-radius:8px;background:#ffe8ec;color:#962e45}
+.mapStress svg{color:#eb5166;stroke:#bf3850}
+.tabrow nav button em{position:static}
+.desk .list{scroll-padding-top:42px}
+.ticket .sender .practice{color:#244d88}
+.triage .action:first-child{margin-top:0}
+.pickSite,.requestInfo,.ticketStatus{line-height:1.35}
+@media(min-width:1000px) and (max-height:840px){
+ .triage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .triage .action{margin:0;padding:7px 10px;gap:8px;font-size:14px}
+ .triage .action:only-child{grid-column:span 2}
+}
+@media(max-width:759px){
+ .onmap #cal .today{display:none}
+ .onmap #cal .mapStress{font-size:12px}
+ .tabrow nav button[data-do] em{position:static}
+ .desk .list{max-height:159px}
+ .ticket,.ticket.active{padding:7px 9px;min-height:55px}
+ .ticketTiming .badge{font-size:10px}
+ .caption:has(+.triage){display:none}
+ .triage{margin-top:7px}
+ .triage:empty{margin-top:0}
+ .triage .action{font-size:13px;gap:5px}
+ .triage .action small{font-size:12px}
+ .desk .list,.picker,.tabrow nav{overscroll-behavior-x:contain}
+}
+@media(max-width:460px){
+ #cal .today{gap:4px;font-size:12px}
+ #cal .today svg{display:none}
+ .tabrow nav button[data-do] em{font-size:11px}
+ article .detailTitle .hint{font-size:0;gap:0;min-width:28px;min-height:28px}
+ article .detailTitle .hint .icon{width:19px;height:19px}
+ article .requestInfo .firmTag{font-size:12px}
+}
+@media(max-width:360px){
+ .top #time{font-size:16px}
+ .timebox #speeds button{width:22px}
+ #cal .today{font-size:11px}
+ .ticket .sender .practice{display:none}
+}

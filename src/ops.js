@@ -32,7 +32,20 @@ const noc=(()=>{
   const speedLabel=v=>v<1000?v+' Мбит/с':v/1000+' Гбит/с';
   const tags=l=>[10,20,30].filter((v,i)=>l.mask&(1<<i)).join(' · ');
   const segment=k=>[3,7,9].includes(k)?8:7;
-  const demand=q=>[1450,1800,1250][q.flow];
+  const demand=q=>[1450,1800,1250][q.flow]+(q.sample||0)*50;
+  // Measurements stay consistent between screens, retries and restored sessions.
+  function report(q,i){
+    const sample=q.sample||0;
+    return observation(q,i)
+      .replace('32%',(32+sample*4)+'%')
+      .replace('24/24',(24+4*sample)+'/'+(24+4*sample))
+      .replace('128 ',(128+8*sample)+' ')
+      .replace('920 ',(920+35*sample)+' ')
+      .replace('48 с',(48+4*sample)+' с')
+      .replace('№71','№'+(71+sample))
+      .replace('60 с',(60+15*sample)+' с')
+      .replace('8/8',(8+2*sample)+'/'+(8+2*sample))
+  }
   // Forward through a common gateway, carrying each endpoint's VLAN on its trunk.
   function path(r,kind,skip=-1){
     const paths=[];
@@ -78,7 +91,7 @@ const noc=(()=>{
     addEvent(site(),'№'+q.n+' · '+subject(q),true);
     return q
   }
-  function report(q,i){
+  function observation(q,i){
     const f=flows[q.flow],n=tenant(q),r=net(n),target=nodes[f.service][0],dep=nodes[f.dep][0];
     const p=path(r,q.flow),part=link(r,q.line);
     if(i>0&&(down('s'+f.service,n)||dc.blocked('s'+f.service,n)))return target+' недоступен. Повтори проверку после восстановления связи.';
@@ -95,15 +108,15 @@ const noc=(()=>{
   function generate(training=false,which,reason){
     const n=site(),r=net();
     if(incident()||missing(r).length)return;
-    const flow=which??pick([0,1,2]),root=reason??pick([0,1,2,3]),p=path(r,flow);
+    const flow=which??pick([0,1,2]),root=reason??pick([0,1,2,3]),p=path(r,flow),sample=(state.day+state.num+n)%3;
     const line=key(pick([...new Set(p.hops)]));
-    if(root===0&&path(r,flow,line)||root===3&&p.rate>=demand({flow})){
+    if(root===0&&path(r,flow,line)||root===3&&p.rate>=demand({flow,sample})){
       if(!training){
-        credit(250);addEvent(n,'Сеть выдержала сбой · предотвращён инцидент · +250 ₽');return
+        credit(600);addEvent(n,'Сеть выдержала сбой · предотвращён инцидент · +600 ₽');return
       }
       return generate(true,flow,pick([1,2]))
     }
-    const q=ticket('crisis',{flow,root,line,training,probes:[],reports:[],attempts:0});
+    const q=ticket('crisis',{flow,root,line,training,sample,probes:[],reports:[],attempts:0});
     changeStress(4);return q
   }
   function credit(amount){
@@ -113,7 +126,7 @@ const noc=(()=>{
     if(!state.queue.includes(q))return;
     const n=tenant(q),r=net(n);
     state.queue=state.queue.filter(t=>t!==q);
-    state.solved++;state.total++;state.contracts[n].solved++;
+    countClosed([q],n);
     if(!open())state.sel=state.queue[0]?.n||0;
     if(state.job?.noc===q.n)state.job=null;
     const paid=q.id==='crisis'&&!q.training;
@@ -165,7 +178,12 @@ const noc=(()=>{
   }
   function milestones(){
     const lv=state.career.level;
-    return [100,250,400].slice(0,lv>=20?3:lv>=14?2:lv>=7?1:0)
+    if(lv<7)return [];
+    if(state.l3Day!==state.day||!state.l3Windows){
+      state.l3Day=state.day;
+      state.l3Windows=[100,250,400].map(t=>t+Math.floor(Math.random()*31)-15)
+    }
+    return state.l3Windows.slice(0,lv>=20?3:lv>=14?2:1)
   }
   function next(events){
     const t=milestones().find(v=>v>state.min);
@@ -224,13 +242,13 @@ const noc=(()=>{
       if(j.test!=null)observe(q,j.test,-1);
       else if(j.patch!=null){
         if(q.root===0&&q.line===j.patch&&link(net(),j.patch)){q.line=-1;reconcile(net())}
-        else{state.miss++;changeStress(6);addEvent(site(),'Диагностика линии чистая. Симптомы сохранились. Стресс +6.',true)}
+        else{recordMistake(q);changeStress(6);addEvent(site(),'Диагностика линии чистая. Симптомы сохранились. Стресс +6.',true)}
       }
       else if(missing(net()).length||dc.blocked('s'+f.service)||j.fix===2&&dc.blocked('s'+f.dep)){
         addEvent(site(),'Нет доступа к узлу. Проверь маршруты и питание.',true)
       }else if(j.fix===q.root)solve(q);
       else{
-        q.attempts++;state.miss++;changeStress(6);
+        q.attempts++;recordMistake(q);changeStress(6);
         q.feedback=['Сверка прошла. Время ответа всё ещё измеряют в кружках кофе.','Процессы свежие, проблема прежняя. Бухгалтерия просит вернуть старый зависон.','Соседняя система ответила «у меня всё хорошо». Пользователи не согласны.','Выгрузка притихла. Жалобы продолжают поступать на полной скорости.'][j.fix];
         addEvent(site(),q.feedback,true)
       }
@@ -349,7 +367,7 @@ const noc=(()=>{
     }
     if(a==='train'&&!q){
       if(missing(r).length)return tell('Сначала восстанови маршруты в конструкторе.');
-      return pause('Вызвать учебный инцидент?','<p>Причина выбирается скрыто. Учения влияют на смену и сроки, без денежной награды за L3. Выбери симптом.</p>'+flows.map((f,i)=>button('scenario-'+i,f.title,'action')).join(''))
+      return pause('Вызвать учебный инцидент?','<p>Причина скрыта. Учения занимают время. Они не влияют на премию, доверие и процент закрытия. Выбери симптом.</p>'+flows.map((f,i)=>button('scenario-'+i,f.title,'action')).join(''))
     }
     if(a==='scenario'&&dlg.open&&!q&&flows[k]){dlg.close();generate(true,k);sub('case')}
     if(a==='ask'&&q)return selectWorker(q,k);

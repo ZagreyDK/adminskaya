@@ -15,6 +15,7 @@ function workMinute(){
   for(const q of state.queue){
     if(!q.overdue&&q.age>=deadline(q)){
       q.overdue=true;
+      if(q.training){changed=true;continue}
       if(state.contracts?.[tenant(q)])state.contracts[tenant(q)].late++;
       state.late=(state.late||0)+1;
       changeStress(1+3*intensity());
@@ -34,7 +35,7 @@ function trustScore(){
   const office=state.contracts?.[0],late=countSites()>1?office.late:state.late||0,leaks=countSites()>1?office.leaks:state.defense?.leaks||0;
   const solved=countSites()>1?office.solved:state.solved;
   const reward=(solved>=5?4:solved>=2?2:0)+(state.defense?.wins===5?3:0);
-  const penalty=Math.min(14,late*2+Math.min(5,state.miss)+Math.min(5,leaks));
+  const penalty=Math.min(14,late*2+Math.min(5,state.miss-(state.practiceErrors||0))+Math.min(5,leaks));
   c.trust=Math.max(0,Math.min(100,old+reward-penalty));
   return {old,value:c.trust,late:state.late||0,penalty,reward}
 }

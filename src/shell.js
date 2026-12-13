@@ -84,9 +84,9 @@ let cli=newCli();
 const shellHost=()=>cli.remote||'s0';
 const hostTitle=()=>cli.remote?stationName(cli.remote):'ADMIN-PC';
 const promptText=()=>'root@'+hostTitle().toLowerCase()+':'+cli.cwd.replace(/^\/root/,'~')+'#';
-function writeLine(text,kind=''){
+function writeLine(text,kind='',input=false){
 if(text===undefined||text===null||text==='')return;
-cli.lines.push({text:String(text),kind});if(cli.lines.length>180)cli.lines.shift();cli.scroll=null
+cli.lines.push({text:String(text),kind,input});if(cli.lines.length>180)cli.lines.shift();cli.scroll=null
 }
 function nodeId(raw=''){
 let h=raw.toLowerCase().replace(/\.$/,'');if(h.endsWith('.'+firm().domain))h=h.slice(0,-firm().domain.length-1);
@@ -264,7 +264,7 @@ if(cmd==='service')argv.reverse();return checkService(k,argv)
 }
 if(cmd==='ops'){
 if(!cli.remote)return 'Подключись к узлу через SSH. Набери help ssh.';
-return canRun(k).map(([id,name])=>('run '+id).padEnd(19)+name).join('\n')||'На этом узле нет операций обслуживания. Осмотри его на карте.'
+return canRun(k).map(([id,name])=>('run '+id).padEnd(19)+name+' · '+(Object.hasOwn(extraOps,id)?jobMinutes(duration(id),localQueue().find(q=>q.id===id&&scope(id,q.who)===k)):opMinutes(id,k))+' мин').join('\n')||'На этом узле нет операций обслуживания. Осмотри его на карте.'
 }
 if(cmd==='run'&&args.length!==1)return shellHelp('run');if(cmd==='run')return cli.remote?maint(k,arg):'Сначала открой SSH-сессию. Набери help ssh.';
 if(cmd==='tickets')return localQueue().map(q=>(q===open()?'* ':'  ')+'№'+q.n+'  '+pc(q.who)+'  '+ticketTitle(q)).join('\n')||'Очередь пуста.';
@@ -288,7 +288,7 @@ const input=$('#cmdline');if(!input||dlg.open)return;
 let line=input.value.trim();if(!line)return;
 if(cli.follow){writeLine('Заверши просмотр с помощью Ctrl+C или кнопкой над терминалом.','dim');render();return}
 cli.draft='';cli.buffer='';cli.scroll=null;input.value='';
-writeLine(promptText()+' '+line,'echo');
+writeLine(promptText()+' '+line,'echo',true);
 if(cli.history.at(-1)!==line)cli.history.push(line);
 if(cli.history.length>100)cli.history.shift();cli.idx=cli.history.length;
 const parts=line.split('|'),grep=parts[1]?.trim().match(/^grep\s+(-i\s+)?(.+)$/);

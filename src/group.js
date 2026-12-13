@@ -82,6 +82,7 @@ function checkMail(){
 }
 function switchSite(n){
   if(n===site()||!companies[n]||n>=countSites())return;
+  if(cli.remote){const message='Смена компании. Сеанс SSH закрыт';log(message,firm().domain+' → '+companies[n].domain);tell(message)}
   state.site=n;branch=0;focus='s0';src='s0';dst='s2';filter='';results=[];cli=newCli()
 }
 function shiftRate(){
@@ -106,7 +107,7 @@ function priceFor(n){
 function settleGroup(){
   const rows=[];
   for(let n=1;n<countSites();n++){
-    const x=state.contracts[n],old=x.trust,open=state.queue.filter(q=>tenant(q)===n).length;
+    const x=state.contracts[n],old=x.trust,open=state.queue.filter(q=>!q.training&&tenant(q)===n).length;
     const gain=x.solved>=6?6:x.solved>=2?3:0;
     x.trust=Math.max(0,Math.min(100,old+gain-Math.min(18,2*x.late+x.leaks+Math.max(0,open-2))));
     const paid=priceFor(n);
@@ -149,7 +150,7 @@ function selectQueue(){
 function letter(n){
   const c=companies[n];
   const msg=n===1?'Мы купили транспортную компанию. Там всего 45 человек, ничего сложного. Предыдущий админ обещал прислать документацию, но почему-то заблокировал мой номер.':'Завод теперь тоже наш. В цехе говорят, что всё работает как часы. Уточнили, какие именно. Те, что на проходной. Остальные стоят с четверга.';
-  modal('Письмо · «'+c.name+'»','<div class="letter"><small>От · Генеральный директор</small><h3>'+(n===1?'Небольшое расширение обязанностей':'Нам бы ещё один завод')+'</h3><p>'+msg+'</p><p>'+(n===1?'P.S. Там какой-то сервер пищит. Посмотришь?':'P.S. Если терминал спросит, кто начальник смены, скажи, что я в отпуске.')+'</p></div><p>После подписания сразу добавятся '+c.size+' ПК, '+(8+extraGroups[n].length)+' серверов, три заявки и новый сектор обороны. Разово на подключение +'+money(c.fee)+'. За полную смену ещё до '+money(c.fee*1.25)+'.</p>'+btn('sign:'+n,'Принять на обслуживание','action primary')+btn('plan:'+n,'Изучить инфраструктуру','action')+btn('defer:'+n,'Запросить время на подготовку','action'))
+  modal('Письмо · «'+c.name+'»','<div class="letter"><small>От · Генеральный директор</small><h3>'+(n===1?'Небольшое расширение обязанностей':'Нам бы ещё один завод')+'</h3><p>'+msg+'</p><p>'+(n===1?'P.S. Там какой-то сервер пищит. Посмотришь?':'P.S. Если терминал спросит, кто начальник смены, скажи, что я в отпуске.')+'</p></div><p>До подписания собери команду. Со следующей смены серверная филиала работает в фоне.</p><p>После подписания сразу добавятся '+c.size+' ПК, '+(8+extraGroups[n].length)+' серверов, три заявки и новый сектор обороны. Разово на подключение +'+money(c.fee)+'. За полную смену ещё до '+money(c.fee*1.25)+'.</p>'+btn('sign:'+n,'Принять на обслуживание','action primary')+btn('plan:'+n,'Изучить инфраструктуру','action')+btn('defer:'+n,'Запросить время на подготовку','action'))
 }
 function planSite(n){
   const c=companies[n];

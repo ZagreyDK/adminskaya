@@ -120,9 +120,9 @@ if(a==='op'){
 if(state.job)return tell('Сначала заверши текущую работу');
 if(arg==='recoverfile'){
 if(!localQueue().some(q=>q.id==='restorefile'))return tell('Нет заявок на восстановление отдельного файла');
-modal('Восстановить отдельный файл','<p>FS-01 · Смета.xlsx</p><div class="report note">Последняя копия до 17:00 · вчера, 16:40</div><p>Копия попадёт в папку «Восстановлено» на FS-01. Сегодняшний файл останется на месте.</p><p class="sub">Система сверит контрольную сумму и проверит доступ отдела. Останавливать задания не нужно.</p>'+btn('execute:recoverfile','Восстановить копию · '+opTime(arg)+' мин','action primary')+btn('close','Отмена','action'));return
+modal('Восстановить отдельный файл','<p>FS-01 · Смета.xlsx</p><div class="report note">Последняя копия до 17:00 · вчера, 16:40</div><p>Копия попадёт в папку «Восстановлено» на FS-01. Сегодняшний файл останется на месте.</p><p class="sub">Система сверит контрольную сумму и проверит доступ отдела. Останавливать задания не нужно.</p>'+btn('execute:recoverfile','Восстановить копию · '+opMinutes(arg,focus)+' мин','action primary')+btn('close','Отмена','action'));return
 }
-modal(stationName(focus),'<p>'+commands[arg][1]+' · '+opTime(arg)+' мин</p>'+btn('execute:'+arg,'Выполнить','action primary')+btn('close','Отмена','action'))}
+modal(stationName(focus),'<p>'+commands[arg][1]+' · '+opMinutes(arg,focus)+' мин</p>'+btn('execute:'+arg,'Выполнить','action primary')+btn('close','Отмена','action'))}
 if(a==='execute'){dlg.close();runOp(arg)}
 if(a==='catalog')catalog();
 if(a==='challenge')newLab(arg)

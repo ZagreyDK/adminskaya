@@ -59,25 +59,67 @@ function activeFor(q){
 function pendingFor(i){
   return state.queue.filter(q=>q.owner===i&&assigned(q.n)<0).sort((a,b)=>a.order-b.order)
 }
-function candidate(w,i){
-  const eligible=q=>requiredLevel(q.id)<=crewLevel(w)&&!reserved(q)&&activeFor(q)<0;
-  const explicit=pendingFor(i).find(eligible);
-  if(explicit||w.policy===0)return explicit;
-  const pool=state.queue.filter(q=>(w.zone==null||w.zone<0||w.zone===tenant(q))&&q.owner==null&&(w.policy===2||requiredLevel(q.id)===1)&&
-    eligible(q)&&!state.queue.some(t=>t.owner!=null&&sameRepair(t,q)));
-  return pool.find(q=>w.role===specialty(q))||pool[0]
+// Assign free people together so hiring order never outranks a faster specialist.
+function assignFreeStaff(){
+  const staff=state.career.staff,free=new Set();
+  const ready=(q,i)=>requiredLevel(q.id)<=crewLevel(staff[i])&&!reserved(q)&&activeFor(q)<0;
+  let changed=false;
+  staff.forEach((w,i)=>{if(w.on&&!w.job&&!noc.busy(i))free.add(i)});
+  if(!free.size)return false;
+  function begin(i,q){
+    const w=staff[i]; // Lock the rate when the job actually starts.
+    if(!canWork(w,i)){
+      if(!w.warned){
+        w.warned=true;changed=true;
+        const msg=staffAt(i)[0]+' ждёт пополнения. Карьера → Команда';
+        tell(msg);log('Не хватает на смену',msg)
+      }
+      free.delete(i);return
+    }
+    if(!w.worked)log(staffAt(i)[0]+' на смене','Из бюджета отдела зарезервировано '+money(staffAt(i)[4]));
+    w.warned=false;w.worked=true;
+    w.job={n:q.n,left:stepMinutes(q,i),step:q.step};free.delete(i);changed=true;
+    log(staffAt(i)[0]+' в работе','№'+q.n+' · '+ticketTitle(q))
+  }
+  for(const q of state.queue.filter(q=>q.owner>=0).sort((a,b)=>a.order-b.order)){
+    if(free.has(q.owner)&&ready(q,q.owner))begin(q.owner,q)
+  }
+  const pool=[];
+  for(const q of state.queue){
+    if(ownerOf(q)!=null||reserved(q))continue;
+    const ids=[...free].filter(i=>{
+      const w=staff[i];
+      return (w.zone==null||w.zone<0||w.zone===tenant(q))&&
+        (w.policy===2||w.policy===1&&requiredLevel(q.id)===1)&&requiredLevel(q.id)<=crewLevel(w)
+    });
+    if(!ids.length)continue;
+    const eta=i=>remainingMinutes(q,i);
+    const profile=i=>+(roleOf(i)===specialty(q));
+    ids.sort((a,b)=>profile(b)-profile(a)||eta(a)-eta(b)||staffAt(a)[4]-staffAt(b)[4]);
+    pool.push({q,ids,slack:deadline(q)-q.age-Math.min(...ids.map(eta))})
+  }
+  pool.sort((a,b)=>a.slack-b.slack||a.q.n-b.q.n);
+  for(const {q,ids} of pool){
+    if(activeFor(q)>=0)continue;
+    const i=ids.find(i=>free.has(i)&&canWork(staff[i],i))??ids.find(i=>free.has(i));
+    if(i!=null)begin(i,q)
+  }
+  return changed
 }
 function staffEvent(events){
+  // Automatic jobs run in the background. Stop for explicit hand-offs only.
   state.career.staff.forEach((w,i)=>{
-    if(noc.busy(i)||!canWork(w,i))return;
-    if(w.job)events.push([state.min+w.job.left,firstName(i)+' · №'+w.job.n]);
-    else if(candidate(w,i))events.push([state.min+1,'Распределение заявок'])
+    if(!w.on||noc.busy(i)||!canWork(w,i))return;
+    const q=w.job?ticketByNo(w.job.n):pendingFor(i).find(t=>!reserved(t)&&crewLevel(w)>=requiredLevel(t.id));
+    if(q?.owner===i)
+      events.push([state.min+remainingMinutes(q,i),firstName(i)+' · №'+q.n])
   })
 }
 function creditWorker(w,fixed,host){
   const c=state.career,i=c.staff.indexOf(w),old=crewLevel(w),before=c.teamBonus;
   const gain=fixed.reduce((sum,q)=>sum+(q.self?0:10*requiredLevel(q.id)),0);
-  c.delegated+=fixed.length;w.closed+=fixed.length;w.xp+=gain;w.todayXP+=gain;
+  const work=fixed.filter(q=>!q.training).length;
+  c.delegated+=work;w.closed+=work;w.xp+=gain;w.todayXP+=gain;
   const personal=grantXP(fixed,w);
   const title=firstName(i)+' · '+numbers(fixed)+' · +'+gain+' XP';
   const report='Тебе · '+personal+' · отделу +'+money(c.teamBonus-before);
@@ -104,31 +146,13 @@ function helperStep(q,w,i){
   }
 }
 function staffMinute(){
-  let changed=false;
   releaseStaff();
+  let changed=assignFreeStaff();
   state.career.staff.forEach((w,i)=>{
-    if(!w.on||noc.busy(i))return;
-    const q=w.job?ticketByNo(w.job.n):candidate(w,i);
-    if(!q)return;
-    if(!canWork(w,i)){
-      if(w.job){w.job=null;changed=true}
-      if(!w.warned){
-        w.warned=true;
-        const msg=staffAt(i)[0]+' ждёт пополнения. Карьера → Команда';
-        tell(msg);log('Не хватает на смену',msg)
-      }
-      return
-    }
-    w.warned=false;
-    if(!w.job){
-      w.job={n:q.n,left:stepMinutes(q,i),step:q.step};
-      changed=true;
-      log(staffAt(i)[0]+' в работе','№'+q.n+' · '+ticketTitle(q))
-    }
-    if(!w.worked){
-      w.worked=true;changed=true;
-      log(staffAt(i)[0]+' на смене','Из бюджета отдела зарезервировано '+money(staffAt(i)[4]))
-    }
+    if(!w.on||!w.job||noc.busy(i))return;
+    const q=ticketByNo(w.job.n);if(!q)return;
+    if(!canWork(w,i)){w.job=null;changed=true;return}
+    if(!w.worked)w.worked=true;
     if(--w.job.left===0){atSite(tenant(q),()=>helperStep(q,w,i));changed=true}
     else if((tab==='career'&&careerPane==='staff')||(tab==='tickets'&&state.sel===q.n))changed=true
   });
@@ -139,7 +163,7 @@ function staffMinute(){
 // keeps a ticket with the player even while time is running.
 function blockReason(q,w,i){
   if(noc.busy(i))return 'Собирает диагностику L3';
-  if(requiredLevel(q.id)>crewLevel(w))return 'Нужен уровень '+requiredLevel(q.id);
+  if(requiredLevel(q.id)>crewLevel(w))return 'Уровень помощника от '+requiredLevel(q.id);
   if(!w.on)return 'Помощь приостановлена';
   if(!canWork(w,i))return 'Не хватает '+money(staffAt(i)[4]-available())+' на смену';
   return ''
@@ -178,7 +202,7 @@ function dispatchBar(q){
   const i=ownerOf(q),w=state.career.staff[i],active=activeFor(q);
   const job=w?.job,task=job&&ticketByNo(job.n);
   const progress=active>=0?(labs[task.id]?' · этап '+(task.step+1)+'/'+labs[task.id].steps.length:'')+' · ещё '+remainingMinutes(task,i)+' мин':'';
-  let status='Нужен уровень '+requiredLevel(q.id);
+  let status='Уровень помощника от '+requiredLevel(q.id);
   if(w&&noc.busy(i))status=firstName(i)+' · на паузе до отчёта L3';
   else if(w)status=firstName(i)+(active>=0?progress:!canWork(w,i)?' · ждёт пополнения':job?' · после №'+job.n:' · в очереди');
   if(i===-1)status='На тебе · автоподбор выключен';

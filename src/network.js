@@ -55,7 +55,7 @@ $('#inspect').scrollIntoView({block:'start'})
 function control(id,i,description,normal){
 let q=fault(id,i),[label,on,off]=controls[id],word=q?on:off;
 const pending=state.job&&state.job.id===id&&same({id,who:i},state.job.id,state.job.who);
-return '<div class="device "><div><b>'+label+'</b><small>'+(q?description:normal)+'</small></div>'+(word?(pending?'<small>В работе</small>':btn('wire:'+id+'-'+i,word,'switch',word+' · '+duration(id)+' мин')):'')+'</div>'
+return '<div class="device "><div><b>'+label+'</b><small>'+(q?description:normal)+'</small></div>'+(word?(pending?'<small>В работе</small>':btn('wire:'+id+'-'+i,word,'switch',word+' · '+jobMinutes(duration(id),q)+' мин')):'')+'</div>'
 }
 function related(qs){
 return qs.map(q=>btn('sel:'+q.n,ic('tickets',15)+'№'+q.n+' · '+ticketTitle(q),'link')).join('')
@@ -125,7 +125,7 @@ if(state.job)return tell('Сначала заверши текущую рабо�
 const q=fault(id,i),[name,on,off]=controls[id],act=q?on:off;
 if(!act)return;
 const host=scope(id,i),node=host[0]==='p'?pc(i):host[0]==='d'?sw(deptOf(i)):nodes[cases[id].sys][0];
-modal(node+' · '+name,'<p>'+act+' · '+(duration(id)+(q?remoteCost():0))+' мин</p><p class="sub">Изменение вступит в силу после завершения работы.</p>'+btn('apply:'+id+'-'+i,ic('tool',17)+act,'action primary')+btn('close','Отмена','action'))
+modal(node+' · '+name,'<p>'+act+' · '+jobMinutes(duration(id),q)+' мин</p><p class="sub">Изменение вступит в силу после завершения работы.</p>'+btn('apply:'+id+'-'+i,ic('tool',17)+act,'action primary')+btn('close','Отмена','action'))
 }
 function networkAction(a,arg){
 if(a==='node')locate(arg);
@@ -145,7 +145,7 @@ if(q)requestWire(arg,q.who);else tell('Нет подходящих объект�
 if(a==='empty')tell('Порт свободен');
 if(a==='cable'){
 let [n,j]=arg.split('-').map(Number),q=state.queue.find(x=>x.n===n);
-if(q&&q.ports.includes(j)){if(state.job)return tell('Сначала заверши работу');modal(sw(deptOf(q.who))+' · P'+two(j),'<p>Сосед — этот же коммутатор, P'+two(q.ports.find(z=>z!==j))+'.</p>'+btn('apply:loop-'+q.who,'Снять кабель · '+duration('loop')+' мин','action primary')+btn('close','Назад','action'))}
+if(q&&q.ports.includes(j)){if(state.job)return tell('Сначала заверши работу');modal(sw(deptOf(q.who))+' · P'+two(j),'<p>Сосед — этот же коммутатор, P'+two(q.ports.find(z=>z!==j))+'.</p>'+btn('apply:loop-'+q.who,'Снять кабель · '+jobMinutes(duration('loop'),q)+' мин','action primary')+btn('close','Назад','action'))}
 }
 if(a==='probe'){
 if(state.job)return tell('Сначала заверши текущую работу');

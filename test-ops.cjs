@@ -44,7 +44,7 @@ async function test(channel){
     const ok=(v,s)=>{if(!v)throw Error(s)};
     for(let i=0;i<3;i++)for(let root=0;root<4;root++){
       state=init();state.next=550;state.scripted=false;state.career.fund=9000;state.career.level=7;initGroup();defense.init();state.defense.dayWave=5;tab='network';noc.action('case');
-      const rng=Math.random;Math.random=()=>.01;advance(100);Math.random=rng;const q=open();
+      const rng=Math.random;Math.random=()=>.01;advance(state.l3Windows[0]);Math.random=rng;const q=open();
       ok(q.id==='crisis'&&!q.training,'scheduled');
       q.flow=i;q.root=root;q.line=i===2?2:46;
       const k='s'+[2,3,6][i];ok(dropping(k)===(root===0||root===3),'drops');
@@ -71,14 +71,14 @@ async function test(channel){
       state.defense.dayWave=5;state.career.fund=0;tab='network';noc.action('map')
     };
     reset();const rng=Math.random;Math.random=()=>0;
-    advance(100);ok(open().root===0,'line');
+    advance(state.l3Windows[0]);ok(open().root===0,'line');
     noc.action('line-'+open().line);noc.action('patch');advance(16);finishJob();
     ok(!state.queue.length&&state.opsReward===600,'manual repair');
     reset();
     const r=state.fabric[0];r.installed.push(1,3,5);
     for(const [a,b] of [[1,3],[3,5],[5,7],[5,6],[5,8]])r.links.push({a,b,rate:1000,mask:7});
-    advance(100);ok(!state.queue.length&&state.opsReward===250,'automatic failover');
-    reset();Math.random=()=>.31;advance(100);Math.random=rng;
+    advance(state.l3Windows[0]);ok(!state.queue.length&&state.opsReward===600,'automatic failover');
+    reset();Math.random=()=>.31;advance(state.l3Windows[0]);Math.random=rng;
     ok(open().root===1,'service cause');const host='s'+[2,3,6][open().flow];
     serviceJob(host,'restart');advance(state.job.left);finishJob();if(dlg.open)dlg.close();
     ok(!state.queue.length&&state.career.daily===40,'service restart');

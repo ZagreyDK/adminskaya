@@ -10,7 +10,7 @@ await p.goto(pathToFileURL(require('node:path').join(__dirname,'Adminskaya.html'
 const click=a=>p.locator('[data-do="'+a+'"]').first().click(),ev=s=>p.evaluate(s);
 const toggle=async k=>{await click('wire:'+k);await click('apply:'+k)};
 const toEnd=async()=>{for(let x=0;x<8&&await ev('!!state.job&&!dlg.open');x++)await click('skip');assert(await ev('dlg.open'));await click('close')};
-const op=async id=>{await p.locator('.operations summary').click();await click('op:'+id);await click('execute:'+id);await toEnd()};
+const op=async id=>{if(await p.locator('.operations:not([open])').count())await p.locator('.operations summary').click();await click('op:'+id);await click('execute:'+id);await toEnd()};
 assert.equal(await ev('state.queue.length'),3);
 await click('node:p3');await toggle('usb-3');await toEnd();
 assert(await ev('state.solved===1&&playing&&autoAudio'));
@@ -110,7 +110,7 @@ await ev('state.min=540;summary()');
 assert.equal(await ev('state.career.cash'),1900);await p.reload();assert.equal(await ev('state.career.cash'),1900);
 await click('nextCareer');await click('pane:staff');await click('hire:0');
 assert(await ev('state.career.staff.length===1&&state.career.cash===500'));
-await click('beginShift');await ev('state.queue=[];addTicket("queue",3);jump()');assert(await ev('assigned(open().n)===0&&staffBill()===350'));
+await click('beginShift');await ev('state.queue=[];addTicket("queue",3);advance(1);update()');assert(await ev('assigned(open().n)===0&&staffBill()===350'));
 await p.reload();await click('skip');assert(await ev('state.career.delegated===1&&state.solved===1&&state.career.daily===8'));
 await ev('state.min=540;summary()');assert.equal(await ev('state.career.cash'),2875);
 assert(await ev('state.career.fund===2650 && available()===2650 && state.career.slip.teamBonus===100'));
@@ -128,7 +128,7 @@ reset();runOp('sample','s4');addTicket('paper',1);open().step=1;jump();check(sta
 reset();addTicket('keys',3);addTicket('keys',7);startJob({kind:'wire',id:'keys',n:1,who:3,label:'Keyboard'},2);jump();check(state.solved===1&&open().who===7,'different PC');closeDialog();
 reset();addTicket('driver',1);state.next=2;startJob({kind:'op',cmd:'driver',host:'s4',id:'driver',n:1,who:1,label:'Driver'},4);const saved=Math.random;Math.random=()=>.1;jump();Math.random=saved;check(state.queue.length===2,'linked complaints');jump();check(state.queue.every(q=>q.step===1)&&state.solved===0,'advance both');closeDialog();
 reset();serviceJob('s1','stop');jump();closeDialog();serviceJob('s1','start');jump();check(state.career.daily===0&&state.career.bonus===0,'self');closeDialog();
-reset();state.career.level=5;state.day=4;state.career.cash=10000;careerAction('hire','0');careerAction('hire','1');addTicket('printer',0);addTicket('mouse',1);addTicket('queue',4);jump();check(assigned(1)===0&&assigned(2)===1,'unique staff');act('fix',open().slot);check(assigned(1)<0,'yield');advance(10);finishJob();closeDialog();check(state.solved===3&&state.career.delegated===2&&staffBill()===900,'parallel staff and first-line speed bonus');advance(3);check(state.solved===3,'continued');
+reset();state.career.level=5;state.day=4;state.career.cash=10000;careerAction('hire','0');careerAction('hire','1');addTicket('printer',0);addTicket('mouse',1);addTicket('queue',4);advance(1);const jobs=state.career.staff.map(w=>w.job.n);check(jobs[0]!==jobs[1]&&jobs.includes(3),'urgent queue and unique staff');state.sel=jobs[1];act('fix',open().slot);check(assigned(state.sel)<0,'yield');advance(10);finishJob();closeDialog();advance(3);check(state.solved===3&&state.career.delegated===2&&staffBill()===900,'parallel staff and first-line speed bonus');
 reset();state.career.points=18;for(let i=0;i<6;i++)for(let r=1;r<=3;r++)careerAction('learn',i);state.career.cash=50000;for(let i=0;i<4;i++)careerAction('buy',i);check(duration('choice')===4&&duration('mouse')===1&&testTime()===2&&askTime()===2&&opTime('mount')===1&&mugBenefit()===28,'modifier math');
 reset();state.day=2;state.career.cash=1800;careerAction('hire',0);addTicket('cycle',2);jump();jump();check(state.career.delegated===1&&state.solved===1,'printer reboot');return true})()`);console.log('progress, team, batch OK',shared);
 await ev(`(()=>{

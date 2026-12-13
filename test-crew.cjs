@@ -29,12 +29,12 @@ async function test(channel){
     for(const n of [2,3,1]){
       await click('sel:'+n);await click('dispatch:'+n);await click('give:'+n+',0')
     }
-    await click('skip');
+    await ev('advance(1);update()');
     assert(await ev('assigned(2)===0&&staffBill()===350'));
     await p.reload();assert(await ev('pendingFor(0).map(q=>q.n).join(",")==="3,1"'));
     await ev('advance(35);update()');
     assert(await ev('state.solved===3&&crewLevel(state.career.staff[0])===2&&state.career.staff[1].xp===0'));
-    await click('dispatch:4');await click('give:4,0');await click('skip');await click('skip');
+    await click('dispatch:4');await click('give:4,0');await click('skip');
     assert(await ev('state.solved===4&&state.career.staff[0].xp===50&&state.career.teamBonus===400'));
     const result=await ev(`(()=>{
       function reset(){

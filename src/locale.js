@@ -24,7 +24,7 @@ function localHTML(html){
 }
 function localShell(){
   document.documentElement.lang=language;
-  document.title=localText('Админская v1.3.1 · Симулятор ИТ-отдела');
+  document.title=localText('Админская v1.4 · Симулятор ИТ-отдела');
   document.querySelector('.brand').lastChild.textContent=localText('Админская');
   document.querySelector('#mood').nextSibling.textContent=localText('Стресс админа');
   document.querySelector('#office').setAttribute('aria-label',localText('Админская с видом на город'));

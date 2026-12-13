@@ -1,0 +1,4 @@
+#office,#movie{image-rendering:auto}
+.ava{align-items:flex-end}
+.ava svg,.person .ava svg{width:100%;height:100%}
+#logo{display:flex;align-items:center}

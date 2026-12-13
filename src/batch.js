@@ -8,10 +8,15 @@ if(!labs[q.id]||labTarget(q)!==j.host)return false;
 const required=labs[q.id].steps[q.step];
 return (j.kind==='op'&&required===j.cmd)||(j.kind==='daemon'&&j.action==='restart'&&restartStep[j.host]===required)
 }
-function incidentFromMistake(id,i){
-const first=state.num,ok=addTicket(id,i);
+function incidentFromMistake(id,i,training=false){
+const first=state.num,ok=addTicket(id,i,undefined,training);
 if(ok)state.queue.filter(q=>q.n>first).forEach(q=>q.self=true);
 return ok
+}
+function countClosed(tickets,n){
+  const count=tickets.filter(q=>!q.training).length;
+  state.solved+=count;state.total+=count;
+  if(state.contracts?.[n])state.contracts[n].solved+=count
 }
 function processBatch(j,base,worker=null){
 const s=state,done=[],progressed=[];
@@ -46,7 +51,7 @@ if(worker)return true;
 update();outcome('Операция выполнена',j.label,more,true);return true
 }
 const first=done.includes(base)?base:done[0],name=people[first.who].name,n=done.length;
-s.queue=s.queue.filter(q=>!done.includes(q));s.solved+=n;s.total+=n;if(s.contracts?.[site()])s.contracts[site()].solved+=n;
+s.queue=s.queue.filter(q=>!done.includes(q));countClosed(done,site());
 if(done.some(q=>q.id==='offlines6')){
   for(const q of localQueue())if(q.id==='mail'||q.id==='tls'){
     q.changed=clock(s.min);
@@ -73,7 +78,7 @@ function moreReports(){
 const j=state.job;
 if(!j||j.site!==site()||!j.n||Math.random()>.4)return false;
 const base=state.queue.find(x=>x.n===j.n);
-if(!base||base.self||!['cycle','wifi','queue','backup','driver','printip','paper','tx','walfull','linux','deploy','tls','stale','groups','dns',...Object.keys(daemonMap).map(unitFault)].includes(base.id))return false;
+if(!base||base.training||base.self||!['cycle','wifi','queue','backup','driver','printip','paper','tx','walfull','linux','deploy','tls','stale','groups','dns',...Object.keys(daemonMap).map(unitFault)].includes(base.id))return false;
 if(localQueue().filter(q=>q.id===base.id).length>=3)return false;
 const i=pick(idsHere().filter(x=>!state.away.includes(x)&&!state.queue.some(q=>q.who===x)));
 if(i===undefined)return false;

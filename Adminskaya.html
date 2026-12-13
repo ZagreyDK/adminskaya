@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Админская v1.3.1 · Симулятор ИТ-отдела</title><!-- Rubik
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Админская v1.4 · Симулятор ИТ-отдела</title><!-- Rubik
 Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik) Rubik-Italic[wght].ttf: Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -836,6 +836,370 @@ nav .newMail{background:#ffd878;color:#6b3627}
 @media(min-width:1121px) and (max-width:1230px){.tabrow nav button{font-size:12px;padding-inline:2px}.tabrow nav button .icon{width:15px}}
 
 .languages{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0}.languages b{margin-right:auto}.languages button[aria-pressed=true]{color:white;background:#7151d9}
+
+/* Admin Desk · shared workspace */
+:root{--ink:#252744;--muted:#656782;--pur:#6946da;--soft:#f0ecff;--paper:#fffefa;--line:#deddea;--edge:#cdcddd;
+ --shadow:0 2px 3px #35304b09,0 6px 16px -6px #30245221;--bold:1px solid var(--edge)}
+body{background:radial-gradient(ellipse at 8% 0%,#eae6fb70,transparent 58%),radial-gradient(ellipse at 100% 10%,#dcf2ef80,transparent 58%),#f7f6f2;background-attachment:fixed;min-height:100vh}
+header{background:#fffeffed;border-bottom:1px solid #dcdbe7;box-shadow:0 2px 10px #31254a05}
+.brand{font-weight:720;letter-spacing:-.9px}
+#time,.timeLeft,.end small,.entry small,.ledger b,#percent{font-variant-numeric:tabular-nums}
+#speeds{background:#f3f2f9;border-color:#d6d4e5;box-shadow:inset 0 1px 3px #251b5309}
+#speeds button.on{background:#343352;box-shadow:0 1px 3px #22174021}
+#jump,#coffee{border:1px solid #8ccfbe;box-shadow:inset 0 1px #ffffff90,0 2px 4px #25413409;color:#154e43;background:linear-gradient(180deg,#c8f6e8,#a0edd6)}
+#jump:hover{background:#97edd3}
+#coffee{border-color:#e7c68b;color:#684319;background:linear-gradient(180deg,#fff1ce,#ffe4b2)}
+#coffee:hover{background:#ffde9e}
+.tools button,.square{border:1px solid #d6d3e6;box-shadow:0 1px 3px #2926500a}
+#music{background:#f0ebff;color:#523897;border-color:#ddcffb}
+button{transition:background-color .15s,box-shadow .15s,border-color .15s,transform .12s}
+button:active{transform:translateY(1px)}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #7e54f2;outline-offset:2px}
+.primary,nav button.chosen{color:white;border:1px solid #6743d2;background:linear-gradient(165deg,#7a59e7,#6542d6);box-shadow:inset 0 1px #ffffff35,0 2px 4px #52389d35}
+.primary:not(:disabled):hover,nav button.chosen:hover{border-color:#5838bf;background:linear-gradient(165deg,#7151d9,#5934ca);box-shadow:0 3px 8px #583eb849}
+.frame{border-color:#d9d7e4}
+.hero{background:#fffefa;border:1px solid #cbc8df}
+.hero .scene{overflow:hidden}
+#office{object-position:center 57%;image-rendering:auto}
+#meter{height:13px;border:1px solid #e1dfec;border-radius:20px;box-shadow:inset 0 1px 2px #1f164b11}
+#meter:after{right:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1.5px),#ffffffc0 calc(10% - 1.5px) 10%)}
+#percent{color:#19705b}
+.hero:has(#meter[data-risk="warm"]) #percent{color:#9a550f}
+.hero:has(#meter[data-risk="hot"]) #percent{color:#ba323c}
+.hero .heart{color:#f35e73;stroke:#bf3850}
+#toast,dialog{box-shadow:0 8px 36px #27204629,0 2px 6px #27204614}
+dialog{border:1px solid #cac5de}
+dialog::backdrop{background:#24224161;backdrop-filter:blur(4px)}
+.hintPlan{padding:10px 12px;border-radius:10px;color:#533ca4;background:#f2effe;margin-bottom:12px}
+.hintPlan summary{font-weight:550;cursor:pointer}
+.hintPlan p{color:var(--ink);margin:7px 0 1px}
+.tabrow{margin:18px 0}
+.tabrow nav{min-width:0;width:100%;display:flex;flex-flow:row nowrap;justify-content:space-between;align-items:center;gap:3px;padding:4px;background:#fffefd;border:1px solid #dcdaea;border-radius:14px;box-shadow:0 2px 7px #30245209;overflow:auto;scrollbar-width:thin;scrollbar-color:#cec8e9 transparent}
+.tabrow nav button{flex:0 0 auto;flex-direction:row;white-space:nowrap;gap:5px;border-width:1px;border-radius:10px;font-size:13px;letter-spacing:-.1px;min-height:37px}
+.tabrow nav button:not(.chosen){color:#464462}
+.tabrow nav button svg{width:17px}
+.tabrow nav button:not(.chosen):hover{background:#f3efff;color:#5f3cc5}
+.tabrow nav button em{display:inline-block;font-size:11px;padding:0 4px;line-height:19px;height:19px;min-width:19px;border-radius:6px;white-space:nowrap}
+.tabrow nav button:focus-visible{outline-offset:-2px}
+.picker{gap:7px;margin-bottom:15px}
+.picker button:not(.primary),.catalog{border:1px solid #dcd9e9;background:#ffffffa8}
+.picker button:not(.primary):hover,.catalog:hover{border-color:#aa92f4;color:#5b3cc0;background:#f3efff}
+.picker button{padding:7px 13px}
+.list{scrollbar-color:#c4bfdc transparent;scrollbar-width:thin}
+.listCap h2{letter-spacing:-.4px}
+.list .listCap{position:sticky;top:0;z-index:1;padding:3px 0 9px;margin:0;background:#f6f5f5}
+.ticket,.ticket.active{padding:13px 14px;gap:12px;background:#fffefd;border:1px solid #d9d7e5;box-shadow:0 2px 6px #35205f07;display:flex;justify-content:flex-start;min-height:80px;margin-bottom:10px}
+.ticket:hover,.ticket.active:hover{border-color:#aa91fa;background:#f8f6ff}
+.ticket.active{background:linear-gradient(105deg,#ede8ff,#f7f4ff);box-shadow:inset 0 0 0 1px #805aef,0 3px 10px #3f209815;border-color:#805aef}
+.ticket.escalated .subject strong{color:#a72944}
+.ticket.blocked .ticketStatus{color:#9c510a}
+.ticket.escalated .ticketStatus{color:#ae3243}
+.ticket:focus-visible{outline-offset:-2px}
+.subject{min-width:0;gap:6px;flex:auto;display:flex;flex-direction:column}
+.subject strong{font-size:15px;overflow-wrap:anywhere;line-height:1.26}
+.sender,.ticketStatus,.ticketTiming,.end small,.requestInfo{display:flex;align-items:center}
+.sender{gap:6px;flex-wrap:wrap}
+.sender b{font-size:13px;line-height:1.25;font-weight:400;overflow-wrap:anywhere}
+.sender .firmTag,.practice{font-size:11px;font-weight:550;padding:2px 6px;margin:0}
+.sender .firmTag{color:var(--tone)}
+.practice{background:#e2eefc;color:#264c85;border-radius:5px}
+.ticket .ava,.person .ava{border-color:#8f84ad47;border-radius:12px;box-shadow:inset 0 -4px 8px #36175b0c}
+.ticket .end{gap:6px;flex:none;display:flex;align-items:flex-end;flex-direction:column}
+.ticketStatus{font-size:12px;font-weight:500;gap:4px;color:#56467f}
+.ticketTiming{gap:6px;white-space:nowrap}
+.ticketTiming .badge{font-size:11px;padding:3px 6px}
+.end small{gap:3px;font-size:12px;color:#51526b}
+.end small.tight{color:#ad223a;font-weight:600}
+.p2{color:#ac2840;background:#ffe0e4}.p1{color:#8e550d;background:#ffedc5}.p0{color:#176147;background:#daf4e9}
+.quote{background:linear-gradient(125deg,#f3f2f9,#f7f7fb)}
+.requestInfo{gap:6px 8px;flex-wrap:wrap;margin:8px 0}
+.requestInfo>*{margin:0}
+.requestInfo .timeLeft+.firmTag{margin:0}
+.requestInfo .remote{font-size:12px}
+.fromticket .link{margin:0}
+.report{line-height:1.45}
+.dispatch{background:#f2f3fc}
+.action:not(.primary){border-color:#d6d3e4;box-shadow:0 1px 3px #39285408}
+.action:not(.primary):not(:disabled):hover{background:#f5f1ff;border-color:#977fe3}
+.link:hover,.hint:hover{color:#472898}
+.link:hover{text-decoration:underline}
+.card{background:#fbfaff;border-color:#e2dfed}
+.unit{box-shadow:0 2px 4px #2513430e;background:linear-gradient(180deg,#fdfcff,#f2f1fa);border-color:#c5c0d8}
+.unit.picked,.unit:hover{outline:none;border-color:#7353dd;box-shadow:0 0 0 1px #7353dd,0 4px 10px #6044d32d}
+.workbar{background:linear-gradient(90deg,#ebfaf7,#f8fffb);border:1px solid #b6e2d4;box-shadow:var(--shadow)}
+.shiftLog .entry{display:grid;grid-template-columns:115px 30px 1fr;gap:13px;border-top:1px solid #ecebf2;margin:0;padding:13px 0;font-size:14px;align-items:start;overflow-wrap:anywhere}
+.shiftLog .entry small{font-size:13px;margin:2px 0}
+.entry .logIcon{border-radius:8px;background:#f0edf8;color:#5a4782;display:grid;place-items:center;width:26px;height:26px}
+.entry.bad .logIcon{background:#ffe0e5;color:#992840}
+.entry.ok .logIcon{background:#dcf6ec;color:#107455}
+.entry.new .logIcon{background:#e6eeff;color:#3559b3}
+.entry.routine{color:#66667c;font-size:13px;padding:8px 0}
+.entry.routine b{font-weight:500}
+.entry p{margin:3px 0 0;color:#575671}
+.entry.routine p{font-size:13px}
+
+/* Career and server hardware */
+.careerTop{background:linear-gradient(115deg,#f8f6ff,#fff 50%,#f1f9f8)}
+.careerTabs button:not(.primary){border-color:#d4d0e3}
+.pathhead{border-color:#dfdfe9}
+.payroll,.opsSummary,.careerTop,.ledger{padding:13px 17px;gap:12px}
+.opsSummary,.careerTabs,.payroll{margin-top:12px;margin-bottom:12px}
+.opsSummary b{font-variant-numeric:tabular-nums}
+.ledger{background:linear-gradient(120deg,#ddf7eb,#f3fbf9);border-color:#bfded2}
+.dcCab{background:linear-gradient(145deg,#424765,#292c48 48%,#303551);border-color:#30314e;box-shadow:inset 0 2px #777e9c,inset 0 -4px #23263e,0 6px 12px #2923441c}
+.dcCab .dcRoof{color:#f6f7ff}
+.dcFrame{box-shadow:inset 0 2px 6px #05071c9c,0 1px #757b99}
+.dcDevice:not(.offline,.picked,.ups,.fan){background:linear-gradient(#646f96,#414b6d 54%,#363e5d 95%,#2b324d);box-shadow:inset 0 1px #939ac2,inset 0 -1px #26293d,0 2px 5px #0e193244}
+.dcDevice.ups:not(.picked,.offline){background:linear-gradient(#696a80,#45455e,#36384f)}
+.dcDevice.fan:not(.picked,.offline){background:linear-gradient(#39757a,#2e4e67)}
+.dcGrille{background:radial-gradient(#13172a 1.1px,#323853 1.5px) 0 0/4px 4px;box-shadow:inset 0 2px 3px #15162e7d}
+.dcDevice strong{background:#121c2c;text-shadow:0 0 5px color-mix(in srgb,var(--light) 44%,transparent)}
+.dcModel b:before{box-shadow:0 0 5px 1px var(--light),inset 0 1px #fff9}
+.dcFans i{background:radial-gradient(circle,#25303b 21%,transparent 23%),repeating-conic-gradient(#57d6c6 0 24deg,#152535 24deg 60deg)}
+.dcRow.active{background:#ebe7fc}
+.dcScope{box-shadow:0 5px 15px #24253f24}
+@media(min-width:1121px) and (max-width:1280px){
+ .tabrow nav button{font-size:12px;gap:4px;padding-inline:4px!important}
+ .tabrow nav button svg{width:15px}
+}
+@media(min-width:760px) and (max-width:1120px){
+ .tabrow nav{justify-content:start}
+ .tabrow nav button{padding-inline:7px!important}
+ .ticket,.ticket.active{padding:10px;gap:9px}
+ .ticket .ava{width:38px;height:38px}
+ .ticket .ava svg{max-width:100%;height:auto}
+ .subject strong{font-size:14px}
+ .sender b{font-size:12px}
+}
+@media(min-width:760px) and (max-width:960px){
+ .ticket,.ticket.active{display:grid;grid-template-columns:40px 1fr;padding:11px}
+ .ticket .ava{grid-row:span 2}
+ .ticket .end{align-items:center;justify-content:space-between;flex-direction:row;flex-wrap:wrap;width:100%}
+ .ticketTiming,.ticketStatus{gap:3px}
+ .ticketTiming .badge{font-size:10px;padding:2px 4px}
+ .ticket .end small,.ticket .end .ticketStatus{font-size:11px}
+ .ticket .end svg{display:none}
+}
+@media(min-width:1000px) and (max-height:840px){
+ .top{height:56px}
+ main.wrap{padding-top:12px}
+ .hero{height:148px;min-height:0}
+ .hero aside{padding:9px 18px}
+ .hero #meter{margin:7px 0}
+ .hero #coffee{margin-top:8px;padding:6px 11px}
+ .tabrow{margin:12px 0}
+ .tabrow nav{padding:3px}
+ .tabrow nav button{padding-block:5px!important;min-height:33px}
+ .picker{margin-bottom:10px}
+ .picker button{padding:6px 11px}
+ .desk{gap:14px}
+ .desk .list{padding-top:0;max-height:calc(100dvh - 340px);min-height:320px}
+ .ticket,.ticket.active{padding:10px 12px;min-height:70px;margin-bottom:8px}
+ .ticket .ava{width:42px;height:42px}
+ .ticketStatus{line-height:1.15}
+ article{padding:13px 17px}
+ .detailTitle h2{font-size:19px}
+ article .hint{padding:3px 6px}
+ .quote{margin:8px 0 4px;padding:9px 12px}
+ .quote p{margin-top:5px;font-size:14px;line-height:1.4}
+ .requestInfo{margin:6px 0}
+ .fromticket{gap:8px}
+ .fromticket .link{padding:3px 0}
+ .dispatch{padding:5px 10px;margin:6px 0}
+ .dispatch .improve{padding:5px 9px}
+ .caption{margin:7px 0 6px;font-size:14px}
+ .action{padding:7px 13px;min-height:37px;margin-top:5px}
+ .report{margin-top:6px;padding:7px 11px}
+ .workbar{margin-bottom:12px;padding:9px 15px}
+ .careerTop,.ledger,.opsSummary,.payroll{padding:10px 15px;gap:9px}
+ .careerTop h2,.ledger h2{font-size:19px}
+ .opsSummary,.careerTabs,.payroll{margin-top:10px;margin-bottom:10px}
+ .dcCab{--u:28px}
+ .dcModel b{font-size:13px}
+ .dcDevice strong,.dcCell{font-size:11px;padding:2px 4px}
+ .dcTop{margin-bottom:10px}
+}
+@media(max-width:759px){
+ .top{padding:7px 0;gap:6px}
+ .brand{gap:6px;font-size:19px}
+ .timebox{gap:4px}
+ #jump{padding:4px 7px}
+ #speeds button{width:29px;height:27px}
+ main.wrap{padding-top:9px}
+ .hero{min-height:0}
+ .hero .scene{height:clamp(74px,21vw,136px)}
+ .hero aside{padding:7px 12px;column-gap:9px;row-gap:1px}
+ .hero #meter{height:10px;margin:3px 0}
+ #trend{font-size:11px}
+ .hero #coffee{padding:5px 8px}
+ .hero #coffee small{font-size:11px}
+ .tabrow{margin:10px 0}
+ .tabrow nav{justify-content:start;scrollbar-width:none;scroll-snap-type:x proximity;gap:4px;padding:3px;scroll-padding-inline:6px}
+ .tabrow nav::-webkit-scrollbar,.picker::-webkit-scrollbar{display:none}
+ .tabrow nav button,.tabrow nav button[data-do]{display:flex;flex-direction:row;padding:7px 10px;gap:6px;font-size:13px;min-height:35px;scroll-snap-align:start}
+ .tabrow nav button svg{width:16px;height:16px}
+ .tabrow nav button[data-do] em{display:inline-block;min-width:17px;font-size:11px}
+ .picker{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:5px;margin-bottom:7px;padding:2px 2px 4px}
+ .picker button{flex:none;padding:6px 9px;white-space:nowrap;font-size:12px}
+ .desk{grid-template-columns:minmax(0,1fr);gap:8px}
+ .desk .list{padding:0 2px;max-height:clamp(125px,21dvh,190px);scroll-padding-top:42px}
+ .list .listCap{padding:0 0 6px}
+ .list .listCap h2{font-size:17px}
+ .list .listCap button{font-size:12px;padding:6px 8px}
+ .ticket,.ticket.active{padding:9px;min-height:58px;gap:8px;margin-bottom:6px;border-radius:11px}
+ .ticket .ava{width:35px;height:35px}
+ .ticket .ava svg{max-width:100%;height:auto}
+ .ticket .subject{gap:4px}
+ .subject strong{font-size:13px}
+ .sender b,.ticketStatus{font-size:11.5px}
+ .sender .firmTag,.sender .practice{font-size:10px;padding:1px 5px}
+ .ticket .end,.ticketTiming{gap:4px}
+ .ticketTiming .badge{font-size:10px;padding:2px 4px}
+ .end small{font-size:11px}
+ .ticket .end svg{width:12px}
+ article,.sheet{padding:13px}
+ .detailTitle h2{font-size:17px}
+ .detailTitle .hint{flex:none;font-size:12px}
+ .quote{padding:10px;margin:10px 0 4px;font-size:14px}
+ .quote p{margin-top:6px;line-height:1.4}
+ .requestInfo{margin:6px 0}
+ .fromticket .link{padding:4px 0}
+ .caption{margin:9px 0 6px;font-size:14px}
+ .dispatch{padding:7px 9px;margin:5px 0}
+ .action{font-size:14px;min-height:40px;margin-top:6px;padding:9px 10px}
+ .shiftLog .entry{grid-template-columns:26px minmax(0,1fr);column-gap:10px;row-gap:3px}
+ .entry .logIcon{grid-row:1/3;grid-column:1}
+ .entry small{grid-column:2}
+ .entry p{font-size:13px}
+ .careerTop,.ledger,.opsSummary,.payroll{gap:9px;padding:12px}
+ .careerTop h2,.balance h2{font-size:16px}
+}
+@media(max-width:380px){
+ .ticket .ava{display:none}
+ .timebox #speeds button{width:25px}
+ .ticketTiming svg{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ button,#toast,nav .tdPing{animation:none!important;transition:none}
+}
+
+/* Keep critical information within reach on short and narrow displays. */
+#cal .today,#cal .mapStress{display:inline-flex;align-items:center;gap:6px;color:inherit;font-size:inherit}
+#cal .mapStress{display:none}
+.onmap #cal .dayNo{display:none}
+.onmap #cal .mapStress{display:inline-flex;font-size:13px;font-weight:600;gap:4px;padding:4px 6px;border-radius:8px;background:#ffe8ec;color:#962e45}
+.mapStress svg{color:#eb5166;stroke:#bf3850}
+.tabrow nav button em{position:static}
+.desk .list{scroll-padding-top:42px}
+.ticket .sender .practice{color:#244d88}
+.triage .action:first-child{margin-top:0}
+.pickSite,.requestInfo,.ticketStatus{line-height:1.35}
+@media(min-width:1000px) and (max-height:840px){
+ .triage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .triage .action{margin:0;padding:7px 10px;gap:8px;font-size:14px}
+ .triage .action:only-child{grid-column:span 2}
+}
+@media(max-width:759px){
+ .onmap #cal .today{display:none}
+ .onmap #cal .mapStress{font-size:12px}
+ .tabrow nav button[data-do] em{position:static}
+ .desk .list{max-height:159px}
+ .ticket,.ticket.active{padding:7px 9px;min-height:55px}
+ .ticketTiming .badge{font-size:10px}
+ .caption:has(+.triage){display:none}
+ .triage{margin-top:7px}
+ .triage:empty{margin-top:0}
+ .triage .action{font-size:13px;gap:5px}
+ .triage .action small{font-size:12px}
+ .desk .list,.picker,.tabrow nav{overscroll-behavior-x:contain}
+}
+@media(max-width:460px){
+ #cal .today{gap:4px;font-size:12px}
+ #cal .today svg{display:none}
+ .tabrow nav button[data-do] em{font-size:11px}
+ article .detailTitle .hint{font-size:0;gap:0;min-width:28px;min-height:28px}
+ article .detailTitle .hint .icon{width:19px;height:19px}
+ article .requestInfo .firmTag{font-size:12px}
+}
+@media(max-width:360px){
+ .top #time{font-size:16px}
+ .timebox #speeds button{width:22px}
+ #cal .today{font-size:11px}
+ .ticket .sender .practice{display:none}
+}
+#office,#movie{image-rendering:auto}
+.ava{align-items:flex-end}
+.ava svg,.person .ava svg{width:100%;height:100%}
+#logo{display:flex;align-items:center}
+.td .tdBoard{border-color:#211f41;background:#111935}
+.td .tdHead,.td .tdTools{padding:9px 14px;background:linear-gradient(115deg,#191c39,#293055)}
+.td .tdTop{margin-bottom:10px}
+.td .tdCap{padding:8px 14px}
+.td .tdBox{gap:7px;padding:13px}
+.td .tdBox .action{padding:9px}
+.td .threatList,.td .threatHelp{padding-block:7px}
+.td .threatBtn{padding-block:6px}
+.td .threatGuide{margin-bottom:11px}
+.td .tdNews{padding-top:9px}
+.td .tdBottom{padding:11px 15px;margin-top:12px}
+.td .tdDamage{border-radius:8px;background:#ffe5d4;color:#7a311b;padding:4px 7px;font-size:12px}
+.td .tdEmblem,.labList .tdEmblem,#tdTip .tdEmblem{image-rendering:auto;filter:drop-shadow(0 1px 0 #181d3752);flex-shrink:0}
+.td .tdItem{padding-block:9px}
+.td .tdGo{padding-block:9px}
+.td .tdPad[aria-pressed=true]:focus-visible{outline:2px solid white}
+.td .tdPad:hover{outline:2px solid #fff9bbaa;box-shadow:0 0 15px 3px #ffe2a347}
+.td .tdField canvas{image-rendering:auto}
+.td .routes{padding:5px 15px}
+.td .mapTabs{padding-block:5px}
+@media(max-width:759px){
+  .td .tdHead,.td .tdTools{padding:8px;gap:6px}
+  .td .tdHealth{flex-wrap:wrap}
+  .td .tdHead span{display:none}
+  .td .tdTools button{font-size:11px;line-height:1.15}
+  .td .tdHead .tdGo{font-size:12px;padding:8px}
+  .td .tdTools button{padding:8px 5px}
+  .td .cityScroll .cityField{min-width:655px}
+}
+@media(prefers-reduced-motion:reduce){.td *{animation:none!important;transition:none!important}}
+.td .tdDrone svg{display:block;width:58px;max-width:92%;height:auto;margin:0 auto}
+.td .tdDrone{filter:drop-shadow(0 1px 5px #150f2d)}
+.td .tdDrone b{border-radius:8px;display:inline-block;background:#251943ed;border:1px solid #ffc166c2}
+.td .tdDrone:hover{filter:drop-shadow(0 0 6px #ffc166)}
+.td .tdSkill:disabled{opacity:.72}
+.td .tdEmblem,.labList .tdEmblem{height:auto;max-width:100%}
+.td .tdItem:not(:disabled) .tdEmblem{transition:transform .18s ease}
+.td .tdItem:hover:not(:disabled) .tdEmblem{transform:translateY(-2px) scale(1.09)}
+@media(min-width:1170px){
+  .td .tdBoard{display:grid;grid-template-columns:minmax(0,1fr) max-content}
+  .td .tdHead{grid-area:1/1;gap:8px;padding:8px 10px 8px 15px}
+  .td .tdHead b{font-size:16px}
+  .td .tdHead span{display:none}
+  .td .tdTools{grid-area:1/2;padding:7px 12px 7px 1px;gap:6px;background:#282f53}
+  .td .tdHead .tdGo,.td .tdTools button{font-size:12px;padding:9px}
+  .td .tdBoard>:is(.routes,.mapTabs,.tdField,.cityScroll){grid-column:1/-1}
+}
+@media(min-width:1000px) and (max-height:820px){
+  .td .tdTop,.td .threatGuide{margin-bottom:8px}
+  .td .tdTop h2{font-size:19px}
+  .td .threatList,.td .threatHelp{padding-block:5px}
+  .td .tdItem{padding-block:8px}
+  .td .counter>div{margin-bottom:1px}
+  .td .tdFoot{padding-bottom:10px}
+  .td .tdSide .action{padding:7px;font-size:13px}
+}
+@media(max-width:480px){
+  .td .tdTop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+  .td .tdTop .improve{justify-self:stretch;margin:0;font-size:12px;padding:8px}
+  .td .tdTop h2{grid-column:1/-1}
+  .td .tdTop .tdHealth{gap:4px}
+  .td .tdTop .tdHealth meter{display:none}
+  .td .tdTop .tdHealth small{max-width:100%}
+  .td .tdTop b{justify-self:end;font-size:12px}
+  .td .tdDrone svg{max-width:70%}
+}
+
+
+.td .tdSkill.live:disabled{opacity:1;color:#c4fffe;background:#226477;border-color:#76dfed}
 </style><body>
 <header><div class="wrap top">
 <div class="brand"><div id="logo"></div>Админская</div>
@@ -843,7 +1207,7 @@ nav .newMail{background:#ffd878;color:#6b3627}
 <div class="tools"><button id="music" data-do="music" title="Музыка"></button><button class="square" data-do="help" title="Как играть"></button><button class="square" data-do="settings" title="Настройки"></button></div>
 </div></header>
 <main class="wrap">
-<section class="hero frame"><div class="scene"><canvas id="office" width="360" height="82" aria-label="Админская с видом на город"></canvas></div>
+<section class="hero frame"><div class="scene"><canvas id="office" width="1800" height="410" aria-label="Админская с видом на город"></canvas></div>
 <aside><div class="stresshead"><span id="mood"></span>Стресс админа<b id="percent"></b></div><div id="meter"></div>
 <div id="trend"></div><button id="coffee" data-do="rest"></button></aside></section>
 <div class="tabrow"><nav></nav><div id="score"></div></div>
@@ -2662,7 +3026,7 @@ const enWords={
   "Решение руководителя": "IT lead decision",
   "Сопоставь данные, затем проверь гипотезу. Ошибка добавит 6 пунктов стресса": "Compare findings and test a hypothesis. A mistake adds 6 stress points",
   "Проверить и изменить схему": "Inspect and edit topology",
-  "Учения": "Drills",
+  "Учения": "Drill",
   "без награды": "no reward",
   "За решение": "Reward",
   "стресса, 40 XP, 600 ₽ отделу, 200 ₽ к возможной личной премии": "stress, 40 XP, ₽600 for IT and ₽200 toward your possible bonus",
@@ -3301,7 +3665,49 @@ const enWords={
   "Анти-DDoS": "Anti-DDoS",
   "Восстановлено": "Restored",
   "Команда терминала": "Command",
-  "перерывов": "breaks"
+  "перерывов": "breaks",
+  "Смена компании. Сеанс SSH закрыт": "Company changed. SSH session closed",
+  "Уровень помощника от": "Assistant level required",
+  "Версия 1.4. Игра автоматически сохраняется в этом браузере. При переносе файла сохранение может остаться на старом месте": "Version 1.4. Progress saves automatically in this browser. Moving the file may leave your save behind",
+  "До подписания собери команду. Со следующей смены серверная филиала работает в фоне": "Build your team before signing. The branch server room runs in the background from the next shift",
+  "Закрой больше 80% рабочих заявок. У каждого сервера должно остаться больше 80% здоровья с учётом всего урона за смену. Перезапуск урон не отменяет": "Close over 80% of work tickets and keep every server above 80% health after all shift damage. Reboots do not erase damage",
+  "Ручные поручения идут первыми. Автоподбор учитывает филиал, запас времени, профиль и скорость свободных сотрудников. Подключение занимает 4 минуты или 1 минуту при закреплении. Специалист по ИБ автоматически разгоняет башню в своём секторе. За рабочую заявку тебе начислят 8 XP, после подключения завода — 4 XP. Отдел получит 100 ₽ за обычную заявку или 200 ₽ за многошаговый ремонт. При начале работы ставка резервируется до конца смены. Переводы с личного счёта добровольные и без возврата": "Manual assignments come first. Auto-pick considers branch, deadline, specialization and time to finish. Connecting takes 4 minutes or 1 for assigned staff. Security automatically boosts a tower in its sector. Delegated tickets earn you 8 XP or 4 after the factory joins. IT earns ₽100 per regular ticket or ₽200 for multi-step fixes. Wages are reserved when work starts. Personal transfers are optional and final",
+  "Тренировка занимает игровое время и даёт опыт. Выплаты, доверие и доля закрытых рабочих заявок от неё не зависят": "Practice takes game time and earns XP. It does not count towards payouts, trust or work ticket completion",
+  "Причина скрыта. Учения занимают время. Они не влияют на премию, доверие и процент закрытия. Выбери симптом": "The cause is hidden. Drills take time and do not count towards bonuses, trust or completion. Select a symptom",
+  "Серверная работает в фоне с первого посещения или со следующей смены после подключения компании": "The server room runs in the background after your first visit or from the first full shift after a company joins",
+  "Учения начнутся сразу. Сбои и заявки сохранятся. Учебные заявки не влияют на премию, доверие и процент закрытия": "Drill starts immediately. Failures and tickets persist. Practice tickets do not count towards bonuses, trust or completion",
+  "Потери 36%, растут ошибки CRC на участке": "36% loss, rising CRC errors on",
+  "задержка записи 955 мс": "write latency 955 ms",
+  "диск отвечает за 955 мс": "disk responds in 955 ms",
+  "ожидание блокировки 52 с": "lock wait 52 s",
+  "из старого кэша, повтор разрешения через 75 с": "from stale cache, retry resolution in 75 s",
+  "Потери 40%, растут ошибки CRC на участке": "40% loss, rising CRC errors on",
+  "задержка записи 990 мс": "write latency 990 ms",
+  "диск отвечает за 990 мс": "disk responds in 990 ms",
+  "ожидание блокировки 56 с": "lock wait 56 s",
+  "из старого кэша, повтор разрешения через 90 с": "from stale cache, retry resolution in 90 s",
+  "Свободна": "Unassigned",
+  "Блокировка": "Blocked",
+  "Подробнее": "More details",
+  "Подключение к филиалу": "Branch connection",
+  "Какие узлы затронуты? Сравни симптомы и время появления ошибок": "Which hosts are affected? Compare symptoms and error times",
+  "Какие сервисы пропали одновременно? Что их объединяет": "Which services went down together? What do they have in common",
+  "На каком этапе прерывается отправка? Проверь доступность сервиса": "Where does delivery stop? Check service availability",
+  "Какая версия нужна сотруднику? Вспомни, что нельзя потерять": "Which version does the user need? What must you keep",
+  "Что изменилось перед сбоем? Поищи первое необычное событие в журналах": "What changed before the failure? Look for the first unusual log entry",
+  "Сравни рабочее место с соседним. Какие подключения отличаются": "Compare with a nearby workstation. Which connections differ",
+  "Это случилось только у одного сотрудника? Уточни детали и сравни их с результатами проверки": "Is only one person affected? Ask for details and compare with your test results",
+  "Серверная компании работает в фоне со следующей смены или сразу после первого посещения. Следи за питанием и температурой стоек": "The server room runs in the background from the next shift or immediately after your first visit. Check rack power and temperature",
+  "по спаму": "vs spam",
+  "После перезапуска сервер снова работает при 100% защиты. Для премии учитывается весь урон за смену": "A reboot restores live protection to 100%. Bonus calculations include all damage this shift",
+  "Для премии": "For bonus",
+  "Одна цель за выстрел. Урон по спаму выше на 50": "Single target. Damage against spam increases by 50",
+  "Маршрут пакетов от интернета к серверам": "Packet route from the internet to your servers",
+  "Резерв на 1 200 W для своей стойки": "1,200 W backup for this rack",
+  "Следи за питанием и нагревом. За предотвращённый плановый простой отдел получит 350 ₽. При отказе запусти хост, чтобы закрыть связанные заявки": "Check power and temperature. Prevent downtime to earn IT ₽350. Start a failed host to close the related tickets",
+  "Сотрудник разбивает компьютер и уходит через дверь": "An employee smashes the PC and walks out",
+  "открытые заявки. ticket 2 — выбрать и прочитать заявку #2. hint — получить подсказку к выбранной": "open tickets. ticket 2 selects and reads ticket #2. hint gives a clue for the selected ticket",
+  "с": "s"
 }
 ;
 // Translate only at the display boundary. Saved events, action IDs and commands stay canonical.
@@ -3330,7 +3736,7 @@ function localHTML(html){
 }
 function localShell(){
   document.documentElement.lang=language;
-  document.title=localText('Админская v1.3.1 · Симулятор ИТ-отдела');
+  document.title=localText('Админская v1.4 · Симулятор ИТ-отдела');
   document.querySelector('.brand').lastChild.textContent=localText('Админская');
   document.querySelector('#mood').nextSibling.textContent=localText('Стресс админа');
   document.querySelector('#office').setAttribute('aria-label',localText('Админская с видом на город'));
@@ -3359,108 +3765,371 @@ let out='';
 rows.forEach((row,y)=>[...row].forEach((a,x)=>{if(pal[a])out+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+pal[a]+'"/>'}));
 return '<svg aria-hidden="true" width="'+rows[0].length*scale+'" height="'+rows.length*scale+'" viewBox="0 0 '+rows[0].length+' '+rows.length+'" shape-rendering="crispEdges">'+out+'</svg>';
 }
-$('#logo').innerHTML=sprite(['..############..','.#+----------+#.','.#-##########-#.','.#-#bbbbbbbb#-#.','.#-#bgbbbgbb#-#.','.#-#bgbbbgbb#-#.','.#-#bbgggbbb#-#.','.#-#bbbbbbbb#-#.','.#-##########-#.','.#---------gg-#.','..############..','......#--#......','....########....'],{'#':ink,'+':'#efeaff','-':'#a489ff',b:'#433973',g:'#71ffd1'},3);
+$('#logo').innerHTML='<svg aria-hidden="true" width="46" height="40" viewBox="0 0 46 40" stroke="#262441" stroke-width="2.5" stroke-linejoin="round"><path fill="#9e8bed" d="M18 28H28L30 37H16Z"/><rect x="2" y="2" width="42" height="30" rx="6" fill="#ad9aff"/><rect x="6" y="6" width="34" height="21" rx="4" fill="#413978"/><path d="M16 12v3m14-3v3m-12 5q5 4 10 0" fill="none" stroke="#72ffce" stroke-linecap="round"/><path d="M12 37h22" stroke-linecap="round"/><path d="M8 4h13" stroke="#e9ddff" stroke-width="1.5"/></svg>';
+
+function staffColors(i){
+  const [hair,shine]=[['#763738','#b95d3d'],['#332638','#5e3d58'],['#583830','#9a5945'],['#923a27','#ee8045'],['#352d47','#63557c'],['#553147','#934776'],['#654c47','#c5a491']][i%7];
+  const [skin,shade]=[['#ffd1a3','#eb946d'],['#fdb589','#d67c62'],['#ffe1bc','#ed9c79'],['#ffd19d','#e88858'],['#fbbb8d','#e48967'],['#c97e57','#9a5041']][i%6];
+  return {hair,shine,skin,shade,shirt:['#8253de','#3b77b0','#23886f','#d95461','#e58042'][i%5],
+    long:people[i]?.woman??[0,3,5,7,9,10,14,15,17,20,22,25,26,28].includes(i),glasses:i%4===0||i===5}
+}
+const faceCache=new Map();
 function face(i){
-const long=people[i]?.woman??[0,3,5,7,9,10,14,15,17,20,22,25,26,28].includes(i), glasses=i%4===0||i===5;
-let h=[['....hhhhhh....','..hhHHHHHhh...','..hHHHHHHHhh..','.hHHhhHHHHHh..','.hHhsshhhHHHh.','.hhhsssssshhh.'],['....hh..hh....','..hhHHhhHhh...','..hHHHHHHHhh..','..hhHHHHHHHh..','..hshhhhhhhh..','..hssssssssh..'],['......hhhhhh..','...hhhHHHHHh..','..hHHHHHHHhh..','..hHhhhhhhh...','..hhhssssshh..','..hssssssssh..']][long?0:1+i%2];
-return sprite([...h,glasses?'..h###ss###h..':'..hs#ssss#sh..',glasses?'.ss#s#ss#s#ss.':'.sss#ssss#sss.','..stssssssts..',long?'.hhssskkssshh.':'...ssskksss...',long?'.hHhttsssthhh.':'....ttssst....',long?'.hHhccTttcchh.':'...cccTttcc...', '..cccCcTccCcc.','..cccCccccCcc.'],{s:i%6===5?'#ce8662':'#ffce98',t:i%6===5?'#9c5540':'#ed956e',h:['#74382e','#3a2a3c','#4f3730','#814332','#36304b','#533248','#5b463e'][i%7],H:['#bc6136','#543952','#7f5340','#fa9344','#5b506b','#80486b','#aa9181'][i%7],k:'#8b4140',c:['#8555c5','#3373a0','#468e74','#d85f5e','#d79143'][i%5],C:'#ffe7c0',T:'#fff','#':ink},3)
+  if(faceCache.has(i))return faceCache.get(i);
+  const {hair,shine,skin,shade,shirt,long,glasses}=staffColors(i);
+  const fringe=long?['M5 22Q1 3 21 3Q40 3 37 23L32 20Q27 18 23 10Q18 17 10 18L7 24Z','M6 22Q1 7 11 5Q15 1 24 3Q40 5 35 23L32 17L31 12L27 17L26 12L22 16H11L9 22Z'][i%2]:
+    ['M6 22Q2 14 7 8Q3 3 13 5Q22 1 31 4L29 6L37 5L35 11Q39 16 34 22L31 16L30 11Q23 19 13 16L10 15L8 22Z','M6 22Q0 14 6 11Q3 5 11 6Q14 1 20 4Q27 -1 31 5Q39 4 36 11Q39 15 34 22L31 15L28 13Q23 17 19 13Q14 17 10 14L8 22Z','M6 22Q3 8 11 6L10 3L17 4Q26 0 33 4L30 7L36 8L34 11L35 21L31 17L29 12L20 16L22 13L10 17L8 22Z'][i%3];
+  let out='<svg aria-hidden="true" viewBox="0 0 42 42" stroke="#332841" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.3">';
+  const shape=(d,fill='none',s,w)=>'<path d="'+d+'" fill="'+fill+'"'+(s?' stroke="'+s+'"':'')+(w?' stroke-width="'+w+'"':'')+'/>';
+  if(long){
+    if(i%3===0)out+='<circle cx="30" cy="8" r="7" fill="'+hair+'"/>';
+    out+=shape('M5 15Q4 6 20 4Q38 5 37 16L38 27Q38 40 22 38Q1 40 4 27Z',hair)+shape('M7 22Q5 29 9 32M34 20Q37 27 33 31','none',shine,2)
+  }
+  out+=shape('M5 44Q5 34 17 33H25Q37 34 37 44',shirt)+shape('M17 29V34Q21 39 25 34V29Z',shade)+shape('M17 33L21 37L15 39L12 34M25 33L21 37L27 39L30 34','#fff7eb','none');
+  out+=shape('M8 20C2 18 4 27 9 26Q12 33 21 33Q31 33 33 26C39 26 39 18 34 20V16Q34 7 21 7Q8 7 8 16Z',skin);
+  out+=shape(fringe,hair)+shape('M10 10Q16 5 22 7M26 7L28 8','none',shine,2.4);
+  for(const x of [15,27]){
+    out+='<ellipse cx="'+x+'" cy="22.4" rx="1.45" ry="1.95" stroke="none" fill="#302439"/><ellipse cx="'+(x+(x<20?-2:2))+'" cy="26.4" rx="2.6" ry="1.25" fill="#db5657" fill-opacity=".4" stroke="none"/>';
+    out+=shape('M'+(x-2)+' 18q2 -1.2 4 0','none',hair);
+    if(glasses)out+='<rect x="'+(x-5)+'" y="19.6" width="10" height="6.5" rx="2.7" fill="#aeeeff" fill-opacity=".14"/>'
+  }
+  if(glasses)out+=shape('M20 22H22M8 21H10M32 21H34');
+  if(!long&&i%3===1)out+=shape('M10 26Q14 31 18 29H24Q30 30 32 26Q30 34 21 34Q12 34 10 26',hair,'none');
+  out+=shape('M19 28q2 '+(i%2===0?2.3:1.6)+' 4 0','none','#863f47',1.25)+'</svg>';
+  faceCache.set(i,out);return out
 }
-const ctx=$('#office').getContext('2d');
+
+// All dimensions are illustration units. Both canvases render at 5x for crisp lines.
+function deskPen(c){
+  c.lineCap=c.lineJoin='round';
+  function draw(p,f,s,w){
+    if(f){c.fillStyle=f;c.fill(p)}
+    if(s){c.strokeStyle=s;c.lineWidth=w;c.stroke(p)}
+  }
+  function line(d,f=null,s=null,w=.7){draw(new Path2D(d),f,s,w)}
+  function oval(x,y,rx,ry,f,s,w=.7,rot=0){const p=new Path2D();p.ellipse(x,y,rx,ry,rot,0,Math.PI*2);draw(p,f,s,w)}
+  function rect(x,y,a,b,f,r=0,s=null,w=.7){
+    if(!r&&!s){c.fillStyle=f;c.fillRect(x,y,a,b);return}
+    const p=new Path2D();p.roundRect(x,y,a,b,r);draw(p,f,s,w)
+  }
+  function gradient(y,h,...colors){
+    const g=c.createLinearGradient(0,y,0,y+h);
+    colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g
+  }
+  function light(x,y,r,col){
+    const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');
+    rect(x-r,y-r,2*r,2*r,g)
+  }
+  function at(x,y,angle,fn,scale=1){
+    c.save();c.translate(x,y);c.rotate(angle);c.scale(scale,scale);fn();c.restore()
+  }
+  return {line,oval,rect,gradient,light,at}
+}
+function deskPlant(c,x,y,scale,leafy=false){
+  const {line,oval,rect,gradient,at}=deskPen(c);
+  at(x,y,0,()=>{
+    for(let i=0;i<9;i++){
+      at(0,-9,-1.2+i*.29,()=>{
+        let h=6+(i*5)%8;
+        c.scale(1,h/10);
+        line('M0 1Q-6 -5 0 -12Q6 -4 0 1Z',i%2?'#55b583':'#31877a','#28465a',.55);
+        line('M0 0Q-1 -5 0 -10',null,i%2?'#b8ee83':'#64c893',.65)
+      },leafy?1.12:1)
+    }
+    line('M-6.7 -9H6.7L5 -1Q4 1 -4 0L-5 -1Z',gradient(-9,9,'#ffb37b','#fff5c3','#f39967'),'#643a48');
+    rect(-7,-10,14,2.7,'#ffdf9a',1,'#60384a');
+    line('M-4 -6L-3.3 -2',null,'#fff6d8',1.5)
+  },scale)
+}
+
+function skyline(c,t,min){
+  const {line,oval,rect,gradient,light,at}=deskPen(c);
+  let seed=987;const random=n=>(seed=seed*16807%2147483647)%n;
+  const phase=Math.min(1,Math.max(0,(min-315)/225)),transition=(a,b)=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*phase)).join(',')+')';
+  c.save();c.beginPath();c.rect(87,0,165,55);c.clip();
+  rect(86,-1,167,59,gradient(0,55,transition([91,170,237],[85,65,161]),transition([161,226,250],[235,133,168]),'#ffdfa3'));
+  const sx=106+min*.219,sy=16+Math.pow(min/540,3)*21;
+  light(sx,sy,33,'#fff2a1dc');oval(sx,sy,6.5,6.5,'#fff9d8');
+  for(let i=0;i<8;i++){
+    let x=40+(i*86+t*(i%2?.052:.025))%222;
+    at(x,6+random(18),0,()=>{
+      line('M-16 0Q-15 -2 -10 -2Q-8 -7 -3 -5C0 -13 8 -11 10 -5Q15 -6 16 -2Q24 -2 23 0Z',phase>.5?'#ffdeadad':'#fffde8cb');
+      rect(-13,1,16,.6,'#ffe9b8cb',.3)
+    },.46+random(60)/100)
+  }
+  for(let k=0;k<3;k++){
+    const pal=[['#c2d7ea','#a0bde0','#98b6d5'],['#95b8de','#738fc2','#6e91bd'],['#807fb4','#5b628e','#565986']][k];
+    for(let x=84;x<255;){
+      const y=18+random(15)+k*10,w=8+random(14);
+      rect(x,y,w,56-y,pal[0]);rect(x+w*.68,y,w*.32,56-y,pal[1]);rect(x,y,w,.7,'#ffecbc');
+      if(w>12){
+        rect(x+2,y-2,w*.5,2,pal[1]);rect(x+5,y-3-random(6),.5,7,pal[1])
+      }
+      for(let j=y+2;j<54;j+=3.5)for(let l=x+1;l<x+w-3;l+=3)rect(l,j,1.7,1.7,random(12)<1+phase*6?'#ffe09f':pal[2]);
+      x+=w+random(3)
+    }
+  }
+  // Pale reflections and the warm tint of dusk.
+  rect(86,0,167,55,'rgba(87,46,115,'+(.34*phase)+')');
+  line('M88 0H120L102 54H88ZM124 0H130L112 55H106ZM198 0H212L194 55H180Z','#ffffea26');
+  at(77+(t*.19)%201,15+2*Math.sin(t/24),0,()=>{
+    line('M0 0L-1 -2L2 -.5H5L2 -4L4 -4L8 -.5Q12 -.5 12 0Q12 1 7 1L4 3H2L4 1Z','#4a6395');
+    rect(-22,0,19,.4,'#fff7dd88')
+  },.52);
+  c.restore()
+}
+function deskRoom(c,t,min){
+  const {line,oval,rect,gradient,light,at}=deskPen(c);
+  const wood='#84434e',shadow='#512e4b46',cream='#fff0c1',mint='#65f9cc';
+  rect(0,0,360,82,gradient(0,70,'#f49b79','#ffd4a0','#f8937a'));
+  for(let i=0;i<90;i++)rect(i*4,0,.4,70,'#ffeeae2d');
+  // Window and thin slatted blind.
+  rect(82,-3,173,63,wood,1,ink,1.1);skyline(c,t,min);
+  for(const x of [83,133,195,249]){
+    rect(x,-1,4,56,'#67405c',.4,'#3b2b4a',.65);
+    rect(x+.7,-1,1.1,56,'#e19879')
+  }
+  rect(87,0,162,9,'#3e2e5540');
+  for(let y=-1;y<7;y+=3){
+    rect(81,y,174,2.4,'#dc8972',.5,'#573556',.65);
+    rect(82,y+.1,172,.6,cream)
+  }
+  for(let x of [97,237])rect(x,0,.6,8,'#926272');
+  rect(81,54,175,5,'#bd6463',.8,'#512f47',.8);rect(81.5,54.5,174,1.8,cream,.5);
+  line('M256 0H275L351 62H294Z M285 0H296L360 54V61Z','#fff2c94a');
+  line('M82 0L42 26V43L82 16Z','#ffeea646');
+  // Server rack with disk bays, grilles and status lights.
+  rect(0,2,47,82,shadow,2);
+  rect(-4,1,48,84,'#73679c',1.8,ink,1.4);rect(0,1.8,42,1.2,'#b4b1e6');
+  rect(-4,4,45,79,ink,1);
+  for(let i=0;i<8;i++){
+    const y=5+i*9.5;
+    rect(-1,y,41,8.6,gradient(y,8.6,'#7876a9','#454870','#423665'),.8);
+    rect(0,y+.6,39,.45,'#a59ec9');
+    for(let j=0;j<4;j++){
+      rect(j*5.5+.5,y+2,5,5,'#20203e',.6);
+      rect(j*5.5+1.3,y+3,1.2,3,'#544873',.25)
+    }
+    for(let j=0;j<3;j++){
+      let color=(Math.floor(t/(3+j))+i*3+j)%7===0?'#364165':j===2?'#ffbd73':mint;
+      rect(25+j*5,y+3.4,3,1.9,color,.45);
+      if(color[1]!=='3')light(26+j*5,y+4.4,5,color+'49')
+    }
+    oval(42.4,y+4,.48,.48,'#49395a')
+  }
+  // Clock follows the shift, including minute hand motion.
+  oval(64,20,11,11,shadow);oval(63,18,11,11,'#664061',ink,.85);oval(63,18,9.3,9.3,cream);
+  for(let i=0;i<12;i++)at(63,18,i*Math.PI/6,()=>rect(-.35,-8.6,.7,i%3?.9:1.55,wood,.25));
+  at(63,18,(min+540)*Math.PI/360,()=>rect(-.65,-5.7,1.3,7,ink,.5));
+  at(63,18,min*Math.PI/30,()=>rect(-.45,-7.3,.9,8,ink,.4));
+  oval(63,18,1,1,'#ff7063');
+  for(let i=0;i<3;i++)at(51+10*i,34+i%2*4,(i-1)*.08,()=>{
+    rect(.7,1,9,8,shadow);rect(0,0,9,8,[cream,'#87dfc6','#ffe162'][i]);
+    rect(3,-.6,3,1.2,'#fffbe6aa');rect(1.3,2,6,.45,wood);rect(1.3,3.8,4,.45,wood)
+  });
+  // Shelf, books and trailing vine.
+  rect(267,24,88,4,shadow,.5);
+  rect(265,21,89,4,'#b85c52',.8,'#573048',.8);rect(265.5,21.5,88,1,cream,.5);
+  for(let i=0;i<10;i++){
+    let x=286+i*5.5,h=12+i*7%6;
+    at(x,20.8,i>=8?.27:0,()=>{
+      rect(0,-h,5.4,h,['#806ccc','#f06856','#68c9ab','#fdb854','#527aac'][i%5],.45,'#573852',.52);
+      rect(1,-h+1.5,3.3,2,cream,.3);
+      rect(1,-3,3.4,.65,cream,.3);rect(1,-5,3.4,.65,cream,.3)
+    })
+  }
+  deskPlant(c,275,20.5,.84);
+  for(let i=0;i<3;i++){
+    at(269+i*5,18,0,()=>{
+      for(let j=0;j<(i===1?10:6);j++){
+        let dx=Math.sin(j*.77)*2;
+        line('M'+dx+' '+(j*2.7)+'L'+(Math.sin((j+1)*.77)*2)+' '+(j*2.7+2.7),null,'#3d6c53',.65);
+        oval(dx+(j%2?1.6:-1.6),j*2.7,1.4,2.45,j%2?'#4baf74':'#287c66','#315745',.42,j%2?-.7:.7)
+      }
+    })
+  }
+  // Framed print.
+  at(294,29,-.035,()=>{
+    rect(1.3,1,25,22,shadow,1);rect(0,0,25,22,wood,1,ink,.8);rect(1.5,1.5,22,19,cream);
+    rect(3,3,19,14,gradient(3,14,'#6358a2','#fa9b96'));
+    oval(16.5,8,3.1,3.1,'#ffe492');
+    line('M3 16L7 12L12 15L17 11L22 14V17H3Z','#66507b');
+    line('M7 17Q7 13 9 12L8 7L11 9H13L15 7L14 12Q16 13 16 17Z',ink);
+    for(let x of [10,13])oval(x,11,.6,.7,mint);
+    line('M14 16C19 17 20 14 18 14',null,ink,1);
+    rect(9,18.3,7,.54,'#b97262')
+  });
+  // Floating fairy lights.
+  line('M254 4Q276 47 319 34Q352 28 362 40',null,'#674262',.57);
+  for(const [x,y] of [[257,9],[261,15],[265,20],[284,33],[290,35],[324,33],[335,32],[349,33],[358,38]]){
+    light(x,y+1,7,'#ffe56b85');oval(x,y+1,1.25,1.7,'#fff6b8','#d38161',.3)
+  }
+}
+
+function deskScreen(c,x,y,chart,t,stress){
+  const {line,rect,oval,gradient,at,light}=deskPen(c);
+  const mint='#5ff0d0',lilac='#b298fc',warn=stress>=75?'#ff7b78':mint;
+  at(x,y,0,()=>{
+    rect(23,30,7,9,'#514471',.6,ink,.8);rect(16,37,22,2,'#766ba2',.6,ink,.8);
+    rect(0,0,54,33,gradient(0,33,'#9185bd','#635787'),1.8,ink,1.1);
+    rect(1,.7,52,.6,'#cec1f2',.2);
+    rect(1.7,1.8,50.6,28.8,gradient(1,29,'#252745','#353765'),1,ink,.6);
+    rect(2.5,2.4,49,3.8,'#494c77',.6);
+    for(let i=0;i<3;i++)oval(5+i*2.35,4.2,.7,.7,['#ff8b89','#ffc878',mint][i]);
+    rect(46,31.5,3,.65,mint,.32);
+    if(chart){
+      for(let j=0;j<4;j++)rect(5,9+j*3,44,.3,'#454e79');
+      let path='M5 18';
+      for(let j=0;j<24;j++)path+=' L'+(5+1.9*j)+' '+(13+2.6*Math.sin(j*.8+t*.09)+1.5*Math.sin(j*3.7));
+      line(path,null,warn,.75);
+      line(path+'V19H5Z',warn+'24');
+      for(let j=0;j<11;j++){const h=2+5*Math.abs(Math.sin(j*.8+t*.05));rect(7+j*2.6,28-h,1.9,h,lilac,.3)}
+      oval(42,24.5,3.3,3.3,'#282d52',warn,1.45);
+      rect(42,20,4,4,'#32355f')
+    }else{
+      rect(4,7,8,22,'#36395d',.5);
+      for(let i=0;i<8;i++){
+        rect(5,8+i*2.7,5,.9,'#7479ae',.3);
+        let x=14+(i%3)*1.6,w=4+i*7%8;
+        rect(x,8+i*2.7,w,1.05,[lilac,warn,'#ffb380'][i%3],.3);
+        rect(x+w+1.5,8+i*2.7,4+i*3%11,1.05,'#7687ca',.3)
+      }
+      if(t%8<5)rect(32,26.5,1.2,2,mint)
+    }
+    line('M3 2H17L8 30H3Z','#cdcaff0b');light(26,18,35,warn+'15')
+  })
+}
+function deskCat(c,t){
+  const {line,rect,oval,gradient,at}=deskPen(c);
+  const dark='#793645',fur='#fe9c42',stripe='#db5834',cream='#fff0c1';
+  oval(278,70.5,23,2,'#612d455d');
+  at(276,69+Math.sin(t*.23)*.5,0,()=>{
+    line('M-8 -2 Q-6 -19 6 -17 Q22 -16 19 -3Q18 2 4 1Z',gradient(-17,18,'#ffbf57','#fc913a','#e96635'),dark,.85);
+    for(let x of [-1,3,7])at(x+2,-16.3,-.25,()=>line('M-1 0Q-1 6 1 7L1.4 0Z',stripe));
+    line('M-6 0Q-3 -8 3 -6C10 -3 13 -9 14 -6Q16 0 7 0Z',cream);
+    at(20,-8,.14*Math.sin(t*.12),()=>{
+      line('M-7 -6Q5 -4 1 4Q-1 11 -16 9Q-19 6 -14 5Q2 5 -7 -1',fur,dark,.8);
+      line('M-7 5L-9 10L-6 10L-5 5M-2 4L-3 9L0 7L0 3Z',stripe);
+      line('M-12 5Q-16 4 -17 7Q-17 10 -12 9Z',cream)
+    })
+  });
+  at(267,62,0,()=>{
+    line('M-9 -4L-8 -12Q-7 -14 -2 -8H3Q9 -14 9 -10L10 -3Q15 7 1 8Q-12 9 -10 -2Z',fur,dark,.85);
+    line('M-8 -5L-7 -10L-4 -7ZM5 -7L8 -10V-5Z','#f77258');
+    line('M-3 -7L-2 -3L-1 -8H1L2 -3L3 -7Z',stripe);
+    line('M-9 3Q-4 -1 0 1Q5 -1 10 3Q8 8 0 7Q-6 7 -9 3Z',cream);
+    line('M-7 -1Q-5 1 -3 -1M3 -1Q5 1 7 -1M-1.6 3Q0 4 0 2Q0 4 1.6 3',null,dark,.85);
+    line('M-1.5 1L0 2.5L1.5 1Z',dark);
+    line('M-6 2L-13 1M-6 3L-12 4M7 2L13 1M7 3L12 4',null,dark,.47)
+  });
+  for(let i=0;i<2;i++)oval(262+i*12,69.8,3.9,1.9,cream,dark,.6);
+  for(let i=0;i<2;i++){
+    let a=(t/32+i*.5)%1;
+    c.globalAlpha=Math.sin(a*Math.PI)*.86;
+    at(265+a*4,45-a*10,-.1,()=>line('M0 0H3L0 3H3',null,'#714966',.9),.7+.6*a)
+  }
+  c.globalAlpha=1
+}
+function deskAdmin(c,t,stress){
+  const {line,oval,rect,gradient,at,light}=deskPen(c);
+  const bright='#b390ff',mint='#68ffce',band=gear(2)?mint:bright;
+  // Hoodie, extended right forearm and chair.
+  line('M132 84Q128 62 146 55L167 54Q180 56 184 69Q184 73 195 73Q198 77 194 83Z',gradient(55,28,bright,'#6f53c6','#4c3988'),ink,1.25);
+  line('M139 60Q134 70 136 80M171 62Q178 66 179 78M175 66L171 69M180 76L185 75',null,'#553688',1);
+  line('M136 64Q143 52 149 53L165 52L176 62L171 70Q155 61 141 70Z','#9671e5','#442963',.9);
+  line('M137 64Q153 55 174 61',null,'#d7c3ff',1.25);
+  at(156+Math.sin(t*.11)*.45,42+Math.sin(t*.2)*.55,Math.sin(t*.086)*.032,()=>{
+    line('M-7 10L-7 16Q2 21 9 15V10Z','#ed956d','#57384a',1);
+    line('M-13 3Q-9 16 6 16Q17 15 18 2Q14 -9 0 -12Z','#f8b17c',ink,1);
+    // Head silhouette and softly lit locks.
+    line('M-16 7Q-23 0 -18 -6L-20 -7L-15 -9L-17 -13L-10 -12Q-6 -19 3 -16L8 -18L7 -15Q19 -14 17 -4L20 -3L17 2L11 6L10 11L7 9L5 14L2 12L-1 15L-4 12L-7 15L-8 12L-13 14L-12 11Z',gradient(-17,32,'#995963','#5e3550','#402c4e'),ink,1.15);
+    line('M-17 3Q-15 -4 -10 -5M-14 8Q-11 0 -6 -2M-8 10Q-9 7 -5 5M-2 12Q3 7 0 4M4 10Q8 4 6 1M8 3Q11 -2 9 -7',null,'#402642',.95);
+    line('M-14 -7Q-10 -12 -4 -10M-4 -13Q-1 -15 4 -13M5 -12L9 -10M-8 -5L-5 -7',null,'#bf7274',1.6);
+    const arc='M-18 2C-22 -25 16 -27 17 2';
+    line(arc,null,ink,5.4);line(arc,null,'#7151c4',3.3);line('M-18 -6C-13 -23 10 -22 15 -7',null,band,1.4);
+    for(let i of [-1,1])at(i*17,4,-.14*i,()=>{
+      rect(-4,-7,8,14,'#5e46a6',3,ink,1.2);rect(-3.2,-6.2,6.4,11.3,band,2.8);
+      rect(-2.6,-5.3,5.2,10.5,'#433779',2.4,ink,.7);oval(0,.3,1.5,2.1,mint);
+      light(0,.3,6,'#76fbcc59')
+    });
+    if(gear(2))line('M20 5Q23 11 19 14H16',null,ink,1.35);
+    if(stress>55)at(25,-3+Math.sin(t*.6),.2,()=>{
+      line('M0 0C-8 11 7 10 0 0','#5fd8ed',ink,.65);
+      oval(-.6,4,.8,1.1,'#fff')
+    })
+  });
+  rect(135,67,40,25,gradient(67,14,'#8577ba','#38305f'),5,ink,1.3);
+  rect(137,69,36,19,'#403765',3,'#a390cd',.6);
+  rect(139,70.5,32,14,gradient(70,13,'#655394','#403163'),2);
+  line('M142 71V82M169 71V82',null,'#8975bb',.6)
+}
+
 function paint(t,min,stress){
-const c=ctx,r=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.floor(x),Math.floor(y),w,h)},box=(x,y,w,h,col,b=1)=>{r(x,y,w,h,ink);r(x+b,y+b,w-2*b,h-2*b,col)},draw=(x,y,a,p,s=1)=>a.forEach((l,j)=>[...l].forEach((v,i)=>{if(p[v])r(x+i*s,y+j*s,s,s,p[v])}));
-let seed=121,rand=n=>(seed=seed*16807%2147483647)%n;
-const d='#433558',sh='#765783',cream='#ffdda6',pink='#ed9b87',vio='#a188ea',blue='#6a6eaa',mint='#69f2ce',white='#ffefcb';
-r(0,0,360,82,'#eaa18c');r(0,0,360,57,'#ffc397');r(0,1,360,3,'#f9b68e');
-for(let i=0;i<130;i++)r(rand(360),rand(56),rand(5)+1,1,'#ffb88f');
-// Window, skyline and moving clouds
-box(85,-5,163,66,d,2);const eve=min>=380;
-for(let i=0;i<54;i++)r(89,i,155,1,(eve?['#a099ed','#dca7ee','#ffafa5','#ffca90','#ffe297']:['#65bfea','#86dafa','#9de5fc','#bceef8','#ffedcd'])[Math.floor(i/11)]);
-for(let i=0;i<6;i++){
-let x=88+(i*43+Math.floor(t/24))%155,y=6+i%3*7;
-for(let j=0;j<5;j++)r(x,y+j*2,Math.min(7+rand(25),244-x),2,white);
-}
-for(let k=0;k<2;k++)for(let x=89;x<244;){
-let w=Math.min(8+rand(15),244-x),y=22+rand(18)+k*9,cl=k?'#7777b5':'#84adc9';
-r(x,y,w,54-y,cl);r(x,y,w-3,54-y,k?'#9998cf':'#a3c9df');
-if(w>8){r(x+3,y-3,w-7,3,cl);r(x+4,y-8,1,6,cl)}
-for(let j=y+2;j<53;j+=4)for(let l=x+2;l<x+w-3;l+=4)r(l,j,2,2,rand(6)?cl:cream);
-x+=w}
-for(let x of [88,137,191,241]){r(x,0,4,55,d);r(x+1,0,1,55,pink)}
-for(let i=0;i<3;i++){r(84,i*4,165,3,d);r(84,i*4,164,1,cream);r(84,i*4+1,164,1,pink)}
-box(82,53,169,6,pink);r(83,54,166,2,white);
-function plant(x,y,s=1){
-draw(x,y,['......dd......','..dd.dggd..d..','.dggddggd.dgd.','.dlggdggddggd.','..dgggdfdggd..','...ddgdfggd...','dd...dffdd.dd.','dggdddfdddgld.','.dgfggfggggd..','..ddffffddd...','....dffd......','..dddddddddd..','..dpppppppdd..','...dwwwwppd...','...dwwwwppd...','...dwwppppd...','....dddddd....'],{d:ink,g:'#55b37e',l:'#a6e878',f:'#247265',p:'#d47762',w:cream},s)}
-// shelves
-box(266,19,88,5,'#ac615d');r(267,20,86,1,cream);
-for(let x=290;x<347;x+=6){let y=rand(7)+2;box(x,y,6,20-y,[vio,'#6adaae','#ea7364',cream][rand(4)]);r(x+1,14,4,2,white)}
-plant(270,2);
-for(let j=0;j<17;j++){r(270+Math.round(2*Math.sin(j/3)),18+j,1,2,d);if(j%3===0)box(268+rand(5),18+j,4,4,'#47a56e')}
-box(286,28,25,24,d);r(288,30,21,20,white);r(290,32,17,14,'#9686d6');
-draw(292,34,['..........oo.','...c.c....oo.','..ccccc......','..cwcwc......','...ccc.......','..ccccc...cc.','..ccccc....c.','.ccccccccccc.'],{c:ink,o:cream,w:mint});
-for(let i=0;i<3;i++){let x=[59,69,65][i],y=[32,35,43][i];r(x+1,y+1,8,7,'#cc776d');r(x,y,8,7,[white,'#ffec70','#98e4bd'][i]);r(x+1,y+2,5,1,sh);r(x+1,y+4,3,1,sh)}
-// clock
-r(57,9,20,13,d);r(60,6,14,19,d);r(59,10,16,11,white);r(61,8,12,15,white);
-for(let a=0;a<12;a++)r(67+6*Math.cos(a*Math.PI/6),15+6*Math.sin(a*Math.PI/6),1,1,d);
-for(let i=0;i<6;i++)for(let a of [(min+540)*Math.PI/360,min*Math.PI/30])r(67+i*Math.sin(a),15-i*Math.cos(a),1,1,ink);
-// server racks
-box(-4,3,50,82,blue,2);r(0,6,42,76,d);
-for(let i=0;i<7;i++){let y=7+i*10;box(-3,y,44,10,'#4e4876');r(0,y+1,39,1,'#8987bf');r(0,y+4,23,4,ink);for(let j=0;j<6;j++)r(j*4,y+4,1,4,sh);for(let j=0;j<3;j++)r(26+j*5,y+5,3,2,(Math.floor(t/4)+i*j)%5?(j===2?cream:mint):'#33606c')}
-r(43,67,317,15,ink);r(43,68,317,8,'#da856b');r(43,68,317,2,cream);r(43,76,317,2,'#aa5960');
-plant(46,37,2);
-function screen(x,y,w,h,k){
-box(x+w/2-3,y+h,6,7,d);box(x+w/2-10,67,20,3,d);box(x,y,w,h,blue,2);r(x+3,y+3,w-6,h-6,'#27284e');r(x+w-6,y+h-3,2,1,mint);
-for(let i=0;i<10;i++){
-if(k){r(x+5,y+5+3*i,4,1,blue);let L=rand(11)+4;r(x+11,y+5+i*3,L,1,[mint,'#de95fe','#ffb67e'][i%3]);r(x+13+L,y+5+i*3,rand(10)+4,1,'#8587e7')}
-else {r(x+6,y+6+i*3,7,1,blue);r(x+16+3*i,y+21-rand(11),2,12,[vio,mint][i%2])}}
-if(!k){r(x+15,y+22,w-20,12,'#27284e');for(let i=0;i<4;i++)r(x+17,y+23+3*i,rand(16)+7,1,i%2?vio:mint)}
-}
-screen(104,26,53,39,true);screen(162,25,55,40,false);
-box(222,31,24,39,blue,2);box(226,36,16,4,d);r(227,44,4,2,mint);for(let i=0;i<5;i++)r(228+i*2,53,1,11,d);
-box(83,58,14,11,ink);box(81,56,12,14,cream);r(83,57,9,2,'#6e3c42');r(83,60,2,8,white);r(86,62,4,3,'#c55956');
-for(let i=0;i<8;i++)r(85+Math.round(Math.sin(i+t/3)),47+i,2,1,white);
-box(193,71,16,4,d);r(197,71,6,1,blue);
-if(gear(0)){box(81,53,13,17,'#3baca0');box(80,52,15,4,white);r(83,56,2,12,mint);r(87,60,3,4,cream)}
-if(gear(1)){box(245,64,10,5,d);box(249,45,3,20,blue);box(247,43,12,3,blue);box(254,40,9,7,'#ffb045');box(252,45,13,3,white);r(256,48,5,2,'#fff797')}
-if(gear(3)){box(225,50,18,8,'#465079');r(228,53,5,2,mint);r(238,53,2,2,white)}
-// admin in headphones
-const pal={'#':ink,h:'#573755',H:'#85536b',s:'#f3a472',p:'#7655c9',P:'#af93ff',v:'#433a78',l:'#e1bcff',g:mint};
-draw(128,27,[
-'.........#########..........',
-'.......##PPPPPPPPP##........',
-'......#Pp#########pP#.......',
-'....##p##HhHhhhHhh##p#......',
-'...#hp#HHHHhhhhHhhhh#p#.....',
-'...#p#hhhhhhhhhhhhhhh#p#....',
-'..#p#hhhhhhhhhhhhhhhhh#p#...',
-'..#p#hhh#hhhhhhhhh#hhh#p#...',
-'..#p#hhhhh#hhhhhhhhhhh#p#...',
-'.####hhhhhhhhhhhh##hhhh###..',
-'.#pv#hhhhh#hhhhhhhhhh#vPPl#.',
-'.#pv#hhh#hhhhhhhhh#hh#p##P#.',
-'.#pv#hhhhh#hhh#hhhhhh#p#gP#.',
-'..###h#hhh#h#hhhhhh#h#p##P#.',
-'....##h##h###h#hh##ss#pPP#..',
-'.....###ss#ss#s##ssss####...',
-'....#PP##########sss##......',
-'...#PPlPPPPPPPPPP###P#......',
-'..#PppPPPPPPPPPPPPPPp##.....',
-'.#PpppppppppppppppppppP#....',
-'.#ppvppppppppppppppvvppP#...',
-'#PpvvvppppppppppppvvvppP#...',
-'#ppv################vvppP#..',
-'#pv#vvvvvvvvvvvvvvvv#vppP###',
-'#pv#vppppppppppppppv#vppppp#',
-'#pv#vvvvvvvvvvvvvvvv#vvpppp#',
-'#pv#vvvvvvvvvvvvvvvv#vvvppp#',
-'#vv#vvvvvvvvvvvvvvvv#vvvvvv#'],pal,2);
-if(gear(2)){r(174,49,6,6,'#54e6b9');r(176,51,2,2,ink);r(145,29,18,2,mint);r(180,52,2,8,ink);r(182,59,5,2,d)}
-if(stress>55)draw(185,30,['.w.','www','wwb','.b.'],{w:white,b:'#6bdbfb'},2);
-// cat and paper trays
-for(let i=0;i<4;i++){box(302+i%2*2,65-i*4,31,5,white);r(306,67-i*4,25,1,pink)}
-plant(332,36,2);
-const lift=Math.floor(t/11)%2;
-draw(252,52+lift,[
-'..#....#..............','.#o#..#o#.....####....','.#oo##oo#####ooooo#...','.#oObboOooobobobooo#..','#oooooboooooboboooo#..','#w##ww##woooooo###o#..','#wwwwwwwwwoo###oboo#..','.#www#wwwww#ooobooo#..','..#################...'],{'#':ink,o:'#ff9d3b',O:cream,b:'#d86636',w:white},2);
+  if(t>0&&document.body.classList.contains('onmap'))return;
+  const c=$('#office').getContext('2d',{alpha:false});
+  c.setTransform(5,0,0,5,0,0);
+  const {line,oval,rect,gradient,at,light}=deskPen(c);
+  const mint='#5ff0d0',cream='#ffefc4';
+  deskRoom(c,t,min);
+  // Warm desktop.
+  rect(44,64,318,19,gradient(64,18,'#ae595e','#ea996c','#894050'),0,'#432847',1);
+  rect(45,65,315,11,gradient(65,13,'#ed8758','#ffca8d'));
+  for(let i=0;i<48;i++)rect(45+i*27%304,65+(i*4.3)%10,6+(i*9)%31,.32,i%3?'#ae505752':'#fff7c87a');
+  rect(44,76,320,1.7,cream);rect(44,78,319,.6,'#874754');
+  deskPlant(c,63,69,1.14,true);
+  deskScreen(c,104,30,false,t,stress);
+  deskScreen(c,161,29,true,t,stress);
+  oval(231,69,14,2,'#57315c5e');
+  rect(220,32,23,37,gradient(32,38,'#8879b6','#443a69'),1.8,ink,1.1);
+  rect(222,34,19,32,'#332e55',1,ink,.5);
+  for(let j=0;j<2;j++){
+    oval(231.5,42+j*14,6,6,'#242549','#8871e8',.8);
+    for(let i=0;i<6;i++)at(231.5,42+j*14,t*.38+i*Math.PI/3,()=>oval(1,3,1.1,2.1,'#68629d',null,0,.4));
+    oval(231.5,42+j*14,1.7,1.7,mint)
+  }
+  rect(224,64,5,.9,mint,.45);
+  if(gear(3)){rect(223,50,17,7,'#675bb0',1,ink,.8);rect(225,52,6,2,mint);rect(236,52,1,1,cream)}
+  // Coffee.
+  at(87,69,0,()=>{
+    oval(0,0,10,1.6,'#78344973');
+    if(gear(0)){
+      rect(-6,-17,12,17,'#369982',1,ink,.86);
+      rect(-7,-18,14,3,cream,1,ink,.75);rect(-4,-14,2,12,mint,.7)
+    }else{
+      oval(5,-6,5,4.7,cream,ink,.9);oval(6,-6,2.3,2.55,'#ac654e',ink,.5);
+      rect(-6,-12,12,12,cream,1.8,ink,.85);oval(0,-11,5.4,1.1,'#654143');
+      line('M-3 -7Q-2 -9 0 -7Q3 -9 3 -6L0 -3Q-4 -6 -3 -7Z','#e85c49')
+    }
+    for(let i=0;i<2;i++)at(i*4-2,-14-i*2,0,()=>{
+      const k=2*Math.sin(t*.3+i);
+      line('M0 0C'+k+' -4 '+(-k*2)+' -7 0 -11',null,'#fff9dccc',.85)
+    })
+  });
+  rect(189,71,16,4,ink,1.6);rect(193,71,7,2,'#766ba7',1);
+  if(gear(1)){
+    rect(244,67,13,3,'#9b6683',1,ink,.8);
+    line('M250 67L246 52L256 40',null,ink,2.3);
+    oval(246,52,2,2,'#faa95a',ink);
+    at(258,41,-.24,()=>{line('M-6 6Q-5 -3 0 -3Q5 -3 7 6Z','#ffb04f',ink,.8);oval(.5,6,6.6,1.1,'#fffdb3')});
+    light(259,48,20,'#fff8a0d8')
+  }
+  for(let j=0;j<4;j++){
+    const x=303+j%2*2,y=66-j*4.1;
+    rect(x,y,30,4,['#E57059','#7864bd','#5ec8ae','#f3ac66'][j],.7,'#533248',.6);
+    rect(x+2,y+.6,27.7,2.8,cream,.35);rect(x+5,y+2,24,.4,'#cd8566')
+  }
+  deskPlant(c,346,70,1.24,true);
+  deskCat(c,t);deskAdmin(c,t,stress);
+  // Soft daylight and dust drifting through the window.
+  light(115,22,44,'#fff4bd49');
+  for(let i=0;i<25;i++){
+    const x=62+(i*67+t*.14)%240,y=(i*17.81+8*Math.sin(i+t*.03)+82)%82;
+    oval(x,y,.42,.42,'#fff4c6a9')
+  }
+  if(min>330){
+    rect(0,0,360,82,'rgba(77,40,130,'+Math.min(.2,(min-330)*.001)+')');
+    light(198,45,34,'#849cfd3d');light(125,45,30,'#a883ff38');light(279,58,50,'#ffa35d33')
+  }
 }
 
 const songs=[
@@ -3920,7 +4589,7 @@ $('#inspect').scrollIntoView({block:'start'})
 function control(id,i,description,normal){
 let q=fault(id,i),[label,on,off]=controls[id],word=q?on:off;
 const pending=state.job&&state.job.id===id&&same({id,who:i},state.job.id,state.job.who);
-return '<div class="device "><div><b>'+label+'</b><small>'+(q?description:normal)+'</small></div>'+(word?(pending?'<small>В работе</small>':btn('wire:'+id+'-'+i,word,'switch',word+' · '+duration(id)+' мин')):'')+'</div>'
+return '<div class="device "><div><b>'+label+'</b><small>'+(q?description:normal)+'</small></div>'+(word?(pending?'<small>В работе</small>':btn('wire:'+id+'-'+i,word,'switch',word+' · '+jobMinutes(duration(id),q)+' мин')):'')+'</div>'
 }
 function related(qs){
 return qs.map(q=>btn('sel:'+q.n,ic('tickets',15)+'№'+q.n+' · '+ticketTitle(q),'link')).join('')
@@ -3990,7 +4659,7 @@ if(state.job)return tell('Сначала заверши текущую рабо�
 const q=fault(id,i),[name,on,off]=controls[id],act=q?on:off;
 if(!act)return;
 const host=scope(id,i),node=host[0]==='p'?pc(i):host[0]==='d'?sw(deptOf(i)):nodes[cases[id].sys][0];
-modal(node+' · '+name,'<p>'+act+' · '+(duration(id)+(q?remoteCost():0))+' мин</p><p class="sub">Изменение вступит в силу после завершения работы.</p>'+btn('apply:'+id+'-'+i,ic('tool',17)+act,'action primary')+btn('close','Отмена','action'))
+modal(node+' · '+name,'<p>'+act+' · '+jobMinutes(duration(id),q)+' мин</p><p class="sub">Изменение вступит в силу после завершения работы.</p>'+btn('apply:'+id+'-'+i,ic('tool',17)+act,'action primary')+btn('close','Отмена','action'))
 }
 function networkAction(a,arg){
 if(a==='node')locate(arg);
@@ -4010,7 +4679,7 @@ if(q)requestWire(arg,q.who);else tell('Нет подходящих объект�
 if(a==='empty')tell('Порт свободен');
 if(a==='cable'){
 let [n,j]=arg.split('-').map(Number),q=state.queue.find(x=>x.n===n);
-if(q&&q.ports.includes(j)){if(state.job)return tell('Сначала заверши работу');modal(sw(deptOf(q.who))+' · P'+two(j),'<p>Сосед — этот же коммутатор, P'+two(q.ports.find(z=>z!==j))+'.</p>'+btn('apply:loop-'+q.who,'Снять кабель · '+duration('loop')+' мин','action primary')+btn('close','Назад','action'))}
+if(q&&q.ports.includes(j)){if(state.job)return tell('Сначала заверши работу');modal(sw(deptOf(q.who))+' · P'+two(j),'<p>Сосед — этот же коммутатор, P'+two(q.ports.find(z=>z!==j))+'.</p>'+btn('apply:loop-'+q.who,'Снять кабель · '+jobMinutes(duration('loop'),q)+' мин','action primary')+btn('close','Назад','action'))}
 }
 if(a==='probe'){
 if(state.job)return tell('Сначала заверши текущую работу');
@@ -4066,9 +4735,18 @@ function stationName(key){return key[0]==='p'?pc(+key.slice(1)):key[0]==='d'?sw(
 function opMenu(key){
 const list=Object.keys(commands).filter(id=>commands[id][0]===(key[0]==='p'?'p':key));
 list.sort((a,b)=>commands[a][1].localeCompare(commands[b][1],'ru'));if(!list.length)return '';
-return '<details class="operations"><summary>Обслуживание · '+list.length+' операций</summary>'+list.map(id=>btn('op:'+id,commands[id][1]+mins(opTime(id)),'action')).join('')+'</details>'
+return '<details class="operations"><summary>Обслуживание · '+list.length+' операций</summary>'+list.map(id=>btn('op:'+id,commands[id][1]+mins(opMinutes(id,key)),'action')).join('')+'</details>'
 }
 function opTime(id){if(id==='recoverfile')return 14-skill(2)+(state.stress>=75?5:0);return (['archive','restore','deploy','install','spare','consistency'].includes(id)?9:4)-skill(2)+(state.stress>=75?5:0)}
+function opTicket(id,host){
+  if(id==='recoverfile'&&host==='s7')return localQueue().find(q=>q.id==='restorefile');
+  return [open(),...localQueue()].find(q=>q&&here(q)&&labs[q.id]&&labTarget(q)===host&&labs[q.id].steps[q.step]===id)
+}
+// A wrong step still takes time to connect. The menu must not reveal the answer.
+function opContext(id,host){
+  return opTicket(id,host)||(open()&&here(open())?open():null)
+}
+function opMinutes(id,host){return jobMinutes(opTime(id),opContext(id,host))}
 function runOp(id,host=focus){
 if(host==='s6'&&stopped(host))return tell(mailWait);
 if(state.job)return tell('Сначала заверши текущую работу');
@@ -4077,8 +4755,8 @@ const q=localQueue().find(x=>x.id==='restorefile');
 if(!q)return tell('Нет заявок на восстановление отдельного файла');
 startJob({kind:'op',cmd:id,id:q.id,who:q.who,n:q.n,label:'BACKUP · Смета.xlsx · копия за 16:40',host},opTime(id));return
 }
-const label=commands[id][1],q=[open(),...localQueue()].find(x=>x&&here(x)&&labs[x.id]&&labTarget(x)===host&&labs[x.id].steps[x.step]===id);
-startJob({kind:'op',cmd:id,id:q?.id||'maintenance',who:q?.who??0,n:q?.n||0,label:stationName(host)+' · '+label,host},opTime(id))
+const label=commands[id][1],q=opTicket(id,host);
+startJob({kind:'op',cmd:id,connection:opContext(id,host),id:q?.id||'maintenance',who:q?.who??0,n:q?.n||0,label:stationName(host)+' · '+label,host},opTime(id))
 }
 function resolveOp(j){
 let q=state.queue.find(x=>x.n===j.n);
@@ -4091,11 +4769,11 @@ update();outcome('Нет изменений',j.label,'Проверь текущ�
 }
 function newLab(id){
 if(localQueue().some(q=>q.id===id))return;
-if(addTicket(id)){if(state.filterSite>=0)state.filterSite=site();state.sel=state.num;tab='tickets';mode='main';state.deck.push(id);dlg.close();update()}
+if(addTicket(id,undefined,undefined,true)){if(state.filterSite>=0)state.filterSite=site();state.sel=state.num;tab='tickets';mode='main';state.deck.push(id);dlg.close();update()}
 }
 function catalog(){
 const buttons=ids=>ids.map(id=>localQueue().some(q=>q.id===id)?'<div class="report">'+cases[id].title+' · в очереди</div>':btn('challenge:'+id,cases[id].title+ic('arrow',15),'action')).join('')
-modal('Вызвать инцидент','<p class="sub">Добавь учебную заявку в текущую смену. В обычной игре они приходят сами.</p>'+'<h3>Звонки и офисные программы</h3>'+buttons(deskIds)+'<h3>Сервисы и оборудование</h3>'+buttons(expertPool.filter(allowed)))
+modal('Вызвать инцидент','<p class="sub">Тренировка занимает игровое время и даёт опыт. Выплаты, доверие и доля закрытых рабочих заявок от неё не зависят.</p>'+'<h3>Звонки и офисные программы</h3>'+buttons(deskIds)+'<h3>Сервисы и оборудование</h3>'+buttons(expertPool.filter(allowed)))
 }
 
 
@@ -4221,9 +4899,9 @@ if(a==='op'){
 if(state.job)return tell('Сначала заверши текущую работу');
 if(arg==='recoverfile'){
 if(!localQueue().some(q=>q.id==='restorefile'))return tell('Нет заявок на восстановление отдельного файла');
-modal('Восстановить отдельный файл','<p>FS-01 · Смета.xlsx</p><div class="report note">Последняя копия до 17:00 · вчера, 16:40</div><p>Копия попадёт в папку «Восстановлено» на FS-01. Сегодняшний файл останется на месте.</p><p class="sub">Система сверит контрольную сумму и проверит доступ отдела. Останавливать задания не нужно.</p>'+btn('execute:recoverfile','Восстановить копию · '+opTime(arg)+' мин','action primary')+btn('close','Отмена','action'));return
+modal('Восстановить отдельный файл','<p>FS-01 · Смета.xlsx</p><div class="report note">Последняя копия до 17:00 · вчера, 16:40</div><p>Копия попадёт в папку «Восстановлено» на FS-01. Сегодняшний файл останется на месте.</p><p class="sub">Система сверит контрольную сумму и проверит доступ отдела. Останавливать задания не нужно.</p>'+btn('execute:recoverfile','Восстановить копию · '+opMinutes(arg,focus)+' мин','action primary')+btn('close','Отмена','action'));return
 }
-modal(stationName(focus),'<p>'+commands[arg][1]+' · '+opTime(arg)+' мин</p>'+btn('execute:'+arg,'Выполнить','action primary')+btn('close','Отмена','action'))}
+modal(stationName(focus),'<p>'+commands[arg][1]+' · '+opMinutes(arg,focus)+' мин</p>'+btn('execute:'+arg,'Выполнить','action primary')+btn('close','Отмена','action'))}
 if(a==='execute'){dlg.close();runOp(arg)}
 if(a==='catalog')catalog();
 if(a==='challenge')newLab(arg)
@@ -4264,61 +4942,219 @@ runScene(state.burst.who,false,previous)
 }
 function runScene(who,demo=false,previous=null){
 const name=people[who].name;
-modal(demo?'Просмотр сцены':'Терпение закончилось · '+state.burst.level+'%','<canvas width="256" height="114" id="movie" aria-label="Сотрудник разбивает компьютер и уходит через дверь"></canvas><p id="subtitle">'+name+' · '+pc(who)+'</p>'+btn('endmovie','Пропустить','action primary'),true);
+modal(demo?'Просмотр сцены':'Терпение закончилось · '+state.burst.level+'%','<canvas width="1280" height="570" id="movie" aria-label="' + (language==='en'?'Employee breaks a computer and walks out':'Сотрудник разбивает компьютер и уходит через дверь') + '"></canvas><p id="subtitle">'+name+' · '+pc(who)+'</p>'+btn('endmovie','Пропустить','action primary'),true);
 dlg.classList.add('cinema');let canvas=$('#movie'),c=canvas.getContext('2d'),start=performance.now(),req;
-const dark='#262340',brown='#884955',light='#fcdbad',lilac='#a793ed',wall='#ffbd90',floor='#8f596a';
-const rect=(x,y,w,h,t)=>{c.fillStyle=t;c.fillRect(Math.round(x),Math.round(y),w,h)};
-const box=(x,y,w,h,t)=>{rect(x,y,w,h,dark);rect(x+1,y+1,w-2,h-2,t)};
-const limb=(x,y,X,Y,size,col)=>{const count=Math.ceil(Math.hypot(X-x,Y-y));for(let j=0;j<=count;j++)rect(x+(X-x)*j/count-size/2,y+(Y-y)*j/count-size/2,size,size,col)};
-let pieces=Array.from({length:42},(_,i)=>({x:82+(i*29%59),u:Math.sin(i*3.7)*69,v:32+i*31%95,y:i%3===0?43:60,cl:[dark,lilac,'#9bfcda',light,'#f5785e'][i%5]}));
+const {line,rect,oval,gradient,light,at}=deskPen(c);
+const {skin,shade,hair,shine,shirt,long,glasses}=staffColors(who);
+const cream='#fff5cf',mint='#7cface',dark='#34304c',brown='#823f4c';
+c.scale(5,5);
+const clamp=v=>Math.min(1,Math.max(0,v)),ease=v=>clamp(v)**2*(3-2*clamp(v));
+const pieces=Array.from({length:42},(_,i)=>({
+  x:80+i*27%53,u:Math.sin(i*3.7)*76,v:36+i*31%114,y:i%3===0?43:60,ground:92+Math.round(11*Math.sin(i)),
+  size:1+i%3*.45,cl:[dark,'#b495fc',mint,cream,'#f5785e'][i%5]
+}));
+const room=document.createElement('canvas');
+room.width=canvas.width;room.height=canvas.height;
+function backdrop(c){
+  c.scale(5,5);
+  const {line,rect,oval,gradient,light,at}=deskPen(c);
+  rect(0,0,256,114,gradient(0,87,'#e38971','#ffcf98','#ed896a'));
+  for(let i=0;i<60;i++)rect(i*5,0,.4,82,'#ffeeae34');
+  rect(0,77,256,5,brown);rect(0,77,256,1,cream);
+  rect(0,82,256,32,gradient(82,32,'#995261','#cf7969'));
+  for(let i=0;i<6;i++){
+    rect(0,84+i*6,256,.5,'#73354f85');
+    for(let j=0;j<7;j++)rect(j*45-(i%2)*18,84+i*6,.45,6,'#73354f85')
+  }
+  line('M15 56L82 56L137 82L95 99L24 99L50 82Z','#fff2c534');
+  rect(8,6,79,52,brown,.9,ink,1);
+  c.save();c.translate(-30,9);c.scale(.48,.83);skyline(c,134,state.min);c.restore();
+  rect(45,8,2,47,brown);rect(10,29,75,1.5,brown);
+  rect(6,54,83,4,'#c37463',.6,brown,.8);rect(6,54,83,1.2,cream);
+  deskPlant(c,25,54.3,.91);
+  for(let y=5;y<=12;y+=3){
+    rect(6,y,83,3,'#ea9972',.5,brown,.6);
+    rect(7,y+.4,81,.6,cream)
+  }
+  // Patch panel, room signs and an analog clock.
+  rect(100,9,29,15,brown,.9,ink,.8);rect(101,10,27,13,'#c27455',.5);
+  for(let i=0;i<3;i++)at(103+8*i,12,i===1?.06:-.04,()=>{
+    rect(0,0,7,9,[cream,'#91eac3','#ffbd6d'][i]);rect(2,2,3,.6,brown);rect(1,4,5,.5,brown);oval(3,0,.8,.8,ink)
+  });
+  oval(182,19,11,11,'#78344940');
+  oval(181,18,11,11,brown,ink);oval(181,18,9.5,9.5,cream);
+  for(let j=0;j<12;j++)at(181,18,j*Math.PI/6,()=>rect(-.3,-9,.6,1.4,brown,.3));
+  at(181,18,(state.min+540)*Math.PI/360,()=>rect(-.7,-6,1.4,6,ink,.6));
+  at(181,18,state.min*Math.PI/30,()=>rect(-.4,-7,.8,8,ink,.3));
+  oval(181,18,1,1,'#e5774d');
+  rect(202,15,44,70,brown,.9,ink,.8);
+  rect(204,17,40,67,gradient(17,70,'#654979','#b195b8','#ffcca0'),.6,ink,.7);
+  rect(207,4,34,9,'#288275',1,'#385257',.75);
+  c.font='bold 5.1px Rubik, sans-serif';c.fillStyle=cream;c.textAlign='center';c.fillText(localText('ВЫХОД'),219.8,10.4);
+  line('M232 8.5H238M235.5 6L238 8.5L235.5 11',null,cream,.95);
+  oval(92,93,64,5,'#68335359');
+  rect(58,62,81,10,'#b46057',1,ink,.85);
+  for(let x of [59,130]){
+    rect(x,69,6,24,'#854457',1,ink,.8);
+    rect(x+.7,70,2,21,'#c26e5f')
+  }
+  rect(54,63,89,6,'#d7845d',.8,ink,.8);
+  rect(55,63.5,87,1.6,cream);
+  rect(73,52,5,11,'#5b547e',.6,ink,.7);rect(65,61,24,2.4,'#8e86b9',.6,ink,.7);
+  rect(29,60,23,34,'#695985',1,ink,1);
+  rect(30,61,21,32,'#2c2747',1);
+  rect(32,64,17,27,'#347367',1);
+  rect(34,66,8,7,'#252441',1);
+  for(let j=0;j<3;j++)rect(33,76+j*4,15,2,'#26233e');
+  deskPlant(c,189,86,1.27,true);
+  light(57,20,63,'#fff2a14e')
+}
+backdrop(room.getContext('2d'));
+function monitor(t,smash){
+  rect(-22,-14,44,28,'#8d7dc0',1.8,ink,1.1);
+  rect(-20,-12,40,23,gradient(-12,23,'#232442','#45466c'),1.2,ink,.7);
+  rect(15,12,4,.65,smash?'#ed7660':mint,.32);
+  if(smash){
+    line('M-16 -12L-7 -4L-8 1L4 2L8 10M4 2L8 -3L15 -4L19 -10M4 2L13 5M-8 1L-14 3L-15 9M-7 -4L-1 -9',null,'#b5bad7',.75)
+  }else{
+    for(let i=0;i<6;i++){
+      rect(-17,-9+i*3,5+i*7%13,1.4,[mint,'#896ec8','#ed777c'][i%3],.6);
+      rect(2,-9+i*3,5+i*3%11,1.4,'#9494de',.6)
+    }
+    if(t>.68){
+      rect(-16,-9,32,17,'#d85152',1.5,'#ffb0a7',.65);
+      c.font='bold 6px Rubik, sans-serif';c.textAlign='center';c.fillStyle=cream;c.fillText('ERROR',0,1.5);
+      light(0,0,36,'#ff4a4666')
+    }
+  }
+}
+function hardware(t,b){
+  const hit=b>=0;
+  if(!hit){
+    rect(30,61,21,32,'#847dad',1,ink,.6);
+    for(let i=0;i<4;i++)rect(33,64+i*5,15,3,dark,.55);
+    rect(34,88,5,1.4,mint,.7);
+    at(77,44,0,()=>monitor(t,false));
+    rect(103,59,32,4,'#53527f',1,ink);
+    for(let j=0;j<8;j++)rect(105+j*3.6,59,3,1.8,cream,.4)
+  }else{
+    // A ballistic arc and two progressively smaller bounces.
+    const dt=Math.min(.59,b),bounce=Math.max(0,b-.59);
+    const fall=-28*dt+167*dt*dt;
+    const dy=bounce<.24?167*bounce*(bounce-.24):bounce<.34?167*(bounce-.24)*(bounce-.34):0;
+    at(29,93,-1.34*ease(b*2.7),()=>rect(-1,-30,3,30,'#9785c2',.8,ink));
+    rect(105,60,11,3,'#69589b',.5,ink);rect(123,60,8,3,'#8879bd',.5,ink);
+    at(77-44*dt-11*Math.min(bounce,.27),44+fall+dy,-3.18*dt/.59-.1*Math.sin(bounce*28)*Math.max(0,1-4*bounce),()=>monitor(t,true));
+    for(const a of pieces){
+      let impact=(a.v+Math.sqrt(a.v*a.v+1000*(a.ground-a.y)))/500;
+      let s=Math.min(b,impact),extra=Math.min(.18,Math.max(0,b-impact)),y=a.y-a.v*s+250*s*s+250*extra*(extra-.18);
+      at(a.x+a.u*(s+extra*.41),y,s*10,()=>rect(-a.size,-.8,2*a.size,1.6,a.cl,.3,ink,.42))
+    }
+    if(b<.28){
+      c.globalAlpha=1-b/.28;
+      light(109,55,50,'#fff77aef');
+      for(let j=0;j<13;j++)at(109,55,j*2*Math.PI/13,()=>{
+        let h=8+b*72;
+        line('M'+h+' -1.5L'+(h+15+j%3*3)+' 0L'+h+' 1.5Z',j%2?'#fff9d1':'#ffb943')
+      });
+      c.globalAlpha=1
+    }
+  }
+}
+function person(t,b,go){
+  const walk=go>0,step=Math.sin(go*29)*Math.min(1,go*18);
+  const raise=ease((t-.97)*1.8),slam=ease((b+.19)/.19),recover=ease((b-.16)*2.1);
+  const reach=slam*(1-recover),wind=raise*(1-slam),x=153+78*go,y=57-Math.abs(step)*1.35;
+  c.save();
+  c.globalAlpha=1-ease((go-.84)*7.5);
+  oval(x,94-go*8,13,2.4,'#53274455');
+  c.translate(x,y-8*go);c.scale(walk?1:-1,1);
+  function stroke(x,y,u,v,size,color){
+    const d='M'+x+' '+y+'L'+u+' '+v;
+    line(d,null,ink,size+1.6);line(d,null,color,size)
+  }
+  for(const s of [-1,1]){
+    let stride=walk?step*s*9:s*5,knee=walk?Math.max(0,s*Math.cos(go*29))*5:0;
+    let footY=35-knee+Math.abs(step)*1.35;
+    stroke(s*4,11,stride,footY,6.6,s<0?'#42375c':'#574777');
+    rect(stride-3.9,footY-3,11,5,dark,1.9,ink,.85);
+    rect(stride-3.4,footY+.4,10.3,1.3,cream,.5)
+  }
+  at(0,12,reach*.71-wind*.16,()=>{
+    const sway=walk?step*9:4;
+    stroke(5,-16,10-sway*.6,2,6,shirt);
+    oval(10-sway*.6,1,3.8,4,shade,ink);
+    rect(-10,-19,20,20,shirt,4,ink,1.1);
+    line('M-8 -16L-6 -5L-9 -4L-9 -1H7V-4L1 -3Z','#33265437');
+    rect(-9,-2,18.5,2.4,'#343553',.6);
+    rect(2,-2.2,5,2.3,'#ecba63',.5);
+    line('M-4 -19L4 -11L8 -18Z',cream);
+    rect(-3,-23,8,7,shade,2,ink,.7);
+    at(0,-29,-reach*.35+Math.sin(t*6)*.03,()=>{
+      if(long)line('M-11 -5Q-17 1 -14 14Q-9 20 -3 13L0 3Z',hair,ink,.8);
+      rect(-10,-12,22,22,skin,8,ink,1.1);
+      oval(11,2,2.3,1.9,skin,ink,.7);
+      line('M-10 4Q-4 9 10 7Q5 13 -7 9Z',shade);
+      line('M-10 4Q-15 1 -13 -8L-16 -9L-11 -10Q-9 -17 -2 -15L0 -17L4 -14Q11 -15 12 -11L15 -11Q16 -5 11 -4L10 -7Q7 -3 3 -2L5 -6L-2 -3L-5 2Z',hair,ink,.9);
+      line('M-9 -9Q-6 -13 -2 -12M2 -12L5 -11',null,shine,1.5);
+      oval(-6,2,2.5,2.7,skin,ink,.7);
+      if(glasses)rect(1,-2,9,6,'#a5e1f037',2,ink,.8);
+      if(b>=0&&b<.34)line('M4 0L6 2L4 3',null,ink,1.1);
+      else oval(6,1,1.15,1.6,ink);
+      oval(4,4,2,1.1,'#da625d66');
+      line('M3 -3L8 -1.6',null,hair,1.4);
+      if(wind>.15)oval(9,6,2,2.1,'#8e3b50',ink,.65);
+      else line('M6 7Q9 5 10 6',null,brown,.8)
+    })
+  });
+  const shoulderX=reach*11-wind*3,shoulderY=-3+reach*5;
+  let handX=walk?11*step:14+wind+reach*26-recover*12,handY=walk?12:2-wind*36+reach*2+10*recover;
+  const elbowX=walk?handX*.45:(handX+shoulderX)*.5-5*wind;
+  const elbowY=walk?5:(handY+shoulderY)*.5+5;
+  stroke(shoulderX,shoulderY,elbowX,elbowY,7,shirt);
+  stroke(elbowX,elbowY,handX,handY,6,shirt);
+  line('M'+shoulderX+' '+shoulderY+'L'+elbowX+' '+elbowY,null,shirt,6.2);
+  oval(handX,handY,4.2,4.4,skin,ink,.9);
+  oval(handX-1,handY-2,1.7,1.4,'#ffe8c9');
+  if(wind>.1){
+    line('M-16 -30L-25 -33M-14 -36L-18 -43M-18 -24L-25 -22',null,'#fb5146',1.8);
+    light(-22,-29,12,'#fc7c4c57')
+  }
+  c.restore()
+}
+function drawMovie(t,b,go){
+  c.save();
+  if(b>=0&&b<.31){
+    const decay=(1-b/.31);
+    c.translate(2.5*Math.cos(b*80)*decay,2*Math.sin(b*95)*decay)
+  }
+  rect(-4,-4,264,122,'#d08163');c.drawImage(room,0,0,256,114);
+  const open=ease((go-.45)*4)*(1-ease((go-.9)*10));
+  if(open)light(222,76,45,'#ffe69f72');
+  c.save();c.translate(204,17);c.scale(1-open*.94,1);
+  rect(0,0,40,67,gradient(0,67,'#c5765d','#9d5153'),.9,ink,.85);
+  rect(5,6,30,20,gradient(6,20,'#fff3c4','#d5806a'),.9,brown,1);
+  line('M8 23L13 8H21L16 23Z','#fff2c051');
+  rect(5,31,30,31,'#96494e',.9,brown,.8);
+  rect(6,33,28,28,'#b36352',.8);
+  oval(34,39,2.4,2.4,'#e8a451',ink,.7);rect(29,38,6,1.7,cream,.7,ink,.5);
+  c.restore();
+  hardware(t,b);
+  if(go<1)person(t,b,go);
+  c.restore()
+}
+
+
 let stage=-1;
 function animate(now){
-const t=(now-start)/1000,hit=1.95,b=t-hit,go=Math.max(0,Math.min(1,(t-3.25)/2.3)),smash=b>=0;
+const t=(now-start)/1000,hit=1.95,b=t-hit,go=Math.max(0,Math.min(1,(t-3.25)/2.3));
 let phase=t<.95?0:t<hit?1:t<3.25?2:t<5.55?3:4;
 if(stage!==phase){
 stage=phase;
 $('#subtitle').textContent=localText([name+' · '+pc(who)+' · «Ещё один зависон, и я домой».','«ВСЁ. ХВАТИТ».','Диагностика завершена. Корпус теперь открывается с любой стороны.','«Заявку с телефона оформлю».',demo?'Так выглядит срыв. В режиме просмотра техника цела.':name+' дома до завтра. '+pc(who)+' придётся заменить.'][phase]);
 if(playing&&phase===2){let at=audio.currentTime;for(let i=0;i<14;i++)tone(100+77*i,at+.013*i,.29,.066,'triangle',.004,40+i*21)}
 }
-c.save();if(b>=0&&b<.3)c.translate(Math.round(3*Math.cos(88*b)),Math.round(2*Math.sin(91*b)));
-rect(-5,-5,266,124,wall);rect(-5,78,266,4,brown);rect(-5,82,266,40,floor);
-for(let i=0;i<4;i++){rect(0,85+i*9,256,1,brown);for(let j=0;j<5;j++)rect((i%2)*28+j*54,85+i*9,1,9,brown)}
-box(11,7,67,53,brown);box(14,10,61,46,'#83cbef');
-for(let i=0;i<6;i++){let h=9+i*19%24;rect(15+i*10,55-h,9,h,'#7c85be');for(let y=53-h;y<53;y+=5)rect(17+i*10,y,3,2,light)}
-rect(43,10,2,45,brown);rect(14,32,61,2,brown);box(9,56,71,4,light);
-box(109,10,38,19,light);rect(113,14,30,3,'#b77d87');rect(113,21,17,3,brown);
-box(207,16,38,74,dark);box(209,18,34,71,'#58456c');let dw=phase===3?Math.max(3,Math.floor(34*(1-Math.max(0,go-.52)*4))):34;
-box(209,18,dw,71,'#b66f61');if(dw>12){box(213,24,dw-8,20,light);rect(205+dw,57,3,3,dark)}
-box(208,3,36,11,'#278566');c.font='bold 7px monospace';c.fillStyle='#fffded';c.fillText(localText('ВЫХОД'),215,11);
-rect(53,91,104,4,'#653e56');box(56,64,100,6,'#cb7455');box(62,70,6,23,'#ae6059');box(146,70,6,23,'#ae6059');
-box(35,65,21,30,smash?'#59506b':'#7d74a4');for(let i=0;i<4;i++)rect(39,70+i*5,12,2,dark);rect(39,90,3,2,smash?'#f97074':'#82edb7');if(smash){box(34,68,19,25,dark);box(36,71,16,20,'#418075');for(let i=0;i<4;i++)rect(38,73+i*4,11,2,dark);c.save();c.translate(34,91);c.rotate(-Math.min(1.47,b*5));box(-5,-21,6,26,lilac);c.restore()}
-if(!smash){
-box(83,51,8,13,'#7672a3');box(75,61,25,3,lilac);box(65,29,44,28,lilac);box(68,32,38,21,'#373957');
-for(let i=0;i<4;i++)rect(72,35+i*4,7+(i*8)%19,2,i===3?'#fb7467':'#6efbd5');
-if(t>.7){rect(70,34,34,17,'#bd484a');c.fillStyle='white';c.fillText('ERROR',76,45)}
-box(110,60,30,4,'#9c94c1');for(let j=0;j<6;j++)rect(112+j*4,61,3,1,light)
-}else{
-c.save();let ratio=Math.min(1,b*2.7);c.translate(86-25*ratio,43+Math.round(210*ratio)-Math.round(162*ratio));c.rotate(ratio*3.22);box(-21,-10,42,21,lilac);box(-18,-8,36,17,'#443451');limb(-12,-7,4,3,1,light);limb(3,3,15,-9,1,light);limb(3,3,7,8,1,light);c.restore();
-box(108,60,10,4,lilac);box(120,58,8,6,lilac);
-for(let a of pieces){let dt=Math.min(.99,b),py=a.y-a.v*dt+225*dt*dt,ground=92+Math.round(8*Math.sin(a.x));rect(a.x+a.u*Math.min(dt,(a.v+Math.sqrt(a.v*a.v+900*(ground-a.y)))/450),Math.min(ground,py),3,2,a.cl)}
-if(b<.22){for(let j=0;j<9;j++){let v=j*2*Math.PI/9;limb(116,56,116+Math.cos(v)*29,56+Math.sin(v)*31,3,'#ffec8c')}}
-}
-if(phase!==4){
-let walk=phase===3,face=walk?1:-1,step=walk?Math.sin(go*32):0;
-let x=160+go*66,y=59-2*Math.abs(step),sleeve=['#7b63cf','#3880b8','#398577','#b45861'][who%4];
-let up=Math.max(0,Math.min(1,(t-1)*2.1)),slam=Math.max(0,Math.min(1,(b+.18)/.18)),recover=Math.max(0,Math.min(1,(b-.22)*2.5)),lean=slam*(1-recover);
-let shoulder=x-12*lean;
-for(let side of [-1,1]){let foot=x+side*(5+step*8);limb(x+side*4,y+12,foot,91-Math.max(0,side*step*6),6,dark);rect(foot-4,90-Math.max(0,side*step*6),10,4,dark)}
-limb(x,y+12,shoulder,y-4,18,dark);limb(x,y+11,shoulder,y-4,15,sleeve);
-let headX=shoulder-10,headY=y-25+lean*5;box(headX,headY,20,19,light);
-rect(headX-1,headY-3,22,8,brown);rect(headX+(face<0?14:0),headY+3,6,6,brown);
-rect(headX+(face<0?4:13),headY+7,2,3,dark);rect(headX+(face<0?2:13),headY+13,5,1,dark);
-let handX=shoulder-19+up*23-slam*48+recover*32,handY=y-1-37*up+slam*39+recover*11;
-if(walk){handX=x+12*step;handY=y+13}
-let elbowX=(handX+shoulder)/2+4,elbowY=(y+handY)/2+4;
-limb(shoulder,y-3,elbowX,elbowY,8,dark);limb(elbowX,elbowY,handX,handY,7,dark);limb(shoulder,y-3,elbowX,elbowY,6,sleeve);limb(elbowX,elbowY,handX,handY,5,sleeve);box(handX-4,handY-4,9,9,light)
-}
-c.restore();
+drawMovie(t,b,go);
 if(phase<4)req=requestAnimationFrame(animate);else dlg.querySelector('[data-do="endmovie"]').textContent=localText('Продолжить')
 }
 sceneEnded=()=>{
@@ -4332,7 +5168,6 @@ else if(state.min===540)summary()
 };
 if(freezeArt)animate(start+5800);else req=requestAnimationFrame(animate)
 }
-
 
 const key='adminskaya-v13';
 let state,tab='tickets',speed=0,frame=0,canSave=true,noticeTimer;
@@ -4352,8 +5187,8 @@ function fresh(){
 state=init();initGroup();defense.init();careerPane='skills';cli=newCli();results=[];src='s0';dst='s2';log('Первая смена','Ты один за весь ИТ-отдел. Разбери очередь до 18:00. Время можно поставить на паузу.');
 addTicket('usb',3);addTicket('dns',0);addTicket('share',2);focus='s0';branch=0;state.sel=1;tab='tickets';save()
 }
-function addTicket(id,i,node){
-if(i!==undefined&&companyOf(i)!==site())return atSite(companyOf(i),()=>addTicket(id,i,node));
+function addTicket(id,i,node,training=false){
+if(i!==undefined&&companyOf(i)!==site())return atSite(companyOf(i),()=>addTicket(id,i,node,training));
 if(!allowed(id)||localQueue().some(q=>q.id===id&&(id==='rack'?q.node===node:i===undefined||same(q,id,i))))return false;
 if(i===undefined){
 const ids=idsHere().filter(x=>!state.away.includes(x)&&!state.queue.some(q=>q.who===x));
@@ -4363,6 +5198,7 @@ const n=++state.num;
 const q={id,n,step:0,who:i,age:0,asked:false,checked:false,wrong:[],slot:Math.floor(Math.random()*3),day:state.day,time:clock(state.min)};
 if(id==='rack')q.node=node;
 if(id==='loop')q.ports=site()?[13,14]:pick([[9,10],[9,11],[10,11]]);
+if(training)q.training=true;
 q.limit=deadline(q);writeStory(q);state.queue.push(q);if(!open())state.sel=n;
 log('№'+n+' · '+ticketTitle(q),people[i].name+' — '+messageOf(q),'new');
 return true
@@ -4382,17 +5218,23 @@ let id=pick(ids.filter(x=>priority?.includes(x)))||pick(ids);state.deck.push(id)
 if(addTicket(id)&&cases[id].prio===2)changeStress(urgentStress()/countSites());
 tell('Новая заявка · '+cases[id].title)
 }
+function recordMistake(q){state.miss++;if(q?.training)state.practiceErrors=(state.practiceErrors||0)+1}
 function changeStress(d){state.stress=Math.min(100,Math.max(0,state.stress+d));if(state.stress>=100)triggerBurst()}
+// Ease in the workload of supervising a growing team before the level cap.
+function coordinationRate(){
+  const ramp=Math.max(0,1-Math.abs(loadLevel()-21)/4);
+  return .087*intensity()+.035*ramp
+}
 function pressure(){
 const tickets=countSites()===1?state.queue:state.queue.filter(q=>activeFor(q)<0);
 const n=tickets.length,old=tickets.filter(q=>q.age>=people[q.who].patience).length;
 const heat=intensity(),urgent=tickets.filter(q=>cases[q.id].prio===2).length;
 // Once a second site joins, separate the unassigned backlog from staff coordination.
 const active=state.queue.length-tickets.length;
-const rate=(n===0&&active?-.05:n<=1?-.22:n===2?0:.095*(n-2))+active*.087*heat+.065*old+
+const rate=(n===0&&active?-.05:n<=1?-.22:n===2?0:.095*(n-2))+active*coordinationRate()+.065*old+
  heat*(Math.min(1,n)*(.39-.14*heat)+urgent*.13+Math.min(4,n)*.045+(defense.active()?.14:0)+old*.03);return rate<=0?rate:rate*(1-.1*skill(4))*(gear(2)?.85:1);
 }
-function advance(amount){
+function advance(amount,jumping=false){
 let changed=false;
 for(let j=0;j<amount&&state.min<540;j++){
 state.min++;let hot=state.stress>=75;changeStress(pressure());if(hot!==(state.stress>=75))changed=true;
@@ -4402,13 +5244,16 @@ if(q.age===people[q.who].patience&&!state.away.includes(q.who)){
 const p=people[q.who],msg=followUp(q);
 q.reminder=msg;tell(p.name+' · '+msg);log('№'+q.n+' · '+p.name,msg);changed=true
 }}
-if(workMinute())changed=true;
-if(state.job)state.job.left--;if(staffMinute())changed=true;
+if(state.job)state.job.left--;
+const shortBefore=jumping&&state.career.staff.filter(w=>w.warned).length;
+if(staffMinute())changed=true;
+// A repair completed at the deadline is still on time.
+if(state.job?.left!==0&&workMinute())changed=true;
 if(defense.minute())changed=true;
 if(dc.minute())changed=true;
 if(noc.minute())changed=true;
 if(state.min>=state.next&&state.min<=500){arrival();changed=true;state.next=state.min+groupInterval(pick([39,43,48,53]))}
-if(state.stress>=95&&Math.random()<0.12)triggerBurst();if(state.burst)break;
+if(state.stress>=95&&Math.random()<0.12)triggerBurst();if(state.burst||jumping&&state.career.staff.filter(w=>w.warned).length>shortBefore)break;
 }
 return changed
 }
@@ -4441,9 +5286,15 @@ if(labs[q.id]||manualIds.includes(q.id)||q.wrong.includes(index))return;
 startJob({kind:'choice',id:q.id,who:q.who,n:q.n,index,label:choices(q)[index][0]},duration('choice'))
 }
 function duration(id){return Math.max(1,(({keys:2,mouse:2,lan:3,usb:4,loop:6,quiet:3,monitor:3,dns:5,wifi:4,time:4,printer:5})[id]||10)-(id==='choice'?2*skill(1):gear(3)?1:0))+(state.stress>=75?5:0)}
+function jobMinutes(base,q){
+  return base+(q&&!q.connected&&!q.step&&!noc.major(q)?[0,10,8][tenant(q)]:0)
+}
 function startJob(j,len){
 if(state.job||state.min>=540)return;
-const extra=j.n?remoteCost():0;len+=extra;
+const q=ticketByNo(j.n);
+len=jobMinutes(len,q||j.connection);
+if(q||j.connection)(q||j.connection).connected=true;
+delete j.connection;
 if(countSites()>1)j.label=firm().tag+' · '+j.label;
 state.job={...j,site:site(),left:len,len};releaseStaff();frame=0;mode='main';log('Начата работа · '+j.label,len+' мин');update();
 $('#task').scrollIntoView({block:'nearest'})
@@ -4472,9 +5323,9 @@ if(!q){update();return}
 const item=cases[q.id],name=people[q.who].name,index=j.kind==='choice'?j.index:q.slot;
 let title,body,ok=index===q.slot,extra='';
 if(ok){processBatch(j,q);return}else{
-const [action,joke,follow]=choices(q)[index];s.sel=q.n;q.wrong.push(index);s.miss++;changeStress(7);
+const [action,joke,follow]=choices(q)[index];s.sel=q.n;q.wrong.push(index);recordMistake(q);changeStress(7);
 title=['План был хороший…','Стало интереснее','Есть нюанс'][s.miss%3];
-body=joke;extra=follow&&incidentFromMistake(follow)?'Новая заявка · '+cases[follow].title:'Заявка остаётся в очереди. Попробуй другое решение.';
+body=joke;extra=follow&&incidentFromMistake(follow,undefined,q.training)?'Новая заявка · '+cases[follow].title:'Заявка остаётся в очереди. Попробуй другое решение.';
 log('№'+q.n+' · '+action,joke+' '+extra,'bad');if(extra.startsWith('Новая'))extra+=prize(0);if(s.miss>=3)extra+=prize(2);
 }
 if(s.min===540)speed=0;update();outcome(title,body,extra,ok);
@@ -4490,12 +5341,12 @@ function nextDay(){
 const s=state;nextPayroll();s.day++;s.away=[];s.min=0;dc.newDay();noc.newDay();s.next=groupInterval(38);
 s.setup=0;s.prep=false;s.filterSite=-1;
 for(const x of s.contracts)Object.assign(x,{solved:0,late:0,leaks:0,from:0});
-switchSite(0);s.late=0;s.cool=s.solved=s.miss=s.rests=0;defense.init();changeStress(-35);
+switchSite(0);s.late=0;s.practiceErrors=0;s.cool=s.solved=s.miss=s.rests=0;defense.init();changeStress(-35);
 log('День '+s.day,'Начало новой смены. В очереди со вчерашнего дня — '+s.queue.length+'.');
 if(!s.queue.length){if(s.day%3===0&&s.job?.id!=='dns'){addTicket('dns',0);addTicket('share',2)}else arrival()}
 if(s.queue.length<2)arrival();speed=0;tab='tickets';update();
 }
-function update(){selectQueue();followEvents();save();render();hud();queueBurst()}
+function update(){if(state.job?.left!==0)workMinute();selectQueue();followEvents();save();render();hud();queueBurst()}
 function changeSpeed(n){if(state.prep)return;speed=n;frame=0;hud()}
 function nextEvent(){
 const s=state,candidates=[[540,'Конец дня']];
@@ -4511,7 +5362,7 @@ noc.next(candidates);dc.next(candidates);defense.addEvent(candidates);staffEvent
 function jump(){
 if(state.min>=540)return;
 speed=0;frame=0;
-const [at]=nextEvent();advance(at-state.min);
+const [at]=nextEvent();advance(at-state.min,true);
 if(state.job?.left===0){finishJob();return}
 update();if(state.min===540)summary()
 }
@@ -4538,6 +5389,7 @@ function workMinute(){
   for(const q of state.queue){
     if(!q.overdue&&q.age>=deadline(q)){
       q.overdue=true;
+      if(q.training){changed=true;continue}
       if(state.contracts?.[tenant(q)])state.contracts[tenant(q)].late++;
       state.late=(state.late||0)+1;
       changeStress(1+3*intensity());
@@ -4557,7 +5409,7 @@ function trustScore(){
   const office=state.contracts?.[0],late=countSites()>1?office.late:state.late||0,leaks=countSites()>1?office.leaks:state.defense?.leaks||0;
   const solved=countSites()>1?office.solved:state.solved;
   const reward=(solved>=5?4:solved>=2?2:0)+(state.defense?.wins===5?3:0);
-  const penalty=Math.min(14,late*2+Math.min(5,state.miss)+Math.min(5,leaks));
+  const penalty=Math.min(14,late*2+Math.min(5,state.miss-(state.practiceErrors||0))+Math.min(5,leaks));
   c.trust=Math.max(0,Math.min(100,old+reward-penalty));
   return {old,value:c.trust,late:state.late||0,penalty,reward}
 }
@@ -4594,8 +5446,8 @@ const basePay=(n=state.career.level)=>{
   return start+(n-lv)*step
 };
 function bonusStatus(){
-  const solved=state.solved,total=solved+state.queue.length;
-  const hp=defense.healths(),healthy=hp.every(value=>value>80),done=solved*5>total*4;
+  const solved=state.solved,total=solved+state.queue.filter(q=>!q.training).length;
+  const hp=defense.bonusHealths(),healthy=hp.every(value=>value>80),done=solved*5>total*4;
   const pool=state.career.bonus,share=Math.round(basePay()/4);
   return {solved,total,hp,healthy,done,pool,share,amount:done&&healthy?pool+share:0}
 }
@@ -4605,7 +5457,7 @@ function bonusView(b,final=false){
   return '<div class="bonusBox"><b>Личная премия '+(final?(b.amount?'начислена':'не начислена'):'на конец смены')+' · '+money(b.amount)+'</b>'+
     '<div>'+badge(b.done,'Закрыто '+b.solved+' из '+b.total+' · '+percent)+'</div><div>'+
     b.hp.map((v,i)=>badge(v>80,companies[i].tag+' '+v+'%')).join('')+'</div>'+
-    '<small>Нужно закрыть больше 80% заявок и сохранить больше 80% здоровья у каждого сервера.</small>'+
+    '<small>Закрой больше 80% рабочих заявок. У каждого сервера должно остаться больше 80% здоровья с учётом всего урона за смену. Перезапуск урон не отменяет.</small>'+
     '<small>25% оклада ('+money(b.share)+') + за личные заявки ('+money(b.pool)+')</small></div>'
 }
 function salaryInfo(){
@@ -4693,12 +5545,13 @@ let xp=0;
 for(const q of fixed){
 if(q.self)continue;
 const hard=!!labs[q.id];
-xp+=q.id==='crisis'?40:helper?8:hard?Math.round((20+labs[q.id].steps.length*10)*(1+.15*skill(3))):20;
+xp+=q.id==='crisis'?40:helper?(countSites()===3?4:8):hard?Math.round((20+labs[q.id].steps.length*10)*(1+.15*skill(3))):20;
+if(q.training)continue;
 const reward=hard||q.id==='crisis'?200:100;
 if(helper){c.teamBonus+=reward;helper.earned+=reward}
 else c.bonus+=reward;
 }
-if(fixed.length>1)c.groups++;
+if(fixed.filter(q=>!q.training).length>1)c.groups++;
 c.xp+=xp;c.daily+=xp;
 while(c.xp>=need(c.level)){
 c.xp-=need(c.level);c.level++;
@@ -4776,7 +5629,7 @@ return '<section class="frame product"><div class="pathhead">'+ava([12,14,18,3,2
 '<p class="specialty">'+specialties[k]+' · на 35% быстрее</p><p>'+(x?'Ставка отдела · '+money(wage)+' за смену':'Найм с личного счёта · '+money(price)+'<br>Ставка отдела · '+money(wage)+' за смену')+'</p>'+(x?
 crewPanel(x,i)+'<div class="staffStats"><span>Закрыто · '+x.closed+'</span><span>Премии +'+money(x.earned)+'</span><b>Итог '+(net>0?'+':'')+money(net)+'</b></div>'+btn('shift:'+i,x.on?(q?'Остановить и вернуть заявку':'Приостановить помощь'):'Возобновить работу','improve'):
 dayForHire()<day||c.level<lv?'<small>Доступно с '+day+'-го дня · уровень '+lv+'</small>':c.cash<price?'<small>Не хватает '+money(price-c.cash)+'</small>':btn('hire:'+k,'Нанять · '+money(price),'improve'))+'</section>'
-}).join('')+'</div><p class="explain">Автоподбор учитывает выбранную компанию. На подключение к филиалу уходит 4 минуты, при закреплении за ним — одна. Ручное поручение имеет приоритет. Специалист по ИБ автоматически разгоняет башню при атаке на его сектор, если хватает на смену. Вручную можно поручить любую задачу его уровня. За оплачиваемую заявку ты получаешь 8 XP, отдел получает 100 ₽ или 200 ₽ за многошаговый ремонт. С первой минуты работы резервируется полная ставка до конца смены, даже если ты заберёшь заявку. Вечером отдел платит зарплаты из резерва. Переводы с личного счёта добровольные и без возврата.</p>'
+}).join('')+'</div><p class="explain">Ручные поручения идут первыми. Автоподбор учитывает филиал, запас времени, профиль и скорость свободных сотрудников. Подключение занимает 4 минуты или 1 минуту при закреплении. Специалист по ИБ автоматически разгоняет башню в своём секторе. За рабочую заявку тебе начислят 8 XP, после подключения завода — 4 XP. Отдел получит 100 ₽ за обычную заявку или 200 ₽ за многошаговый ремонт. При начале работы ставка резервируется до конца смены. Переводы с личного счёта добровольные и без возврата.</p>'
 }
 function careerView(){
 const c=state.career;
@@ -4862,25 +5715,67 @@ function activeFor(q){
 function pendingFor(i){
   return state.queue.filter(q=>q.owner===i&&assigned(q.n)<0).sort((a,b)=>a.order-b.order)
 }
-function candidate(w,i){
-  const eligible=q=>requiredLevel(q.id)<=crewLevel(w)&&!reserved(q)&&activeFor(q)<0;
-  const explicit=pendingFor(i).find(eligible);
-  if(explicit||w.policy===0)return explicit;
-  const pool=state.queue.filter(q=>(w.zone==null||w.zone<0||w.zone===tenant(q))&&q.owner==null&&(w.policy===2||requiredLevel(q.id)===1)&&
-    eligible(q)&&!state.queue.some(t=>t.owner!=null&&sameRepair(t,q)));
-  return pool.find(q=>w.role===specialty(q))||pool[0]
+// Assign free people together so hiring order never outranks a faster specialist.
+function assignFreeStaff(){
+  const staff=state.career.staff,free=new Set();
+  const ready=(q,i)=>requiredLevel(q.id)<=crewLevel(staff[i])&&!reserved(q)&&activeFor(q)<0;
+  let changed=false;
+  staff.forEach((w,i)=>{if(w.on&&!w.job&&!noc.busy(i))free.add(i)});
+  if(!free.size)return false;
+  function begin(i,q){
+    const w=staff[i]; // Lock the rate when the job actually starts.
+    if(!canWork(w,i)){
+      if(!w.warned){
+        w.warned=true;changed=true;
+        const msg=staffAt(i)[0]+' ждёт пополнения. Карьера → Команда';
+        tell(msg);log('Не хватает на смену',msg)
+      }
+      free.delete(i);return
+    }
+    if(!w.worked)log(staffAt(i)[0]+' на смене','Из бюджета отдела зарезервировано '+money(staffAt(i)[4]));
+    w.warned=false;w.worked=true;
+    w.job={n:q.n,left:stepMinutes(q,i),step:q.step};free.delete(i);changed=true;
+    log(staffAt(i)[0]+' в работе','№'+q.n+' · '+ticketTitle(q))
+  }
+  for(const q of state.queue.filter(q=>q.owner>=0).sort((a,b)=>a.order-b.order)){
+    if(free.has(q.owner)&&ready(q,q.owner))begin(q.owner,q)
+  }
+  const pool=[];
+  for(const q of state.queue){
+    if(ownerOf(q)!=null||reserved(q))continue;
+    const ids=[...free].filter(i=>{
+      const w=staff[i];
+      return (w.zone==null||w.zone<0||w.zone===tenant(q))&&
+        (w.policy===2||w.policy===1&&requiredLevel(q.id)===1)&&requiredLevel(q.id)<=crewLevel(w)
+    });
+    if(!ids.length)continue;
+    const eta=i=>remainingMinutes(q,i);
+    const profile=i=>+(roleOf(i)===specialty(q));
+    ids.sort((a,b)=>profile(b)-profile(a)||eta(a)-eta(b)||staffAt(a)[4]-staffAt(b)[4]);
+    pool.push({q,ids,slack:deadline(q)-q.age-Math.min(...ids.map(eta))})
+  }
+  pool.sort((a,b)=>a.slack-b.slack||a.q.n-b.q.n);
+  for(const {q,ids} of pool){
+    if(activeFor(q)>=0)continue;
+    const i=ids.find(i=>free.has(i)&&canWork(staff[i],i))??ids.find(i=>free.has(i));
+    if(i!=null)begin(i,q)
+  }
+  return changed
 }
 function staffEvent(events){
+  // Automatic jobs run in the background. Stop for explicit hand-offs only.
   state.career.staff.forEach((w,i)=>{
-    if(noc.busy(i)||!canWork(w,i))return;
-    if(w.job)events.push([state.min+w.job.left,firstName(i)+' · №'+w.job.n]);
-    else if(candidate(w,i))events.push([state.min+1,'Распределение заявок'])
+    if(!w.on||noc.busy(i)||!canWork(w,i))return;
+    const q=w.job?ticketByNo(w.job.n):pendingFor(i).find(t=>!reserved(t)&&crewLevel(w)>=requiredLevel(t.id));
+    if(q?.owner===i)
+      events.push([state.min+remainingMinutes(q,i),firstName(i)+' · №'+q.n])
   })
 }
 function creditWorker(w,fixed,host){
   const c=state.career,i=c.staff.indexOf(w),old=crewLevel(w),before=c.teamBonus;
   const gain=fixed.reduce((sum,q)=>sum+(q.self?0:10*requiredLevel(q.id)),0);
-  c.delegated+=fixed.length;w.closed+=fixed.length;w.xp+=gain;w.todayXP+=gain;
+  const work=fixed.filter(q=>!q.training).length;
+  c.delegated+=work;w.closed+=work;w.xp+=gain;w.todayXP+=gain;
   const personal=grantXP(fixed,w);
   const title=firstName(i)+' · '+numbers(fixed)+' · +'+gain+' XP';
   const report='Тебе · '+personal+' · отделу +'+money(c.teamBonus-before);
@@ -4907,31 +5802,13 @@ function helperStep(q,w,i){
   }
 }
 function staffMinute(){
-  let changed=false;
   releaseStaff();
+  let changed=assignFreeStaff();
   state.career.staff.forEach((w,i)=>{
-    if(!w.on||noc.busy(i))return;
-    const q=w.job?ticketByNo(w.job.n):candidate(w,i);
-    if(!q)return;
-    if(!canWork(w,i)){
-      if(w.job){w.job=null;changed=true}
-      if(!w.warned){
-        w.warned=true;
-        const msg=staffAt(i)[0]+' ждёт пополнения. Карьера → Команда';
-        tell(msg);log('Не хватает на смену',msg)
-      }
-      return
-    }
-    w.warned=false;
-    if(!w.job){
-      w.job={n:q.n,left:stepMinutes(q,i),step:q.step};
-      changed=true;
-      log(staffAt(i)[0]+' в работе','№'+q.n+' · '+ticketTitle(q))
-    }
-    if(!w.worked){
-      w.worked=true;changed=true;
-      log(staffAt(i)[0]+' на смене','Из бюджета отдела зарезервировано '+money(staffAt(i)[4]))
-    }
+    if(!w.on||!w.job||noc.busy(i))return;
+    const q=ticketByNo(w.job.n);if(!q)return;
+    if(!canWork(w,i)){w.job=null;changed=true;return}
+    if(!w.worked)w.worked=true;
     if(--w.job.left===0){atSite(tenant(q),()=>helperStep(q,w,i));changed=true}
     else if((tab==='career'&&careerPane==='staff')||(tab==='tickets'&&state.sel===q.n))changed=true
   });
@@ -4942,7 +5819,7 @@ function staffMinute(){
 // keeps a ticket with the player even while time is running.
 function blockReason(q,w,i){
   if(noc.busy(i))return 'Собирает диагностику L3';
-  if(requiredLevel(q.id)>crewLevel(w))return 'Нужен уровень '+requiredLevel(q.id);
+  if(requiredLevel(q.id)>crewLevel(w))return 'Уровень помощника от '+requiredLevel(q.id);
   if(!w.on)return 'Помощь приостановлена';
   if(!canWork(w,i))return 'Не хватает '+money(staffAt(i)[4]-available())+' на смену';
   return ''
@@ -4981,7 +5858,7 @@ function dispatchBar(q){
   const i=ownerOf(q),w=state.career.staff[i],active=activeFor(q);
   const job=w?.job,task=job&&ticketByNo(job.n);
   const progress=active>=0?(labs[task.id]?' · этап '+(task.step+1)+'/'+labs[task.id].steps.length:'')+' · ещё '+remainingMinutes(task,i)+' мин':'';
-  let status='Нужен уровень '+requiredLevel(q.id);
+  let status='Уровень помощника от '+requiredLevel(q.id);
   if(w&&noc.busy(i))status=firstName(i)+' · на паузе до отчёта L3';
   else if(w)status=firstName(i)+(active>=0?progress:!canWork(w,i)?' · ждёт пополнения':job?' · после №'+job.n:' · в очереди');
   if(i===-1)status='На тебе · автоподбор выключен';
@@ -5056,10 +5933,15 @@ if(!labs[q.id]||labTarget(q)!==j.host)return false;
 const required=labs[q.id].steps[q.step];
 return (j.kind==='op'&&required===j.cmd)||(j.kind==='daemon'&&j.action==='restart'&&restartStep[j.host]===required)
 }
-function incidentFromMistake(id,i){
-const first=state.num,ok=addTicket(id,i);
+function incidentFromMistake(id,i,training=false){
+const first=state.num,ok=addTicket(id,i,undefined,training);
 if(ok)state.queue.filter(q=>q.n>first).forEach(q=>q.self=true);
 return ok
+}
+function countClosed(tickets,n){
+  const count=tickets.filter(q=>!q.training).length;
+  state.solved+=count;state.total+=count;
+  if(state.contracts?.[n])state.contracts[n].solved+=count
 }
 function processBatch(j,base,worker=null){
 const s=state,done=[],progressed=[];
@@ -5094,7 +5976,7 @@ if(worker)return true;
 update();outcome('Операция выполнена',j.label,more,true);return true
 }
 const first=done.includes(base)?base:done[0],name=people[first.who].name,n=done.length;
-s.queue=s.queue.filter(q=>!done.includes(q));s.solved+=n;s.total+=n;if(s.contracts?.[site()])s.contracts[site()].solved+=n;
+s.queue=s.queue.filter(q=>!done.includes(q));countClosed(done,site());
 if(done.some(q=>q.id==='offlines6')){
   for(const q of localQueue())if(q.id==='mail'||q.id==='tls'){
     q.changed=clock(s.min);
@@ -5121,7 +6003,7 @@ function moreReports(){
 const j=state.job;
 if(!j||j.site!==site()||!j.n||Math.random()>.4)return false;
 const base=state.queue.find(x=>x.n===j.n);
-if(!base||base.self||!['cycle','wifi','queue','backup','driver','printip','paper','tx','walfull','linux','deploy','tls','stale','groups','dns',...Object.keys(daemonMap).map(unitFault)].includes(base.id))return false;
+if(!base||base.training||base.self||!['cycle','wifi','queue','backup','driver','printip','paper','tx','walfull','linux','deploy','tls','stale','groups','dns',...Object.keys(daemonMap).map(unitFault)].includes(base.id))return false;
 if(localQueue().filter(q=>q.id===base.id).length>=3)return false;
 const i=pick(idsHere().filter(x=>!state.away.includes(x)&&!state.queue.some(q=>q.who===x)));
 if(i===undefined)return false;
@@ -5216,9 +6098,9 @@ let cli=newCli();
 const shellHost=()=>cli.remote||'s0';
 const hostTitle=()=>cli.remote?stationName(cli.remote):'ADMIN-PC';
 const promptText=()=>'root@'+hostTitle().toLowerCase()+':'+cli.cwd.replace(/^\/root/,'~')+'#';
-function writeLine(text,kind=''){
+function writeLine(text,kind='',input=false){
 if(text===undefined||text===null||text==='')return;
-cli.lines.push({text:String(text),kind});if(cli.lines.length>180)cli.lines.shift();cli.scroll=null
+cli.lines.push({text:String(text),kind,input});if(cli.lines.length>180)cli.lines.shift();cli.scroll=null
 }
 function nodeId(raw=''){
 let h=raw.toLowerCase().replace(/\.$/,'');if(h.endsWith('.'+firm().domain))h=h.slice(0,-firm().domain.length-1);
@@ -5396,7 +6278,7 @@ if(cmd==='service')argv.reverse();return checkService(k,argv)
 }
 if(cmd==='ops'){
 if(!cli.remote)return 'Подключись к узлу через SSH. Набери help ssh.';
-return canRun(k).map(([id,name])=>('run '+id).padEnd(19)+name).join('\n')||'На этом узле нет операций обслуживания. Осмотри его на карте.'
+return canRun(k).map(([id,name])=>('run '+id).padEnd(19)+name+' · '+(Object.hasOwn(extraOps,id)?jobMinutes(duration(id),localQueue().find(q=>q.id===id&&scope(id,q.who)===k)):opMinutes(id,k))+' мин').join('\n')||'На этом узле нет операций обслуживания. Осмотри его на карте.'
 }
 if(cmd==='run'&&args.length!==1)return shellHelp('run');if(cmd==='run')return cli.remote?maint(k,arg):'Сначала открой SSH-сессию. Набери help ssh.';
 if(cmd==='tickets')return localQueue().map(q=>(q===open()?'* ':'  ')+'№'+q.n+'  '+pc(q.who)+'  '+ticketTitle(q)).join('\n')||'Очередь пуста.';
@@ -5420,7 +6302,7 @@ const input=$('#cmdline');if(!input||dlg.open)return;
 let line=input.value.trim();if(!line)return;
 if(cli.follow){writeLine('Заверши просмотр с помощью Ctrl+C или кнопкой над терминалом.','dim');render();return}
 cli.draft='';cli.buffer='';cli.scroll=null;input.value='';
-writeLine(promptText()+' '+line,'echo');
+writeLine(promptText()+' '+line,'echo',true);
 if(cli.history.at(-1)!==line)cli.history.push(line);
 if(cli.history.length>100)cli.history.shift();cli.idx=cli.history.length;
 const parts=line.split('|'),grep=parts[1]?.trim().match(/^grep\s+(-i\s+)?(.+)$/);
@@ -5490,8 +6372,8 @@ inp.value=x;cli.draft=x;focusInput();inp.setSelectionRange(x.length,x.length);su
 function mountShell(){
 const log=$('#transcript'),inp=$('#cmdline');
 if(!inp)return;
-if(!cli.started){cli.started=true;writeLine('АДМИНСКАЯ  /  '+firm().domain+'  /  v1.3.1','echo');writeLine('Учебная консоль · все машины и данные вымышлены.\n\nНачни с hosts или выбери узел в шпаргалке.\nhelp ssh — как подключиться к серверу.\nhelp — список команд. Пароли здесь не нужны.','dim')}
-for(const line of cli.lines){const pre=document.createElement('pre');pre.textContent=line.kind==='echo'&&!line.text.startsWith('АДМИНСКАЯ')?line.text:localText(line.text);pre.className=line.kind;log.appendChild(pre)}
+if(!cli.started){cli.started=true;writeLine('АДМИНСКАЯ  /  '+firm().domain+'  /  v1.4','echo');writeLine('Учебная консоль · все машины и данные вымышлены.\n\nНачни с hosts или выбери узел в шпаргалке.\nhelp ssh — как подключиться к серверу.\nhelp — список команд. Пароли здесь не нужны.','dim')}
+for(const line of cli.lines){const pre=document.createElement('pre');pre.textContent=line.input?line.text:localText(line.text);pre.className=line.kind;log.appendChild(pre)}
 log.scrollTop=cli.scroll??log.scrollHeight;
 log.onscroll=()=>{if(log.isConnected)cli.scroll=log.scrollHeight-log.scrollTop-log.clientHeight<10?null:log.scrollTop};
 log.onclick=()=>{if(!window.getSelection().toString())focusInput()};
@@ -5609,6 +6491,7 @@ function checkMail(){
 }
 function switchSite(n){
   if(n===site()||!companies[n]||n>=countSites())return;
+  if(cli.remote){const message='Смена компании. Сеанс SSH закрыт';log(message,firm().domain+' → '+companies[n].domain);tell(message)}
   state.site=n;branch=0;focus='s0';src='s0';dst='s2';filter='';results=[];cli=newCli()
 }
 function shiftRate(){
@@ -5633,7 +6516,7 @@ function priceFor(n){
 function settleGroup(){
   const rows=[];
   for(let n=1;n<countSites();n++){
-    const x=state.contracts[n],old=x.trust,open=state.queue.filter(q=>tenant(q)===n).length;
+    const x=state.contracts[n],old=x.trust,open=state.queue.filter(q=>!q.training&&tenant(q)===n).length;
     const gain=x.solved>=6?6:x.solved>=2?3:0;
     x.trust=Math.max(0,Math.min(100,old+gain-Math.min(18,2*x.late+x.leaks+Math.max(0,open-2))));
     const paid=priceFor(n);
@@ -5676,7 +6559,7 @@ function selectQueue(){
 function letter(n){
   const c=companies[n];
   const msg=n===1?'Мы купили транспортную компанию. Там всего 45 человек, ничего сложного. Предыдущий админ обещал прислать документацию, но почему-то заблокировал мой номер.':'Завод теперь тоже наш. В цехе говорят, что всё работает как часы. Уточнили, какие именно. Те, что на проходной. Остальные стоят с четверга.';
-  modal('Письмо · «'+c.name+'»','<div class="letter"><small>От · Генеральный директор</small><h3>'+(n===1?'Небольшое расширение обязанностей':'Нам бы ещё один завод')+'</h3><p>'+msg+'</p><p>'+(n===1?'P.S. Там какой-то сервер пищит. Посмотришь?':'P.S. Если терминал спросит, кто начальник смены, скажи, что я в отпуске.')+'</p></div><p>После подписания сразу добавятся '+c.size+' ПК, '+(8+extraGroups[n].length)+' серверов, три заявки и новый сектор обороны. Разово на подключение +'+money(c.fee)+'. За полную смену ещё до '+money(c.fee*1.25)+'.</p>'+btn('sign:'+n,'Принять на обслуживание','action primary')+btn('plan:'+n,'Изучить инфраструктуру','action')+btn('defer:'+n,'Запросить время на подготовку','action'))
+  modal('Письмо · «'+c.name+'»','<div class="letter"><small>От · Генеральный директор</small><h3>'+(n===1?'Небольшое расширение обязанностей':'Нам бы ещё один завод')+'</h3><p>'+msg+'</p><p>'+(n===1?'P.S. Там какой-то сервер пищит. Посмотришь?':'P.S. Если терминал спросит, кто начальник смены, скажи, что я в отпуске.')+'</p></div><p>До подписания собери команду. Со следующей смены серверная филиала работает в фоне.</p><p>После подписания сразу добавятся '+c.size+' ПК, '+(8+extraGroups[n].length)+' серверов, три заявки и новый сектор обороны. Разово на подключение +'+money(c.fee)+'. За полную смену ещё до '+money(c.fee*1.25)+'.</p>'+btn('sign:'+n,'Принять на обслуживание','action primary')+btn('plan:'+n,'Изучить инфраструктуру','action')+btn('defer:'+n,'Запросить время на подготовку','action'))
 }
 function planSite(n){
   const c=companies[n];
@@ -5881,6 +6764,8 @@ const zone=e=>e.zone||0;
 const pad=i=>pads[i%10];
 const health=n=>n?d().health[n]:d().hp;
 const healths=()=>companies.slice(0,countSites()).map((_,n)=>d()?health(n):100);
+// A reboot restores live HP only. Older saves provide HP and the breach count per site.
+const bonusHealths=()=>healths().map((hp,n)=>Math.max(0,Math.min(hp,100-(d()?.damage?.[n]||0))));
 const minimum=()=>Math.min(...healths());
 let zoom=-1,moving=-1;
 function expand(){
@@ -5907,15 +6792,15 @@ function autoSurge(w,live){
   event('Лев · авторазгон '+companies[zone(target)].tag+' · площадка '+two(index+1))
 }
 const baseTower=(kind,paid)=>({kind,paid,level:1,branch:-1,cd:0});
-const cost=t=>[0,400,800,1500,3000][t.level];
+const cost=t=>[0,400,800,1500,3600][t.level];
 const sale=t=>Math.floor(t.paid*9/10);
 const support=t=>t.kind===3||t.kind===4;
 const rank=t=>d().systems[t.kind].rank;
 const hot=t=>d().wave?.over>0&&d().slots[d().wave.pad]===t;
-const splash=t=>76+rank(t)*14;
+const splash=t=>76+rank(t)*17;
 const radius=t=>(hot(t)?42:0)+(t.kind===3?rank(t)*16:0)+towers[t.kind][2]+(t.level-1)*6+(support(t)&&t.branch===1?52:0);
 const boost=t=>(hot(t)?18:0)+(t.kind===4?8*rank(t):0)+[0,25,32,40,50,60][t.level]+(t.branch===0?18:0);
-const power=t=>Math.round((1+rank(t)*[.18,0,.15,0,0,.10][t.kind])*(hot(t)?1.65:1)*[0,10,18,32,55,100][t.level]*[1,.9,2,0,0,2.4][t.kind]*(t.branch===0?1.55:1));
+const power=t=>Math.round((1+rank(t)*[.22,0,.18,0,0,.10][t.kind])*(hot(t)?1.65:1)*[0,10,18,32,55,100][t.level]*[1.2,.9,2,0,0,t.level<4?2.4:2][t.kind]*(t.branch===0?1.55:1));
 const period=t=>[4,6,6,0,0,5][t.kind]-(t.branch===1?2:0);
 const waveNo=()=>d().count+(d().wave?0:1);
 const active=()=>!!d()?.wave;
@@ -5941,6 +6826,11 @@ function init(){
   }
   const g=d();
   expand();
+  if(!g.damage)g.damage=healths().map((hp,i)=>{
+    const count=countSites()===1?g.leaks||0:state.contracts?.[i]?.leaks||0;
+    // Any reset consumes at least 100 HP, even when the previous boss overkilled.
+    return count*10>100-hp?100:100-hp
+  });
   if(!g.systems){
     g.systems=towers.map(()=>({rank:0,xp:0}));g.chips=0;
     // v0.8 used one route of 1286 pixels. Retain the completed fraction.
@@ -5952,7 +6842,7 @@ function init(){
   }
   if(g.day===state.day||state.career.paid===state.day)return;
   g.day=state.day;g.dayWave=0;g.income=g.spent=g.leaks=g.wins=g.kills=0;
-  g.hp=100;g.health=[100,100,100];g.wave=null;g.partial=state.min>0;
+  g.hp=100;g.health=[100,100,100];g.damage=[0,0,0];g.wave=null;g.partial=state.min>0;
   if(g.partial){
     // Migration mid-shift never simulates past waves.
     g.dayWave=times.filter(t=>t<=state.min).length;
@@ -5997,6 +6887,11 @@ function laneFor(n,i){
   if(loadLevel()<5&&phase<2)return phase;
   return phase===3?Math.floor(i/3)%2:(i+phase)%2
 }
+// Keep slow, legible openings. Late waves release bot clusters together.
+function releaseAt(kind,i,total,z,heat){
+  const shift=kind===3&&heat>.5?-(i%3)*1.15:0;
+  return Math.max(0,Math.floor(i*76/total+shift))+z*3
+}
 function start(){
   const g=d();
   if(!g||g.wave||g.dayWave>=5||state.min>=480)return;
@@ -6007,7 +6902,7 @@ function start(){
   g.wave={n,level:loadLevel(),engaged:[],clock:0,escaped:0,hits:0,freeze:0,shield:0,used:[],fx:[],bySite:[0,0,0],units:companies.slice(0,countSites()).flatMap((c,z)=>types.map((kind,i)=>{
     kind=waveType(kind,i,z);
     const hp=Math.round(foes[kind][2]*scale*(z?.83:1));
-    return {kind,zone:z,lane:laneFor(n,i+z),hp,max:hp,pos:0,prev:0,delay:Math.floor(i*76/types.length)+z*3,id:i+z*100}
+    return {kind,zone:z,lane:laneFor(n,i+z),hp,max:hp,pos:0,prev:0,delay:releaseAt(kind,i,types.length,z,h),id:i+z*100}
   }))};
   for(const t of g.slots)if(t)t.cd=0;
   event('Волна '+n+' · '+foes[(n-1)%5][0]+(n%5===0?' · босс на линии!':''));tell(g.note);
@@ -6036,7 +6931,8 @@ function breach(w,e){
   const n=zone(e);
   w.bySite??=[0,0,0];w.bySite[n]++;
   if(state.contracts?.[n])state.contracts[n].leaks++;
-  const left=Math.max(0,health(n)-(e.kind===4?40:10));
+  const hit=e.kind===4?40:10,left=Math.max(0,health(n)-hit);
+  g.damage[n]=(g.damage[n]||0)+hit;
   if(n)g.health[n]=left||100;else g.hp=left||100;
   if(w.bySite[n]===1||e.kind===4){
     const type=n&&e.kind===4?(n===1?'offlines10':'offlines12'):['offlines2','offlines3','offlines6','offlines4','restorefile'][e.kind];
@@ -6100,7 +6996,7 @@ function step(){
     const damage=Math.round(power(t)*(1+amp(i)/100));
     const affected=t.kind===1?live.filter(a=>zone(a)===zone(e)&&a.hp>0&&dist(point(a.pos,a.lane),point(e.pos,e.lane))<=splash(t)):[e];
     for(const a of affected){
-      a.hp-=damage*(a.kind===1&&t.kind===2?2:1);
+      a.hp-=Math.round(damage*(a.kind===1&&t.kind===2?2:a.kind===2&&t.kind===0?1.5:1));
       if(a.hp<=0){
         g.kills++;w.hits++;effect(w,a,foes[a.kind][1],-1,17);
         if(a.kind===4){credit(1500);w.boss=(+w.boss||0)+1;event('Босс повержен · +1 500 ₽','ok')}
@@ -6130,203 +7026,323 @@ function minute(){
   for(let i=0;i<4&&g.wave;i++)step();
   return tab==='security'||!g.wave||leaks!==g.leaks||w.used.length!==used
 }
-// Original 13-pixel emblems, used both on the field and in the shop.
-const designs=[
-['......o......','.....owo.....','....owxo.o...','...owxxooxo..','..ooxxxxxxo..','..oxxxwxxxo..','.owxxwwwxxxo.','.oxxwwwwwxxo.','.oxxwwwwxxdo.','..odxwwxxdo..','...odxxxdo...','....ooooo....'],
-['......oooo...','.....owxxo...','....owxxo....','...owxxo.....','..owxxxxxxo..','.owxxxxxxo...','.oooodxxo....','....oxxo.....','...oxxo......','..oxxo.......','..oxo........','..oo.........'],
-['.....ooo.....','...oowxoo....','.oowwxxxxooo.','.owxxxxxxxxo.','.oxxxxooxxxo.','.oxxxowooxxo.','.oxoowoxxxdo.','.odxwoxxxxdo.','..odxxxxxdo..','...odxxxdo...','....odxdo....','.....ooo.....'],
-['......o......','..o..oxo..o..','.oxo.owo.oxo.','..oxoxwoxxo..','...oxwwwxo...','oooxwwwwwxooo','oxxwwwwwwwxxo','oooxwwwwwxooo','...oxwwwxo...','..oxoxwoxxo..','.oxo.owo.oxo.','..o..oxo..o..','......o......'],
-['.....ooo.....','...oowxdoo...','..owwxxxddo..','.owxxxxxxddo.','owxxoooooxddo','oxxowwwwwoxdo','oxxowxoxwoxdo','oxxowwwwwoxdo','odxxoooooxddo','.odxxxxxxddo.','..oddxxxddo..','...oodxdoo...','.....ooo.....'],
-['.....oooo....','....owwwxo...','...owxxxxxo..','..owxxxxxxo..','.ooxxxxxxxoo.','owxxxwwwxxxxo','owxxxwxwxxxxo','oxxwwxxxwwxxo','oxdxwxxxwxdxo','.odddxxxdddo.','..ooooooooo..']
+// The same vector silhouettes identify each system in the catalog and in combat.
+// Local coordinates are centered in a 32 × 32 square.
+const shapes=[
+  ['M1 -15C3 -7 12 -5 11 4Q10 14 0 14Q-11 13 -11 4Q-11 0 -7 -6L-5 -2Q1 -7 1 -15Z','M0 13Q-7 11 -3 4L-1 6L2 -1Q10 9 0 13Z'],
+  ['M0 -14L13 -7V6L0 14L-13 6V-7Z','M2 -11L-8 2H-1L-3 11L8 -3H1Z'],
+  ['M0 -14Q5 -10 12 -10V-2Q12 8 0 14Q-12 8 -12 -2V-10Q-6 -10 0 -14Z','M-2 -7H2V-3H7V2H2V7H-2V2H-7V-3H-2Z'],
+  ['M0 -14L14 -7L0 0L-14 -7ZM-14 0L-10 -2L0 3L10 -2L14 0L0 7ZM-14 7L-10 5L0 10L10 5L14 7L0 14Z','M0 -10L6 -7L0 -4L-6 -7Z'],
+  ['M-12 -2A10 10 0 1 1 6 4L14 11L10 15L2 7A10 10 0 0 1 -12 -2Z','M-8 -2A6 6 0 1 0 4 -2A6 6 0 1 0 -8 -2Z','M-8 -2H-5L-3 -5L-1 1L0 -2H4'],
+  ['M-9 10A6 6 0 0 1 -10 -2A9 9 0 0 1 8 -4A7 7 0 0 1 9 10Z','M-2 7V1H-7L0 -6L7 1H2V7Z'],
+  ['M-15 -8L-11 -10H3L7 -7V7L3 10H-11L-15 8ZM9 -7L15 0L9 7Z','M-11 -5L-6 -2V2L-11 2ZM3 -5L-2 -2V2H3Z'],
+  ['M-2 -14H2L3 -9L7 -7L11 -10L14 -7L10 -3L10 3L14 7L11 10L7 7L3 9L2 14H-2L-3 9L-7 7L-11 10L-14 7L-10 3L-10 -3L-14 -7L-11 -10L-7 -7L-3 -9Z','M-7 -3L-2 -1V3H-6ZM7 -3L2 -1V3H6Z'],
+  ['M-12 -10H12Q15 -10 15 -7V7Q15 10 12 10H-12Q-15 10 -15 7V-7Q-15 -10 -12 -10Z','M-13 -7L0 0L13 -7V-4L0 5L-13 -4Z'],
+  ['M-2 -14H2V-8H8Q12 -8 12 -4V-2H15V5H12V6Q12 10 8 10H-8Q-12 10 -12 6V5H-15V-2H-12V-4Q-12 -8 -8 -8H-2Z','M-8 -4H8V4H-8Z','M-4 -1V1M4 -1V1'],
+  ['M-14 -13L-7 -8L0 -15L7 -8L14 -13L12 3L6 7V13H-6V7L-12 3Z','M-9 -5L-2 -2V2H-8ZM9 -5L2 -2V2H8ZM-3 6H-1V12H-3ZM1 6H3V12H1Z']
 ];
-const monsters=[
-['..x.....x..','...x...x...','..xxxxxxx..','.xxwxxxwxx.','xxooxxxooxx','xxxxxxxxxxx','x.xxxxxxx.x','x.x.....x.x','...xx.xx...'],
-['....x....','.x..x..x.','..xxxxx..','..xwxwx..','xxxoooxxx','..xxxxx..','..xxxxx..','.x..x..x.','....x....'],
-['xxxxxxxxxxx','xwwwwwwwwwx','xxwwwwwwwxx','xoxwwwwwxox','xwoxwwwxowx','xwwoxxxowwx','xwwwoowwwwx','xxxxxxxxxxx'],
-['....xxx....','.....x.....','..xxxxxxx..','.xxwwwwwxx.','xxooxxxooxx','xxoooooooxx','.xxxxxxxxx.','..x.x.x.x..','.xx.x.x.xx.'],
-['x.....xxx.....x','xx...xwwwx...xx','xxx.xwxxxwx.xxx','xxxxxxwwwxxxxxx','.xxxxxxxxxxxxx.','.xxooxxxxxooxx.','xxoooooooxoooxx','xxooowooowoooxx','xxooowooowoooxx','xxooxxoooxxooxx','.xxxxxxoxxxxxx.','..xxxxxxxxxxx..','..x.xoxoxox.x..','.xx.xx...xx.xx.']
-];
-const palette=k=>({x:towers[k][3],w:'#fffde5',d:['#ed662f','#4870df','#23b58d','#2faabd','#7958d4','#ce579c'][k],o:'#181930'});
-const icons=designs.map((rows,i)=>sprite(rows,palette(i),2));
-let bg;
+const glyphs=shapes.map(shape=>shape.map(s=>new Path2D(s)));
+function emblem(i,color){
+  const [outside,inside,detail]=shapes[i];
+  return '<svg class="tdEmblem" width="28" height="28" viewBox="-18 -18 36 36" aria-hidden="true"><path d="'+outside+'" stroke="#191d3a" stroke-linejoin="round" stroke-width="2.4" fill="'+color+'"/><path d="'+inside+'" fill="#20284c"/>'+(detail?'<path d="'+detail+'" stroke="'+color+'" stroke-width="2.4" fill="none"/>':'')+'</svg>'
+}
+const icons=towers.map((t,i)=>emblem(i,t[3]));
+const enemyIcons=foes.map((f,i)=>emblem(i+6,f[1]));
+
+const backgrounds=new Map();
+const TAU=Math.PI*2;
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function draw(canvas,now){
-  const g=d(),w=g.wave,c=canvas.getContext('2d');
-  const time=freezeArt?0:now/1000;
-  const rect=(x,y,b,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),b,h)};
-  const text=(s,x,y,color,size=12)=>{c.fillStyle=color;c.textAlign='center';c.font='600 '+size+'px Rubik, sans-serif';c.fillText(localText(s),x,y)};
-  const glow=(x,y,r,col)=>{
-    const a=c.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,col);a.addColorStop(1,col.slice(0,7)+'00');rect(x-r,y-r,r*2,r*2,a)
-  };
-  const circle=(x,y,r,col,b=2,fill=false)=>{
-    c.beginPath();c.arc(x,y,r,0,Math.PI*2);
-    if(fill){c.fillStyle=col;c.fill()}else{c.lineWidth=b;c.strokeStyle=col;c.stroke()}
-  };
-  const pixels=(rows,x,y,pal,z)=>{
-    const ox=x-Math.floor(rows[0].length*z/2),oy=y-Math.floor(rows.length*z/2);
-    rows.forEach((row,j)=>[...row].forEach((a,i)=>{if(pal[a])rect(ox+i*z,oy+j*z,z,z,pal[a])}))
-  };
-  function line(points,col,width){
-    c.strokeStyle=col;c.lineWidth=width;c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()
+  const g=d(),w=g.wave,c=canvas.getContext('2d'),wide=countSites()>1;
+  const sections=visibleZones(),width=wide?1040:768,height=wide?310:400;
+  const scale=wide?1.5:2,still=freezeArt||reducedMotion.matches;
+  if(canvas.width!==width*scale||canvas.height!==height*sections.length*scale){
+    canvas.width=width*scale;canvas.height=height*sections.length*scale;
   }
-  const neon=['#51deff','#ffae59'];
-  if(!bg){
-    const sky=c.createLinearGradient(0,0,0,400);
-    sky.addColorStop(0,'#121540');sky.addColorStop(.31,'#643e97');sky.addColorStop(.56,'#ec7c9f');sky.addColorStop(.78,'#30274f');sky.addColorStop(1,'#0b102c');
-    rect(0,0,768,400,sky);
-    let seed=217;
-    const rnd=n=>{seed=seed*16807%2147483647;return Math.floor(seed/2147483647*n)};
-    for(let i=0;i<165;i++)rect(rnd(768),rnd(152),1+rnd(2),2,'#ffecff80');
-    glow(692,66,100,'#ffab9759');
-    for(let i=-38;i<=38;i+=2){
-      let dx=Math.round(Math.sqrt(38*38-i*i)/2)*2;
-      if(i<6||i%6)rect(692-dx,67+i,dx*2,2,i<5?'#ffe5ac':'#ffa18d')
+  c.setTransform(scale,0,0,scale,0,0);
+  c.imageSmoothingEnabled=true;c.lineCap='round';c.lineJoin='round';
+  const time=still?0:now/1000;
+  const frame=still||!speed||dlg.open?1:Math.min(1,(now-lastTick)*speed/2000);
+  const mid=height/2,entrance=wide?46:39,hub=wide?950:718;
+  const map=([x,y])=>wide?[mapX(x),mapY(y)]:[x,y];
+  const front=wide?858:673,lanes=['#5ce4ff','#ffae62'];
+  function fade(y,h,...colors){
+    const fill=c.createLinearGradient(0,y,0,y+h);
+    colors.forEach((v,i)=>fill.addColorStop(i/(colors.length-1),v));return fill
+  }
+  function box(x,y,a,b,color,r=0){
+    c.fillStyle=color;
+    if(!r)return c.fillRect(x,y,a,b);
+    c.beginPath();c.roundRect(x,y,a,b,r);c.fill()
+  }
+  function line(points,color,size=1,fill=false){
+    c.beginPath();for(const [x,y] of points)c.lineTo(x,y);
+    if(fill){c.closePath();c.fillStyle=color;c.fill()}
+    else{c.strokeStyle=color;c.lineWidth=size;c.stroke()}
+  }
+  function disc(x,y,r,color,size=0,start=0,end=TAU){
+    c.beginPath();c.arc(x,y,r,start,end);
+    if(size){c.strokeStyle=color;c.lineWidth=size;c.stroke()}else{c.fillStyle=color;c.fill()}
+  }
+  function light(x,y,r,color){
+    const a=c.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,color);a.addColorStop(1,color.slice(0,7)+'00');box(x-r,y-r,2*r,2*r,a)
+  }
+  function text(label,x,y,color,size=14){
+    c.font='600 '+size+'px Rubik, sans-serif';c.textAlign='center';c.fillStyle=color;c.fillText(localText(label),x,y)
+  }
+  function glyph(i,x,y,s,col){
+    const [rim,core,detail]=glyphs[i];
+    c.save();c.translate(x,y);c.scale(s,s);
+    c.lineWidth=4;c.strokeStyle='#10122c';c.stroke(rim);
+    c.fillStyle=fade(-14,28,'#fffef9',col,col);c.fill(rim);
+    c.fillStyle='#192342';c.fill(core);
+    if(detail){c.strokeStyle=col;c.lineWidth=2.1;c.stroke(detail)}
+    c.restore()
+  }
+  // Lit windows, cranes and flues are painted once, independently of the simulation RNG.
+  function backdrop(n){
+    let seed=339+7*n;
+    const rnd=k=>(seed=seed*16807%2147483647)/2147483647*k;
+    const [sky,haze,mist,far,near]=[
+      ['#0c1948','#553492','#ff90a0','#523165','#141b42'],
+      ['#05274b','#1c7587','#8af1d1','#146175','#07293f'],
+      ['#30204f','#aa546a','#ffb464','#813f5b','#2d1f42']
+    ][n];
+    box(0,0,width,height,fade(0,height*.64,sky,haze,mist));
+    for(let i=0;i<130;i++)disc(rnd(width),rnd(mid),.28+rnd(.82),'#fff9e6a8');
+    const sx=wide?[481,705,469][n]:677,sy=wide?63:74;
+    light(sx,sy,140,mist+'8f');disc(sx,sy,wide?34:43,fade(sy-36,76,'#fffbd7',mist));
+    for(let y=sy+8;y<sy+43;y+=7)box(sx-44,y,88,2,haze+'4f');
+    for(let j=0;j<20;j++)box(rnd(width),24+rnd(mid*.75),20+rnd(150),1+rnd(6),'#fff1c329',6);
+    for(let k=0;k<2;k++){
+      const points=[[0,height]];
+      for(let x=0;x<width+100;x+=34)points.push([x,mid*(.42+.27*k)+rnd(mid*.38)]);
+      points.push([width,height]);line(points,k?far+'79':far+'43',1,true)
     }
-    for(let j=0;j<21;j++)rect(rnd(750),42+rnd(128),20+rnd(92),2+rnd(3),'#ffbafa24');
-    for(let l=0;l<3;l++)for(let x=-15;x<768;){
-      const size=20+rnd(34),h=[124,186,249][l]+rnd(102),fill=['#553475','#2d275d','#151934'][l];
-      rect(x,h,size,400-h,fill);rect(x+4,h-6,size-12,7,fill);rect(x,h,size,2,'#d9b8ff32');
-      rect(x+size-7,h,7,400-h,'#0f113243');
-      if(!rnd(3)){rect(x+8,h-31,2,27,fill);rect(x+7,h-32,4,3,'#ff829a')}
-      for(let xx=x+4;xx<x+size-7;xx+=7)for(let y=h+7;y<400;y+=11)
-        if(!rnd(3))rect(xx,y,4,5,['#91d5ff3d','#ab94ff54','#ffbb8357'][rnd(3)]);
-      x+=size+2
-    }
-    for(const [x,y,side] of [[11,344,1],[704,328,-1],[249,62,1]]){
-      rect(x,y,34,400-y,'#191933');rect(x+3,y+3,28,400-y,'#352852');
-      for(let j=0;j<8;j++)rect(x+5,y+7+9*j,23,3,'#a45ce16b');
-      line([[x+15,y],[x+15,y-16],[x+15+side*22,y-38]],'#151937',3);
-      rect(x+13+side*22,y-40,5,5,'#ff609d')
-    }
-    c.lineJoin='round';
-    for(let lane=0;lane<2;lane++){
-      const route=path.map(([x,y])=>[x,lane?400-y:y]);
-      line(route.map(([x,y])=>[x,y+8]),'#090f2ab8',32);
-      for(const [size,col] of [[38,'#0d132e'],[33,neon[lane]],[29,'#171c40'],[23,lane?'#49344c':'#24375c']])line(route,col,size);
-      c.setLineDash([4,8]);line(route,'#e1ddff40',2);c.setLineDash([]);
-      for(let k=112;k<length-99;k+=76){
-        const [x,y]=point(k,lane),[xx,yy]=point(k+3,lane);
-        c.save();c.translate(x,y);c.rotate(Math.atan2(yy-y,xx-x));line([[-4,-6],[2,0],[-4,6]],neon[lane]+'b0',3);c.restore()
+    if(n===1){
+      for(const [x,y,z] of [[292,47,1],[761,78,-1]]){
+        const rope=(a,b,u=2)=>line([a,b],far,u);
+        rope([x,y],[x,mid+60],8);rope([x-25*z,y+28],[x+101*z,y+28],6);
+        rope([x,y],[x+90*z,y+28]);rope([x,y],[x-24*z,y+28]);
+        rope([x+65*z,y+28],[x+65*z,y+82],1);
+        box(x+65*z-16,y+81,32,14,far);box(x-10,y+30,20,16,far,2);
+        for(let j=0;j<4;j++)box(x-8+j*4,y+33,2,6,'#ebd299')
       }
     }
-    for(const [x,y] of [[38,200],[641,200]]){
-      line([[x,y],[x+73,y]],'#0c1230',36);line([[x,y],[x+73,y]],'#c692ff',32);line([[x,y],[x+73,y]],'#28224b',28)
+    if(n===2)for(const x of [247,269,602,630,668]){
+      const y=50+rnd(55);
+      line([[x-11,mid+48],[x-6,y],[x+6,y],[x+11,mid+48]],far,1,true);
+      for(let j=0;j<3;j++)box(x-6,y+4+j*10,12,4,'#de989e');
+      for(let j=0;j<7;j++)disc(x+2+j*9,y-9-j*5,9+j,'#fff0d916');
     }
-    for(const x of [111,641]){circle(x,200,12,'#14193e',1,true);circle(x,200,7,'#ceaaff',3)}
-    bg=document.createElement('canvas');bg.width=768;bg.height=400;bg.getContext('2d').drawImage(canvas,0,0)
-  }else c.drawImage(bg,0,0);
-  for(let i=0;i<8;i++){
-    const x=(time*15+i*107)%820-30,y=13+(i*47)%55;
-    rect(x,y,18,2,'#e2cbff45');rect(x+16,y-1,4,4,'#fff3d4')
-  }
-  for(let l=0;l<2;l++)for(let k=(time*46)%94;k<length;k+=94){
-    if(l&&(k<73||k>length-87))continue;
-    const [x,y]=point(k,l),col=w?.freeze?'#aaf4ff':neon[l];
-    glow(x,y,14,col+'88');rect(x-2,y-2,4,4,col)
-  }
-  const picked=g.slots[slot];
-  const preview=picked||hover<0?picked:baseTower(hover,0);
-  if(preview&&preview.kind!==5&&unlocked(slot)<=state.day){
-    const [x,y]=pads[slot],r=radius(preview),col=towers[preview.kind][3];
-    circle(x,y,r,col+'13',1,true);c.setLineDash([6,7]);circle(x,y,r,col+'ab',1.8);c.setLineDash([])
-  }
-  glow(39,200,72,'#f4518c64');
-  for(let i=0;i<3;i++){
-    c.save();c.translate(39,200);c.rotate(time*(i%2?.55:-.45));c.setLineDash([11,6]);circle(0,0,16+6*i,['#ff5275','#ff8d8a','#f571ad'][i],3);c.restore()
-  }
-  pixels(monsters[0],39,200,{x:'#ff7493',w:'#ffffff',o:'#180f3f'},2);
-  text('Интернет',42,249,'#ffc4da',13);
-  const safe=g.hp>35?'#5cf5c7':'#ff656b';
-  glow(718,200,80,safe+'66');
-  for(const [x,y,z] of [[685,174,3],[726,174,3],[704,154,5]]){
-    rect(x-3,y-3,35,18*z+8,'#0b0c28');rect(x,y,29,18*z,'#797aa7');
-    rect(x+2,y+2,25,18*z-2,'#3f4777');
-    for(let i=0;i<z;i++){
-      const top=y+3+18*i;
-      rect(x+2,top,25,14,'#121832');rect(x+5,top+3,12,2,'#758bc2');rect(x+5,top+8,8,2,'#586ba0');
-      rect(x+19,top+5,5,5,(Math.floor(time*3)+i)%4?safe:'#507089')
+    for(let l=0;l<3;l++)for(let x=-15;x<width;){
+      const size=19+rnd(48),roof=mid*(.52+.34*l)+rnd(mid*.54);
+      const side=[far,near,'#0c122d'][l],fill=fade(roof,height-roof,side,sky);
+      box(x,roof,size,height-roof,fill);box(x+size*.7,roof,size*.3,height-roof,'#05092655');
+      box(x,roof,size,1,mist+'80');box(x+4,roof-5,size*.55,5,side);
+      if(rnd(2)<1){
+        const ax=x+11,ay=roof-12-rnd(21);
+        line([[ax,roof],[ax,ay]],side,2);disc(ax,ay,1.8,'#ff738f');light(ax,ay,8,'#ff609c82')
+      }
+      if(rnd(3)<1)box(x+size-4,roof+3,1.5,size*1.6,mist+'a0');
+      const pane=2+rnd(6);
+      for(let xx=x+4;xx<x+size*.7-3;xx+=pane+3)for(let y=roof+6;y<height;y+=8)
+        if(rnd(5)<2)box(xx,y,pane,3.8,['#ffce988a','#addcff7a','#fdbdff64'][Math.floor(rnd(3))],.8);
+      x+=size+1
     }
-    rect(x,y+18*z,29,3,safe)
-  }
-  rect(680,257,81,22,'#171b3c');text('Серверы',720,273,'#b4ffed',13);
-  if(w?.shield)circle(716,202,50,'#87ffe6',4);
-  pads.forEach(([x,y],i)=>{
-    const t=g.slots[i],locked=state.day<unlocked(i),col=t?towers[t.kind][3]:locked?'#7581a5':'#a6c2ff';
-    if(t&&support(t))glow(x,y,78,col+'32');
-    if(t?.kind===4)g.slots.forEach((a,j)=>{if(a&&!support(a)&&amp(j)&&dist(pads[i],pads[j])<=radius(t)){
-      c.setLineDash([3,5]);line([pads[i],pads[j]],'#c196ffbb',2);c.setLineDash([])
-    }});
-    const oct=(r,dy,fill)=>{
-      c.fillStyle=fill;c.beginPath();
-      for(let j=0;j<8;j++){const a=(j+.5)*Math.PI/4;c.lineTo(x+Math.cos(a)*r,y+dy+Math.sin(a)*r)}
-      c.closePath();c.fill()
+    box(0,0,width,height,fade(0,height,'#0a083400','#160c2a15','#09103474'));
+    const road=(p,col,w)=>{
+      line(p.map(([x,y])=>[x,y+6]),'#060d2a99',w+5);
+      line(p,'#080e28',w+6);line(p,col,w);line(p,'#142146',w-4);line(p,col+'20',w-10);
+      c.setLineDash([1,8]);line(p,col+'56',2.4);c.setLineDash([])
     };
-    if(t&&hot(t)){
-      glow(x,y,60,'#ffca4aad');
-      c.save();c.translate(x,y);c.rotate(time*2);c.setLineDash([9,7]);circle(0,0,38,'#ffe898',4);c.restore()
+    for(let lane=0;lane<2;lane++){
+      const route=path.slice(1,-1).map(([x,y])=>map([x,lane?400-y:y]));
+      road(route,lanes[lane],wide?23:28)
     }
-    if(i===slot){glow(x,y,59,'#a793ff62');oct(35+Math.sin(time*4),1,'#fff3b1')}
-    oct(33,7,'#0a1026');oct(31,5,t?palette(t.kind).d:'#484679');oct(30,0,i===slot?'#f8cb73':col);oct(28,0,'#171b3c');oct(23,0,t?'#323b67':'#303963');
-    if(locked){
-      rect(x-6,y-9,12,11,col);rect(x-3,y-6,6,6,'#303963');rect(x-9,y-2,18,12,col);rect(x-1,y+1,3,6,'#303963');
-      rect(x-24,y+12,48,15,'#151931');text('День '+unlocked(i),x,y+24,'#dadbf9',11)
-    }else if(!t&&moving>=0){
-      text('+'+two(i+1),x,y+5,'#90ffe1',15)
-    }else if(!t){
-      rect(x-9,y-2,18,4,i===slot?'#ffe099':col);rect(x-2,y-9,4,18,i===slot?'#ffe099':col);
-      for(let j=0;j<4;j++)rect(x+[-20,17,17,-20][j],y+[-19,-19,16,16][j],3,3,col)
+    const a=map([111,200]),b=map([641,200]);
+    road([[entrance,mid],a],'#c4a4ff',23);road([b,[front+24,mid]],'#c4a4ff',23);
+    for(let [x,y] of [a,b]){
+      disc(x,y,12,'#101735');disc(x,y,8,'#d7baff',1.8);disc(x,y,3,'#efe7ff')
+    }
+    if(wide){
+      box(0,0,92,height,'#091535b8');box(0,0,width,3,tones[n]);
+      line([[entrance,0],[entrance,height]],'#454969',12);line([[entrance,0],[entrance,height]],'#101a38',9);
+      box(front,0,width-front,height,fade(0,height,'#171a3d','#101631'));box(front,0,width-front,3,tones[n]);box(front,3,1,height,'#5b577d')
+    }
+  }
+
+  function endpoints(n,hp,units){
+    const info=companies[n],hue=tones[n],safe=hp>35?'#5effca':'#ff8297',sz=wide?1.18:.82;
+    if(wide)for(let y=(time*37)%26;y<height;y+=26)box(entrance-2,y,4,8,hue,2);
+    light(entrance,mid,72,'#ff315eca');
+    disc(entrance,mid,30,'#341738');
+    for(let i=0;i<3;i++){
+      const spin=time*(i%2?.55:-.45);
+      for(let j=0;j<4;j++)disc(entrance,mid,17+6*i,['#ff5275','#ff8d8a','#f571ad'][i],2.7,spin+j*1.57,spin+j*1.57+1.23)
+    }
+    glyph(6,entrance,mid,1,'#ff709a');
+    box(entrance-34,mid+37,68,22,'#1c1738e6',8);
+    text(wide?'0'+(n+1):'Интернет',entrance,mid+53,'#ffdfec',wide?15:12);
+    light(hub,mid,wide?110:74,safe+'55');
+    c.save();c.translate(hub,mid);c.scale(sz,sz);
+    for(const [x,z] of [[-32,3],[32,3],[0,5]]){
+      const y=-z*8,b=z*16;
+      box(x-17,y-5,34,b+12,'#101632',4);
+      box(x-15,y-4,30,b+8,fade(y,b,'#c7daff','#5b74a3'),3);
+      for(let j=0;j<z;j++){
+        const top=y+j*16;
+        box(x-13,top,26,14,'#0e1532',2);
+        for(let i=0;i<4;i++)box(x-10+i*3,top+4,1.5,6,'#727fbe',1);
+        disc(x+8,top+7,2.1,(Math.floor(time*2)+j+x)%4?safe:'#6e7299')
+      }
+      box(x-14,y+b+1,28,2,safe,1)
+    }
+    if(w?.shield){
+      disc(0,0,66,'#89f4ff1a');disc(0,0,65,'#82ffeb',2);
+      disc(0,0,68,'#ffffffc0',3,time,time+.8)
+    }
+    c.restore();
+    if(wide){
+      text(info.tag,hub,35,hue,21);text(info.domain,hub,57,'#dadbf6',15);
+      text(hp+'%',hub,235,safe,22);
+      box(hub-65,245,130,7,'#393951',4);box(hub-65,245,1.3*hp,7,safe,4);
+      text(w?'Целей · '+units.length:'Сервер '+(n+1),hub,282,'#cbcdf2',16)
     }else{
-      const k=t.kind;
-      if(t.level>=2)for(const side of [-1,1]){
-        rect(x+side*22-4,y-15,8,27,'#0c1330');rect(x+side*22-2,y-12,4,19,col);
-        if(t.level>=4)rect(x+side*22-2,y-21,4,6,'#fff1c4')
-      }
-      if(t.level===5){circle(x,y,34,col,1);glow(x,y,42,col+'56')}
-      glow(x,y-6,29,col+'97');pixels(designs[k],x,y-6+Math.sin(time*2+i)*1.5,palette(k),3);
-      rect(x-17,y+15,34,8,'#0d1330');
-      for(let j=0;j<5;j++)rect(x-14+j*6,y+17,4,4,j<t.level?col:'#3e4766');
-      if(t.branch>=0)text(t.branch?'»':'◆',x+23,y-20,'#fff2a1')
+      box(hub-37,mid+52,74,25,'#101633e6',9);text('Серверы',hub,mid+69,'#dfffee',14)
     }
-  });
-  const a=freezeArt||!speed||dlg.open?1:Math.min(1,(now-lastTick)*speed/2000);
-  if(w){
-    for(const e of w.units){
-      if(e.delay>w.clock)continue;
-      let [x,y]=point(e.prev+(e.pos-e.prev)*a,e.lane);
-      const boss=e.kind===4,color=w.freeze?'#80efff':foes[e.kind][1],z=boss?4:3;
-      y+=Math.sin(time*5+e.id)*2;
-      drawnEnemies.push({enemy:e,x,y});
-      if(boss){
-        glow(x,y,64,'#ff3e926d');
-        for(let k=0;k<8;k++){const a=k*Math.PI/4+time;rect(x+Math.cos(a)*38,y+Math.sin(a)*36,5,5,color)}
+  }
+  function platform(index,x,y){
+    const t=g.slots[index],picked=slot===index,locked=state.day<unlocked(index);
+    const col=t?towers[t.kind][3]:locked?'#8a92b1':'#bdd3fc';
+    const accent=picked?'#fff092':col;
+    c.save();c.translate(x,y);if(wide)c.scale(.86,.86);
+    if(picked||t&&hot(t)){
+      const radius=34+Math.sin(time*3);
+      light(0,0,54,'#ffdd7956');
+      for(let j=0;j<4;j++){
+        const a=j*TAU/4+(t&&hot(t)?time*1.3:.36);
+        disc(0,0,radius,'#fff5b1',3,a,a+.84)
       }
-      const rows=monsters[e.kind];
-      pixels(rows,x,y+3,{x:'#120e2a',w:'#120e2a',o:'#120e2a'},z);
-      pixels(rows,x,y,{x:color,w:'#fff9dd',o:'#251736'},z);
-      const b=boss?55:29,top=y-(boss?39:23);
-      rect(x-b/2-1,top-1,b+2,6,'#11132c');rect(x-b/2,top,b*e.hp/e.max,4,color)
     }
+    disc(0,5,30,'#060b22');disc(0,3,29,t?col+'b8':'#565989');
+    disc(0,1,29,fade(-28,56,'#afb4d5','#222642','#596299'));
+    disc(0,0,27,'#0e1630');disc(0,0,25.5,accent,picked?3:1.6);
+    disc(0,0,23,fade(-22,44,'#36416d','#151b3d'));
+    if(!t){
+      if(locked){
+        disc(0,-6,6,col,3,Math.PI,TAU);box(-9,-7,18,14,col,3);disc(0,-1,2.4,'#1c2349');
+        box(-24,10,48,16,'#0e1434',6);text('День '+unlocked(index),0,22,'#e1e9ff',11)
+      }else if(moving>=0)text('+'+two(index+1),0,5,'#90ffe1',15);
+      else{
+        box(-10,-2,20,4,accent,2);box(-2,-10,4,20,accent,2);
+        for(let i=0;i<4;i++)disc(0,0,19,accent+'73',1.8,i*1.57+.52,i*1.57+1.05)
+      }
+    }else{
+      light(0,-4,36,col+'8b');
+      if(t.level>1)for(const side of [-1,1]){
+        const a=side>0?-.44:Math.PI-.44;
+        disc(0,0,24,'#0c1128',7,a,a+.88);disc(0,0,24,col,3,a,a+.88);
+        if(t.level>=4)disc(0,0,30,col,2,a,a+.88)
+      }
+      glyph(t.kind,0,-4+Math.sin(time*2+index)*1.3,1.14,col);
+      box(-18,13,36,9,'#0d1330',4);
+      for(let j=0;j<5;j++)box(-14+j*6,15,4,5,j<t.level?col:'#3e4766',1.3);
+      if(t.branch>=0){
+        disc(21,-20,8,'#12162e');text(t.branch?'»':'◆',21,-16,'#fff2a1',13)
+      }
+      if(t.level===5)disc(0,0,30,col,1.3);
+    }
+    c.restore()
+  }
+  function flashes(n){
     for(const f of w.fx){
-      const p=freezeArt ? .45 : (!speed||dlg.open ? .35 : Math.min(1,Math.max(0,(a-(f.time-w.clock+4)/6)*2)));
+      if(zone(f)!==n)continue;
+      const p=still||!speed||dlg.open ? .32 : Math.max(0,(frame-(f.time-w.clock+4)/6)*1.7);
       if(p>=1)continue;
-      const [x,y]=f.at;
+      const [x,y]=map(f.at),col=f.color;
+      c.globalAlpha=1-p;
       if(f.source>=0){
-        c.globalAlpha=1-p;
-        line([pads[f.source],f.at],f.color,5);line([pads[f.source],f.at],'#fffbea',2);
-        glow(x,y,24,f.color+'db')
+        const [u,v]=map(pad(f.source)),ray=[[u,v],[x,y]];
+        light(u,v,31,col+'b0');line(ray,col+'35',10);line(ray,col,3.8);line(ray,'#fffef3',1.5);
+        const t=Math.min(1,p*2.7);
+        disc(u+(x-u)*t,v+(y-v)*t,3.3,'#ffffff');light(x,y,28,col+'cf')
       }
-      if(f.ring)circle(x,y,Math.max(3,f.ring*p),f.color,3);
-      for(let j=0;j<7;j++)rect(x+Math.cos(j*2.7)*p*30,y+Math.sin(j*2.7)*p*30,4,4,j%2?'#fff':f.color);
+      if(f.ring){
+        c.save();c.translate(x,y);if(wide)c.scale(1,.71);
+        const r=Math.max(2,f.ring*p);
+        disc(0,0,r,col+'19');disc(0,0,r,col,2.4);disc(0,0,r*.78,'#fff6',1);
+        c.restore()
+      }
+      for(let j=0;j<7;j++){
+        const r=p*(22+j*3),dx=Math.cos(j*2.7),dy=Math.sin(j*2.7);
+        line([[x+dx*r,y+dy*r],[x+dx*(r+4),y+dy*(r+4)]],j%2?'#fff':col,2)
+      }
       c.globalAlpha=1
     }
   }
-  if(w?.units.some(e=>e.kind===4&&e.delay<=w.clock)){
-    const boss=w.units.find(e=>e.kind===4);
-    rect(255,7,258,35,'#130f26ee');
-    text('Шифровальщик · '+Math.ceil(100*boss.hp/boss.max)+'%',384,27,'#ffd9ee',14);
-    rect(263,33,242,5,'#563554');rect(263,33,242*boss.hp/boss.max,5,'#ff57a3')
+  for(let row=0;row<sections.length;row++){
+    const n=sections[row],cacheKey=width+'-'+n,hp=health(n);
+    const units=w?.units.filter(e=>zone(e)===n)||[],boss=units.find(e=>e.kind===4&&e.delay<=w.clock);
+    c.save();c.translate(0,row*height);c.beginPath();c.rect(0,0,width,height);c.clip();
+    if(!backgrounds.has(cacheKey)){
+      backdrop(n);
+      const bg=document.createElement('canvas');bg.width=canvas.width;bg.height=height*scale;
+      bg.getContext('2d').drawImage(canvas,0,-row*bg.height);backgrounds.set(cacheKey,bg)
+    }else c.drawImage(backgrounds.get(cacheKey),0,0,width,height);
+    if(!still)for(let k=0;k<4;k++){
+      const x=(k*251+time*(13+k*4))%(front+65)-20,y=11+(k*43+n*53)%65;
+      if(x<85||x>front-7)continue;
+      box(x-12,y,12,1,'#ffecdb61');disc(x,y,1.3,'#fff6dc');light(x,y,6,'#ffd9a986')
+    }
+    for(let lane=0;lane<2;lane++)for(let j=98+(time*27)%75;j<length-97;j+=75){
+      const [x,y]=map(point(j,lane)),[u,v]=map(point(j+5,lane));
+      const color=w?.freeze?'#c2fffa':lanes[lane];
+      c.save();c.translate(x,y);c.rotate(Math.atan2(v-y,u-x));light(0,0,14,color+'73');
+      line([[-3,-4],[1,0],[-3,4]],color,2.3);c.restore()
+    }
+    const selected=g.slots[slot]||hover>=0&&baseTower(hover,0);
+    if(sector(slot)===n&&selected&&selected.kind!==5&&unlocked(slot)<=state.day){
+      const [x,y]=map(pad(slot)),r=radius(selected),color=towers[selected.kind][3];
+      c.save();c.translate(x,y);if(wide)c.scale(1,.71);
+      disc(0,0,r,color+'19');c.setLineDash([6,6]);disc(0,0,r,color+'cc',1.75);c.restore()
+    }
+    for(let k=n*10;k<n*10+10;k++){
+      const t=g.slots[k];
+      if(t?.kind===4)g.slots.forEach((v,j)=>{if(v&&!support(v)&&sector(j)===n&&dist(pad(k),pad(j))<=radius(t)){
+        c.save();c.setLineDash([3,5]);c.lineDashOffset=-time*9;line([map(pad(k)),map(pad(j))],towers[4][3],2);c.restore()
+      }})
+    }
+    endpoints(n,hp,units);
+    for(let k=n*10;k<n*10+10;k++)platform(k,...map(pad(k)));
+    if(w)flashes(n);
+    // Keep a boss legible even when lesser packets bunch up on the same bend.
+    if(boss)units.push(units.splice(units.indexOf(boss),1)[0]);
+    for(const e of units){
+      if(e.delay>w.clock)continue;
+      const pos=e.prev+(e.pos-e.prev)*frame,[x,y]=map(point(pos,e.lane)),elite=e.kind===4;
+      drawnEnemies.push({enemy:e,x,y:y+height*row});
+      const color=w.freeze?'#82faff':elite?['#ff669e','#ffdb52','#ff7762'][n]:foes[e.kind][1];
+      const size=(elite?1.62:1)*(wide ? .9 : 1);
+      const [tx,ty]=map(point(Math.max(0,pos-20),e.lane));
+      line([[tx,ty],[x,y]],color+'77',5);
+      light(x,y,31*size,color+'68');
+      if(elite)for(let j=0;j<4;j++)disc(x,y,19*size,color,2,time+j*1.57,time+j*1.57+.93);
+      glyph(6+e.kind,x,y,size,color);
+      const bar=28*size,top=y-20*size;
+      box(x-bar/2-1,top-1,bar+2,6,'#0c132c',3);box(x-bar/2,top,bar*e.hp/e.max,4,color,2)
+    }
+    if(boss){
+      const bx=wide?474:384,f=boss.hp/boss.max;
+      box(bx-138,5,276,36,'#100e29ee',10);
+      text(companies[n].boss+' · '+Math.ceil(100*f)+'%',bx,26,'#ffe9fa',wide?16:14);
+      box(bx-124,32,248,4,'#573155',2);box(bx-124,32,248*f,4,'#ff76aa',2)
+    }
+    if(hp<=35){c.strokeStyle='#ff5a78';c.lineWidth=7;c.strokeRect(0,0,width,height)}
+    c.restore()
   }
-  if(g.hp<=35){c.strokeStyle='#ff5a78';c.lineWidth=7;c.strokeRect(0,0,768,400)}
 }
+
 const visibleZones=()=>zoom<0?Array.from({length:countSites()},(_,i)=>i):[zoom];
 const mapX=x=>x+94,mapY=y=>Math.round(y*.71)+13;
 const tones=['#ac9aff','#65efcd','#ffaf62'];
@@ -6338,103 +7354,7 @@ function campusView(w){
     sections.map((z,row)=>pads.map(([x,y],j)=>{
       const i=z*10+j,t=d().slots[i];
       return '<button class="tdPad'+targetClass(i)+'" aria-label="'+companies[z].tag+' · площадка '+(i+1)+' · '+(t?towers[t.kind][0]:'свободна')+'" aria-pressed="'+(slot===i)+'" style="left:'+mapX(x)/10.4+'%;top:'+(mapY(y)+310*row)*100/h+'%" data-do="td:pad-'+i+'"></button>'
-    }).join('')).join('')+(drone(w)?'<div class="courier">'+button('drop','<i></i><b>+1 ◆</b>','tdDrone')+'</div>':'')+'</div></div>'
-}
-function drawCampus(canvas,now){
-  const g=d(),w=g.wave,c=canvas.getContext('2d'),time=freezeArt?0:now/1000;
-  const frame=freezeArt||!speed||dlg.open?1:Math.min(1,(now-lastTick)*speed/2000);
-  c.imageSmoothingEnabled=false;c.lineJoin='round';
-  const rect=(x,y,b,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),b,h)};
-  const text=(s,x,y,color,size=15)=>{c.fillStyle=color;c.textAlign='center';c.font='600 '+size+'px Rubik, sans-serif';c.fillText(localText(s),x,y)};
-  const stroke=(pts,color,size)=>{c.strokeStyle=color;c.lineWidth=size;c.beginPath();for(const [x,y] of pts)c.lineTo(x,y);c.stroke()};
-  const pixels=(rows,x,y,pal,z)=>rows.forEach((row,j)=>[...row].forEach((a,i)=>{if(pal[a])rect(x+(i-row.length/2)*z,y+(j-rows.length/2)*z,z,z,pal[a])}));
-  const circ=(x,y,r,col,b=2)=>{c.strokeStyle=col;c.lineWidth=b;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.stroke()};
-  const sections=visibleZones();
-  for(let row=0;row<sections.length;row++){
-    const n=sections[row],hue=tones[n],hp=health(n),safe=hp>35?'#67f6c6':'#ff7688',info=companies[n];
-    const units=w?.units.filter(e=>zone(e)===n)||[],boss=units.find(e=>e.kind===4&&e.delay<=w.clock);
-    c.save();c.translate(0,row*310);c.beginPath();c.rect(0,0,1040,310);c.clip();
-    rect(0,0,1040,310,'#15152c');c.drawImage(district(n),91,0,773,310);
-    rect(91,0,773,310,'#0e10274a');rect(0,0,1040,4,hue);
-    const route=[[45,0],[45,310]];
-    stroke(route,'#454164',17);stroke(route,'#151730',12);
-    for(let i=(time*37)%29;i<310;i+=29)rect(43,i,4,8,hue);
-    const real=([x,y])=>[mapX(x),mapY(y)];
-    for(let l=0;l<2;l++){
-      const route=path.map(([x,y])=>real([x,l?400-y:y]));
-      const edge=l?'#ffa959':'#69dfff';
-      for(const [width,col] of [[30,'#0c1026'],[25,edge],[21,'#181a3e'],[15,l?'#48324b':'#224262']])stroke(route,col,width);
-      for(let j=112+(time*24)%62;j<length-90;j+=62){
-        const [x,y]=real(point(j,l)),[xx,yy]=real(point(j+5,l));
-        c.save();c.translate(x,y);c.rotate(Math.atan2(yy-y,xx-x));stroke([[-4,-4],[1,0],[-4,4]],edge,2);c.restore()
-      }
-    }
-    const mid=mapY(200);
-    for(const [from,to] of [[45,205],[735,872]]){
-      const road=[[from,mid],[to,mid]];
-      stroke(road,'#0f132b',27);stroke(road,hue,22);stroke(road,'#201e43',18)
-    }
-    circ(45,mid,32,hue,3);rect(21,mid-20,48,40,'#151733');
-    pixels(monsters[n?3:0],45,mid,{x:hue,w:'#fff',o:'#161931'},3);
-    text('0'+(n+1),45,mid+57,hue,17);
-    for(let i=0;i<10;i++){
-      const k=n*10+i,[x,y]=real(pads[i]),t=g.slots[k],col=t?towers[t.kind][3]:'#abb9f9',picked=slot===k;
-      if(picked&&(t||hover>=0)){
-        const sample=t||baseTower(hover,0);
-        if(sample.kind!==5){c.save();c.translate(x,y);c.scale(1,.71);c.setLineDash([6,5]);circ(0,0,radius(sample),col+'aa',2);c.restore()}
-      }
-      if(t?.kind===4)g.slots.forEach((v,j)=>{if(v&&!support(v)&&sector(j)===n&&dist(pad(k),pad(j))<=radius(t)){
-        c.setLineDash([4,5]);stroke([[x,y],real(pad(j))],col,2);c.setLineDash([])
-      }});
-      const tile=(r,color,dy=0)=>{
-        c.fillStyle=color;c.beginPath();
-        for(let l=0;l<8;l++){const a=(l+.5)*Math.PI/4;c.lineTo(x+Math.cos(a)*r,y+dy+Math.sin(a)*r)}c.fill()
-      };
-      if(picked||t&&hot(t))tile(32+Math.sin(time*4)*2,'#ffec92');
-      tile(28,'#0a0e27',4);tile(27,col);tile(24,'#1b2143');tile(20,t?'#373767':'#29305c');
-      if(t){
-        pixels(designs[t.kind],x,y-4,palette(t.kind),2);
-        for(let j=0;j<5;j++)rect(x-14+j*6,y+11,4,5,j<t.level?col:'#626a98');
-        if(hot(t)){c.setLineDash([5,4]);circ(x,y,31,'#ffb44d',3);c.setLineDash([])}
-      }else if(state.day<unlocked(k))text('Д'+unlocked(k),x,y+5,col,14);
-      else if(moving>=0)text('+'+two(k+1),x,y+5,'#90ffe1',15);
-      else{rect(x-9,y-2,18,4,col);rect(x-2,y-9,4,18,col)}
-    }
-    rect(864,0,176,310,'#14152c');rect(864,0,176,4,hue);rect(864,4,2,306,'#55537b');
-    text(info.tag,952,37,hue,21);text(info.domain,952,60,'#c7c9ea',15);
-    for(let x=899;x<1001;x+=37){
-      const dy=x===936?-10:0;
-      rect(x-3,108+dy,36,82,'#747fab');rect(x,111+dy,30,76,'#252846');
-      for(let j=0;j<5;j++){const y=114+dy+14*j;rect(x+1,y,28,12,'#10142a');rect(x+4,y+3,12,2,'#99a5cb');rect(x+20,y+4,5,4,(Math.floor(time*4)+x+j)%4?safe:'#5a5278')}
-      rect(x-3,190+dy,36,3,safe)
-    }
-    if(w?.shield)circ(952,148,74,'#78efda',2);
-    text(hp+'%',952,230,safe,21);rect(887,242,130,8,'#393951');rect(887,242,1.3*hp,8,safe);
-    text(w?'Целей · '+units.length:'Сервер '+(n+1),952,282,'#cbcdf2',16);
-    for(const e of units){
-      if(e.delay>w.clock)continue;
-      const [x,y]=real(point(e.prev+(e.pos-e.prev)*frame,e.lane)),elite=e.kind===4;
-      drawnEnemies.push({enemy:e,x,y:y+310*row});
-      const color=w.freeze?'#82faff':elite?['#ff669e','#ffdb52','#ff7762'][n]:foes[e.kind][1];
-      const sprite=elite&&n?monsters[n===1?3:1]:monsters[e.kind],z=elite?(n?5:3):2;
-      if(elite)circ(x,y,31+2*Math.sin(time*6),color,2);
-      pixels(sprite,x,y+2,{x:'#080923',w:'#080923',o:'#080923'},z);
-      pixels(sprite,x,y,{x:color,w:'#fff8eb',o:'#351d38'},z);
-      const width=elite?46:22,top=y-(elite?32:17);
-      rect(x-width/2-1,top-1,width+2,5,'#10152c');rect(x-width/2,top,width*e.hp/e.max,3,color)
-    }
-    for(const f of w?.fx||[]){
-      if(zone(f)!==n)continue;
-      const to=real(f.at);
-      if(f.source>=0){const ray=[real(pad(f.source)),to];stroke(ray,f.color,5);stroke(ray,'#fff',1.8)}
-      if(f.ring)circ(...to,Math.min(33,f.ring*.5),f.color,2)
-    }
-    if(boss){
-      rect(332,9,270,30,'#1e1636');text(info.boss+' · '+Math.ceil(100*boss.hp/boss.max)+'%',467,29,'#ffe9fa',16);
-      rect(332,38,270*boss.hp/boss.max,4,'#ff76aa')
-    }
-    c.restore()
-  }
+    }).join('')).join('')+(drone(w)?'<div class="courier">'+button('drop',droneArt,'tdDrone')+'</div>':'')+'</div></div>'
 }
 function animation(){
   if(showing&&!showing.isConnected){
@@ -6444,14 +7364,14 @@ function animation(){
   const canvas=$('#perimeter');
   if(!canvas||tab!=='security')return;
   const now=performance.now();
-  if(!document.hidden&&(!freezeArt||painted!==canvas)){drawnEnemies.length=0;if(countSites()>1)drawCampus(canvas,now);else draw(canvas,now);if(cursor)pointAtEnemy()}
+  if(!document.hidden&&((!freezeArt&&!reducedMotion.matches)||painted!==canvas)){drawnEnemies.length=0;draw(canvas,now);if(cursor)pointAtEnemy()}
   painted=canvas
 }
 setInterval(animation,50);
 const button=(code,label,style='',off=false)=>'<button data-do="td:'+code+'" class="'+style+'" '+(off?'disabled':'')+'>'+label+'</button>';
 // The forecast and the actual wave use the same local variations.
 const waveType=(kind,i,z)=>z&&kind!==4&&i%4===0?(z===1?2:3):kind;
-const enemyIcons=monsters.map((rows,i)=>sprite(rows,{x:foes[i][1],w:'#fff8e4',o:'#211e3e'},2));
+
 const fieldGuide=[
   ['Толпа мелких пакетов','Анти-DDoS накрывает группу одним взрывом. Фильтр удержит её в зоне огня.',[1,3]],
   ['Много здоровья','Антивирус наносит вирусу двойной урон. Оставь приоритет «Вирусы» и поставь рядом анализатор.',[2,4]],
@@ -6460,7 +7380,7 @@ const fieldGuide=[
   ['Босс','У облачной защиты выбери «Самая мощная». Она достанет босса с самого входа. Рядом поставь анализатор.',[5,4]]
 ];
 const tactics=[
-  'Одна цель за выстрел. Быстрая стрельба полезна против спама и уцелевших мелких пакетов.',
+  'Одна цель за выстрел. Урон по спаму выше на 50%.',
   'Взрыв бьёт по всем целям рядом с попаданием. Лучше всего против плотных групп DDoS и ботов.',
   'Урон по вирусам ×2 при любом приоритете. В режиме «Вирусы» сначала выбирает их, затем ближайшего к серверу.',
   'Замедляет все угрозы в зоне, включая боссов. Особенно полезен против спама. Работает сильнейший фильтр.',
@@ -6481,7 +7401,7 @@ function forecast(){
 }
 function enemyAdvice(k){
   const [trait,note,recommended]=fieldGuide[k];
-  return '<div class="threatFacts"><b>'+enemyName(k)+' · '+trait+'</b><small>Скорость '+foes[k][3]+' ед./мин · прорыв −'+(k===4?40:10)+'% здоровья</small></div>'+
+  return '<div class="threatFacts"><b>'+enemyName(k)+(k===4&&zoom<0&&countSites()>1?'':' · '+trait)+'</b><small>Скорость '+foes[k][3]+' ед./мин · прорыв −'+(k===4?40:10)+'% здоровья</small></div>'+
     '<div class="counter"><div>'+recommended.map(i=>'<b>'+icons[i]+towers[i][0]+'</b>').join('')+'</div><span>'+note+'</span></div>'
 }
 function focusThreat(counts){
@@ -6501,7 +7421,7 @@ function towerAdvice(t,i=-1){
   else if(k===4)info='Урон соседей +'+boost(t)+'%';
   else{
     const hit=Math.round(power(t)*(1+(i<0?0:amp(i))/100));
-    info='Урон '+hit+(k===2?' · по вирусу '+hit*2:k===1?' · взрыв '+splash(t):'')+' · '+(4/period(t)).toLocaleString('ru-RU',{maximumFractionDigits:1})+' выстр./мин'
+    info='Урон '+hit+(k===2?' · по вирусу '+hit*2:k===1?' · взрыв '+splash(t):k===0?' · по спаму '+Math.round(hit*1.5):'')+' · '+(4/period(t)).toLocaleString('ru-RU',{maximumFractionDigits:1})+' выстр./мин'
   }
   return '<div class="intelTitle">'+icons[k]+'<b>'+towers[k][0]+' · ур. '+t.level+'</b></div><p>'+tactics[k]+'</p><small>'+info+'<br>'+(k===5?'Дальность · весь сектор':'Радиус · '+radius(t))+'</small>'
 }
@@ -6517,7 +7437,8 @@ let cursor=null;
 function pointAtEnemy(){
   if(!cursor||!cursor.canvas.isConnected||dlg.open){cursor=null;if(showing?.id==='perimeter')hideIntel();return}
   const {canvas,x,y}=cursor,rect=canvas.getBoundingClientRect();
-  const px=(x-rect.left)*canvas.width/rect.width,py=(y-rect.top)*canvas.height/rect.height;
+  const wide=countSites()>1;
+  const px=(x-rect.left)*(wide?1040:768)/rect.width,py=(y-rect.top)*(wide?310*visibleZones().length:400)/rect.height;
   const hit=drawnEnemies.findLast(m=>Math.hypot(m.x-px,m.y-py)<=(m.enemy.kind===4?36:20));
   if(!hit){if(showing===canvas)hideIntel();return}
   const e=hit.enemy,key=e.id+'-'+e.hp;
@@ -6612,7 +7533,7 @@ function buildView(){
     (g.wave?button('over',hot(t)?'Разгон · ещё '+Math.ceil(g.wave.over/4)+' мин':g.wave.pad!=null?'Разгон использован':'Разогнать на 6 мин','action sprint',g.wave.pad!=null):'')+
     actions+(price>available()?'<small>Не хватает '+money(price-available())+'</small>':'')+button('move',countSites()>1?'Перенести в компанию · 150 ₽':'Переставить · 150 ₽','action moveNode',available()<150)+button('sell','Продать · '+money(refund)+' (90%)','action')+'</div>'
 }
-const research=['+18% к урону','+14 к радиусу взрыва','+15% к урону','+16 к радиусу фильтра','+8 п. п. к усилению','+10% к урону'];
+const research=['+22% к урону','+17 к радиусу взрыва','+18% к урону','+16 к радиусу фильтра','+8 п. п. к усилению','+10% к урону'];
 const thresholds=[1,4,9];
 function ready(k){
   const {xp,rank}=d().systems[k];
@@ -6623,6 +7544,7 @@ function lab(){
     d().systems.map(({rank:r,xp},k)=>'<div>'+icons[k]+'<div><b>'+towers[k][0]+' · '+r+'/3</b><small>'+research[k]+' за ранг</small><meter max="'+(thresholds[r]||9)+'" value="'+xp+'"></meter> '+xp+(r===3?'':'/'+thresholds[r])+' XP</div>'+
     button('labup-'+k,r===3?'Макс.':'↑ '+(r+1)+' ◆','improve',!ready(k))+'</div>').join('')+'</div><p>Ранги сохраняются после продажи и действуют даже на новые башни.</p>'+btn('close','К обороне','action primary'))
 }
+const droneArt='<svg viewBox="0 0 64 34" width="58" height="31" aria-hidden="true"><g stroke="#231b3b" stroke-width="2" stroke-linejoin="round"><path d="M10 5V15L24 19H40L54 15V5" fill="none" stroke-width="5"/><path d="M10 5V15L24 19H40L54 15V5" fill="none" stroke="#ffd768" stroke-width="3"/><rect x="23" y="21" width="18" height="10" rx="3" fill="#d28a22"/><rect x="18" y="10" width="28" height="14" rx="6" fill="#ffd768"/><path d="M24 13H40L37 19H27Z" fill="#422855"/><path stroke="#fff8b6" d="M28 16H31"/><ellipse cx="11" cy="5" rx="10" ry="3" fill="#ffe791"/><ellipse cx="53" cy="5" rx="10" ry="3" fill="#ffe791"/></g></svg><b>+1 ◆</b>';
 const drone=w=>w&&!w.collected&&w.clock>=16&&w.clock<84;
 function view(){
   const g=d(),w=g.wave,n=waveNo(),waiting=g.dayWave<5&&!w;
@@ -6630,14 +7552,20 @@ function view(){
   const info=w?'Осталось '+w.units.length+' · прорывов '+w.escaped:waiting?'Дальше · '+foes[(n-1)%5][0]:'Без прорывов · '+g.wins+' из 5';
   const status=w?(w.freeze?'Стоп · '+Math.ceil(w.freeze/4)+' мин':w.shield?'Щит · '+w.shield:'Идёт атака'):'Оборона';
   const action=waiting?button('start',ic('play',16)+'Вызвать волну','tdGo'):w?button('play',ic(speed?'pause':'play',16)+(speed?'Пауза':'Продолжить'),'tdGo'):button('help','Правила','tdGo');
+  const score=Math.min(...bonusHealths());
+  const healthNote=score<minimum()?'<small class="tdDamage">Для премии · '+score+'%</small>':'';
   const mode=button('auto',g.auto?'Автотактика вкл.':'Автотактика выкл.','tdToggle'+(g.auto?' enabled':''));
-  const tactics=['Стоп · 6 мин','Щит · 3 пакета'].map((a,k)=>button('skill-'+k,ic(k?'shield':'pause',16)+(w?.used.includes(k)?'Использовано':a),'tdSkill',!w||w.used.includes(k))).join('');
-  return '<section class="td '+(countSites()>1?'campus':'')+'"><div class="tdTop"><h2>'+ic('shield',24)+'Кибероборона</h2><div class="tdHealth">'+(countSites()>1?'Мин. защита':'Защита')+' <meter max="100" value="'+minimum()+'"></meter>'+minimum()+'%</div><b>'+careerIcon()+'Отдел · '+money(available())+'</b>'+button('lab','Лаборатория · '+g.chips+' ◆','improve labOpen')+button('help','Как играть','improve')+'</div>'+
+  const tactics=['Стоп · 6 мин','Щит · 3 пакета'].map((a,k)=>{
+    const left=k?w?.shield:w?.freeze;
+    const active=left>0?(k?'Щит · '+left:'Стоп · '+Math.ceil(left/4)+' мин'):'';
+    return button('skill-'+k,ic(k?'shield':'pause',16)+(active||(w?.used.includes(k)?'Использовано':a)),'tdSkill'+(active?' live':''),!w||w.used.includes(k))
+  }).join('');
+  return '<section class="td '+(countSites()>1?'campus':'')+'"><div class="tdTop"><h2>'+ic('shield',24)+'Кибероборона</h2><div class="tdHealth">'+(countSites()>1?'Мин. защита':'Защита')+' <meter max="100" value="'+minimum()+'"></meter>'+minimum()+'%'+healthNote+'</div><b>'+careerIcon()+'Отдел · '+money(available())+'</b>'+button('lab','Лаборатория · '+g.chips+' ◆','improve labOpen')+button('help','Как играть','improve')+'</div>'+
   guide()+'<div class="tdGrid"><div><div class="frame tdBoard"><div class="tdHead"><div><b>'+headline+'</b><small>'+info+'</small></div><span class="'+(w?'tdAlert':'')+'">'+status+'</span>'+action+'</div>'+
   (countSites()>1?campusView(w):'<div class="routes"><b>Нагрузка '+(w?.level||loadLevel())+'/25</b>'+[0,1].map(l=>'<span>'+(l?'Юг':'Север')+' · '+(w?w.units.filter(e=>e.lane===l).length:waiting?plan(n).filter((_,i)=>laneFor(n,i)===l).length:0)+'</span>').join('')+'</div>'+
   '<div class="tdField"><canvas width="768" height="400" id="perimeter" aria-label="Маршрут пакетов от интернета к серверам"></canvas>'+
   pads.map(([x,y],i)=>'<button class="tdPad'+targetClass(i)+'" aria-label="Площадка '+(i+1)+' · '+(g.slots[i]?towers[g.slots[i].kind][0]:unlocked(i)>state.day?'закрыта':'свободна')+'" aria-pressed="'+(slot===i)+'" style="left:'+x/7.68+'%;top:'+y/4+'%" data-do="td:pad-'+i+'"></button>').join('')+
-  (drone(w)?button('drop','<i></i><b>+1 ◆</b>','tdDrone'):'')+
+  (drone(w)?button('drop',droneArt,'tdDrone'):'')+
   '</div>')+'<div class="tdTools">'+tactics+mode+'</div></div><div class="tdNews">'+ic('log',17)+'<span>'+g.note+'</span></div></div>'+
   '<aside class="frame tdSide">'+buildView()+'</aside></div>'+
   '<div class="frame tdBottom"><div><b>Смена '+state.day+' · отражено '+g.wins+'/5</b><small>Пакетов уничтожено · '+g.kills+' · прорывов '+g.leaks+' · доходы +'+money(g.income)+' · расходы −'+money(g.spent)+'</small></div>'+
@@ -6650,6 +7578,7 @@ function help(){
     '<h3>Два маршрута</h3><p>Север и юг сходятся у серверов. Счётчики показывают оставшиеся цели с учётом подкрепления. Урон и число противников зависят от уровня админа до 25-го включительно. Уровень фиксируется в начале волны.</p>'+
     '<p>Выбери башню и переключи приоритет цели. Раз в волну на 6 минут можно разогнать одну башню. Радиус +42, урон +65%, у поддержки усиливается эффект. Клик по дрону в центре карты даёт чип для лаборатории.</p>'+
     '<h3>Противники</h3><p>Красные DDoS идут толпой. Фиолетовые вирусы живучие, жёлтый спам быстрый, оранжевые боты идут группами. Розовый босс снимает 40% защиты. Обычный прорыв снимает 10%. При нуле защита перезапускается, стресс растёт на 10.</p>'+
+    '<p>После перезапуска сервер снова работает при 100% защиты. Для премии учитывается весь урон за смену.</p>'+
     '<h3>Тактика</h3><p>Один раз за волну можно остановить пакеты на 6 минут и поглотить три прорыва щитом. Автотактика применяет способности ближе к серверам. Если пропустить волну кнопкой «Дальше», бой всё равно рассчитывается.</p>'+
     '<h3>Бюджет отдела</h3><p>Утром компания выделяет 750–1 500 ₽ в зависимости от доверия. За волну без прорыва дают 150–500 ₽, за победу над боссом ещё 1 500 ₽. За пять чистых волн +750 ₽. Каждую пятую смену +3 000 ₽. Личные деньги и зарезервированные ставки не расходуются.</p>'+
     '<p>Автоулучшение покупается один раз. После волны оно улучшит одну башню, оставит минимум 900 ₽ и не выберет специализацию за тебя.</p>'+btn('close','К обороне','action primary'))
@@ -6722,7 +7651,7 @@ function action(arg){
   update();
   if((cmd==='pad'||cmd==='swap'||cmd==='move')&&innerWidth<760)$('.tdSide')?.scrollIntoView({block:'nearest'})
 }
-return {healths,init,expand,minute,addEvent,settle,receipt,view,animation,active,danger,action}
+return {healths,bonusHealths,init,expand,minute,addEvent,settle,receipt,view,animation,active,danger,action}
 })();
 
 // The physical layer is local to each fictional company. Network node IDs stay stable.
@@ -6859,7 +7788,7 @@ const dc=(()=>{
     if(r.samples.at(-1)?.at===state.min)r.samples.pop();
     r.samples.push(point);if(r.samples.length>61)r.samples.shift()
   }
-  function trip(r,n,x,why){
+  function trip(r,n,x,why,training=false){
     if(x.off)return;
     x.off=why;x.hot=0;x.alert='';
     if(r.problem?.r===x.r)r.problem.failed=true;
@@ -6868,7 +7797,7 @@ const dc=(()=>{
         recordHost('s'+k,name(x)+' · '+why+' · узел недоступен');
         const peopleHere=idsHere().filter(i=>!state.away.includes(i)&&!people[i].lang);
         const who=peopleHere.find(i=>!state.queue.some(q=>q.who===i))??peopleHere[k%peopleHere.length]??firm().start;
-        addTicket('rack',who,k)
+        addTicket('rack',who,k,training)
       }
     });
     alarm(r,n,name(x)+' · '+why+'. Остановлено сервисов · '+nodesOn(r,x).length,true);
@@ -6878,7 +7807,7 @@ const dc=(()=>{
     const fixed=state.queue.filter(q=>tenant(q)===n&&q.id==='rack'&&!blocked('s'+q.node,n));
     if(!fixed.length)return;
     state.queue=state.queue.filter(q=>!fixed.includes(q));
-    state.solved+=fixed.length;state.total+=fixed.length;state.contracts[n].solved+=fixed.length;
+    countClosed(fixed,n);
     changeStress(-Math.min(5,fixed.length*2));releaseStaff();
     if(!open())state.sel=state.queue[0]?.n||0;
     atSite(n,()=>fixed.forEach(q=>recordHost('s'+q.node,'Хост доступен · №'+q.n+' закрыта')));
@@ -6889,7 +7818,7 @@ const dc=(()=>{
     const e=r.plan;r.plan=null;
     const gauge=metrics(r,n),zone=gauge.racks[e.r];
     const targets=hosts(r).filter(x=>x.r===e.r&&!x.off);
-    if(e.type==='power'&&zone.ups<zone.watts)for(const x of targets)trip(r,n,x,'Сбой питания');
+    if(e.type==='power'&&zone.ups<zone.watts)for(const x of targets)trip(r,n,x,'Сбой питания',!!e.manual);
     const eligible=targets.some(x=>nodesOn(r,x).length);
     if(e.type==='heat'){
       r.problem={...e,end:state.min+12,eligible};
@@ -6921,7 +7850,7 @@ const dc=(()=>{
         if(x.off)continue;
         x.hot=y.values[3]>=80?x.hot+1:0;
         if(x.hot===1){alarm(r,n,name(x)+' · 80 °C или выше. До отключения 5 мин',true);changed=true}
-        if(x.hot>=6){trip(r,n,x,'Перегрев');changed=true;continue}
+        if(x.hot>=6){trip(r,n,x,'Перегрев',!!r.problem?.manual&&r.problem.r===x.r);changed=true;continue}
         const hit=y.values.map((v,i)=>v>=r.limit[i]?keys[i]:'').filter(Boolean).join(', ');
         if(hit&&hit!==x.alert&&t>=(x.cooldown||0)){
           alarm(r,n,name(x)+' · порог превышен · '+hit,true);changed=true;x.cooldown=t+15
@@ -6947,6 +7876,7 @@ const dc=(()=>{
   }
   function newDay(){
     state.prevented=state.equipment=0;
+    for(let n=0;n<countSites();n++)room(n).active=true;
     for(const r of state.rooms||[])if(r){r.plan=null;for(const x of r.items){x.alert='';x.cooldown=0}startDay(r)}
   }
   function warn(){
@@ -7073,7 +8003,7 @@ const dc=(()=>{
       x.off=false;x.hot=0;recover(r,site());return finish(r,name(x)+' запущен')
     }
     if(a==='cool'){r.mobile=i;return finish(r,'Передвижной кондиционер до конца смены · '+unit(i))}
-    if(a==='drill')return dialog('Учения в серверной','<p>Проверка пройдёт прямо сейчас. Сбои и заявки сохранятся. За учения премий нет.</p><p>ИБП должен покрывать всю нагрузку стойки. При нагреве от 80 °C у тебя 5 минут на охлаждение.</p>'+
+    if(a==='drill')return dialog('Учения в серверной','<p>Учения начнутся сразу. Сбои и заявки сохранятся. Учебные заявки не влияют на премию, доверие и процент закрытия.</p><p>ИБП должен покрывать всю нагрузку стойки. При нагреве от 80 °C у тебя 5 минут на охлаждение.</p>'+
       [0,1].map(s=>['power','heat'].map(t=>command('fire-'+s+'-'+t,eventTitle({type:t,r:s}),'action')).join('')).join('')+close());
     if(a==='fire'){
       if(c==='heat'&&r.plan?.type==='heat'&&r.plan.at<=state.min+12)return reject('Скоро начнётся плановое событие. Проведи учения после него.');
@@ -7089,7 +8019,7 @@ const dc=(()=>{
       r.limit=limits;for(const h of hosts(r)){h.alert='';h.cooldown=0}
       return finish(r,'Пороги сохранены')
     }
-    if(a==='guide')return dialog('Серверная за минуту','<p>Выбери сервер. Внутри — виртуальные машины (ВМ). У каждой свой запас ядер, памяти и диска. Нажми на сервис для переноса или на «Миграция», чтобы перенести всю ВМ.</p><p>Перетаскивай оборудование или выбери «Переставить», затем нижний свободный юнит. Перестановка и перенос в игре мгновенные.</p><p>С первого посещения серверная этой компании работает в фоне. Следи за питанием и нагревом. За предотвращённый плановый простой отдел получит 350 ₽. При отказе запусти хост, чтобы закрыть связанные заявки.</p>'+btn('close','Всё понятно','action primary'));
+    if(a==='guide')return dialog('Серверная за минуту','<p>Выбери сервер. Внутри — виртуальные машины (ВМ). У каждой свой запас ядер, памяти и диска. Нажми на сервис для переноса или на «Миграция», чтобы перенести всю ВМ.</p><p>Перетаскивай оборудование или выбери «Переставить», затем нижний свободный юнит. Перестановка и перенос в игре мгновенные.</p><p>Серверная работает в фоне с первого посещения или со следующей смены после подключения компании. Следи за питанием и нагревом. За предотвращённый плановый простой отдел получит 350 ₽. При отказе запусти хост, чтобы закрыть связанные заявки.</p>'+btn('close','Всё понятно','action primary'));
     update();
     if(panel==='racks'&&['show','pick'].includes(a))showSelection();
     if(placing&&innerWidth<=1090)document.querySelector('.dcPair')?.scrollIntoView({block:'start'})
@@ -7229,7 +8159,20 @@ const noc=(()=>{
   const speedLabel=v=>v<1000?v+' Мбит/с':v/1000+' Гбит/с';
   const tags=l=>[10,20,30].filter((v,i)=>l.mask&(1<<i)).join(' · ');
   const segment=k=>[3,7,9].includes(k)?8:7;
-  const demand=q=>[1450,1800,1250][q.flow];
+  const demand=q=>[1450,1800,1250][q.flow]+(q.sample||0)*50;
+  // Measurements stay consistent between screens, retries and restored sessions.
+  function report(q,i){
+    const sample=q.sample||0;
+    return observation(q,i)
+      .replace('32%',(32+sample*4)+'%')
+      .replace('24/24',(24+4*sample)+'/'+(24+4*sample))
+      .replace('128 ',(128+8*sample)+' ')
+      .replace('920 ',(920+35*sample)+' ')
+      .replace('48 с',(48+4*sample)+' с')
+      .replace('№71','№'+(71+sample))
+      .replace('60 с',(60+15*sample)+' с')
+      .replace('8/8',(8+2*sample)+'/'+(8+2*sample))
+  }
   // Forward through a common gateway, carrying each endpoint's VLAN on its trunk.
   function path(r,kind,skip=-1){
     const paths=[];
@@ -7275,7 +8218,7 @@ const noc=(()=>{
     addEvent(site(),'№'+q.n+' · '+subject(q),true);
     return q
   }
-  function report(q,i){
+  function observation(q,i){
     const f=flows[q.flow],n=tenant(q),r=net(n),target=nodes[f.service][0],dep=nodes[f.dep][0];
     const p=path(r,q.flow),part=link(r,q.line);
     if(i>0&&(down('s'+f.service,n)||dc.blocked('s'+f.service,n)))return target+' недоступен. Повтори проверку после восстановления связи.';
@@ -7292,15 +8235,15 @@ const noc=(()=>{
   function generate(training=false,which,reason){
     const n=site(),r=net();
     if(incident()||missing(r).length)return;
-    const flow=which??pick([0,1,2]),root=reason??pick([0,1,2,3]),p=path(r,flow);
+    const flow=which??pick([0,1,2]),root=reason??pick([0,1,2,3]),p=path(r,flow),sample=(state.day+state.num+n)%3;
     const line=key(pick([...new Set(p.hops)]));
-    if(root===0&&path(r,flow,line)||root===3&&p.rate>=demand({flow})){
+    if(root===0&&path(r,flow,line)||root===3&&p.rate>=demand({flow,sample})){
       if(!training){
-        credit(250);addEvent(n,'Сеть выдержала сбой · предотвращён инцидент · +250 ₽');return
+        credit(600);addEvent(n,'Сеть выдержала сбой · предотвращён инцидент · +600 ₽');return
       }
       return generate(true,flow,pick([1,2]))
     }
-    const q=ticket('crisis',{flow,root,line,training,probes:[],reports:[],attempts:0});
+    const q=ticket('crisis',{flow,root,line,training,sample,probes:[],reports:[],attempts:0});
     changeStress(4);return q
   }
   function credit(amount){
@@ -7310,7 +8253,7 @@ const noc=(()=>{
     if(!state.queue.includes(q))return;
     const n=tenant(q),r=net(n);
     state.queue=state.queue.filter(t=>t!==q);
-    state.solved++;state.total++;state.contracts[n].solved++;
+    countClosed([q],n);
     if(!open())state.sel=state.queue[0]?.n||0;
     if(state.job?.noc===q.n)state.job=null;
     const paid=q.id==='crisis'&&!q.training;
@@ -7362,7 +8305,12 @@ const noc=(()=>{
   }
   function milestones(){
     const lv=state.career.level;
-    return [100,250,400].slice(0,lv>=20?3:lv>=14?2:lv>=7?1:0)
+    if(lv<7)return [];
+    if(state.l3Day!==state.day||!state.l3Windows){
+      state.l3Day=state.day;
+      state.l3Windows=[100,250,400].map(t=>t+Math.floor(Math.random()*31)-15)
+    }
+    return state.l3Windows.slice(0,lv>=20?3:lv>=14?2:1)
   }
   function next(events){
     const t=milestones().find(v=>v>state.min);
@@ -7421,13 +8369,13 @@ const noc=(()=>{
       if(j.test!=null)observe(q,j.test,-1);
       else if(j.patch!=null){
         if(q.root===0&&q.line===j.patch&&link(net(),j.patch)){q.line=-1;reconcile(net())}
-        else{state.miss++;changeStress(6);addEvent(site(),'Диагностика линии чистая. Симптомы сохранились. Стресс +6.',true)}
+        else{recordMistake(q);changeStress(6);addEvent(site(),'Диагностика линии чистая. Симптомы сохранились. Стресс +6.',true)}
       }
       else if(missing(net()).length||dc.blocked('s'+f.service)||j.fix===2&&dc.blocked('s'+f.dep)){
         addEvent(site(),'Нет доступа к узлу. Проверь маршруты и питание.',true)
       }else if(j.fix===q.root)solve(q);
       else{
-        q.attempts++;state.miss++;changeStress(6);
+        q.attempts++;recordMistake(q);changeStress(6);
         q.feedback=['Сверка прошла. Время ответа всё ещё измеряют в кружках кофе.','Процессы свежие, проблема прежняя. Бухгалтерия просит вернуть старый зависон.','Соседняя система ответила «у меня всё хорошо». Пользователи не согласны.','Выгрузка притихла. Жалобы продолжают поступать на полной скорости.'][j.fix];
         addEvent(site(),q.feedback,true)
       }
@@ -7546,7 +8494,7 @@ const noc=(()=>{
     }
     if(a==='train'&&!q){
       if(missing(r).length)return tell('Сначала восстанови маршруты в конструкторе.');
-      return pause('Вызвать учебный инцидент?','<p>Причина выбирается скрыто. Учения влияют на смену и сроки, без денежной награды за L3. Выбери симптом.</p>'+flows.map((f,i)=>button('scenario-'+i,f.title,'action')).join(''))
+      return pause('Вызвать учебный инцидент?','<p>Причина скрыта. Учения занимают время. Они не влияют на премию, доверие и процент закрытия. Выбери симптом.</p>'+flows.map((f,i)=>button('scenario-'+i,f.title,'action')).join(''))
     }
     if(a==='scenario'&&dlg.open&&!q&&flows[k]){dlg.close();generate(true,k);sub('case')}
     if(a==='ask'&&q)return selectWorker(q,k);
@@ -7671,18 +8619,57 @@ paths.room=paths.server;
 paths.security=paths.shield;
 paths.mailbox=paths.group='M2 5h20v14H2z M2 5l10 8L22 5';
 const labels={tickets:'Заявки',users:'Сотрудники',network:'Карта сети',room:'Серверная',diag:'Диагностика',terminal:'Терминал',log:'Журнал',career:'Карьера',security:'Безопасность',group:'Группа'};
-const badge=q=>crewBadge(q)|| (state.job?.n===q.n?'<span class="badge p0">В работе</span>':'<span class="badge p'+cases[q.id].prio+'">'+['Низкий','Средний','Срочно'][cases[q.id].prio]+'</span>');
-const printer=()=>state.queue.filter(q=>state.filterSite<0||tenant(q)===state.filterSite).map(q=>{
-let p=people[q.who],a=cases[q.id];
-return btn('sel:'+q.n,ava(q.who)+'<span class="subject">'+(countSites()>1?labelSite(tenant(q)):'')+'<strong>'+ ticketTitle(q)+'</strong><span>'+p.name+'</span></span><span class="end">'+badge(q)+'<small>'+(q.overdue?'Срок истёк':(q.reminder?'! ':'')+(q.day===state.day?q.time:'День '+q.day))+'</small></span>','ticket'+(state.sel===q.n?' active':''))
-}).join('');
+function inboxTime(q){
+  const left=deadline(q)-q.age;
+  return '<small data-due="'+q.n+'" class="'+(left<=10?'tight':'')+'">'+ic('clock',13)+(left<0?'−':'')+Math.abs(left)+' мин</small>'
+}
+function inboxRow(q){
+  const p=people[q.who],major=noc.major(q)||q.id==='rack';
+  const blocked=!major&&(noc.unavailable(q)||dc.unavailable(q)||mailBlocked(q.id,tenant(q)));
+  const owner=ownerOf(q),mine=state.job?.n===q.n||state.job?.noc===q.n||owner===-1;
+  const assigned=major||mine?'Твоя':owner!=null?firstName(owner):'Свободна';
+  const status=blocked?'Блокировка':assigned;
+  const company=countSites()>1?labelSite(tenant(q)):'';
+  const priority=cases[q.id].prio;
+  const tags=company+(q.training?'<span class="practice">Учения</span>':'');
+  const flag=major?'escalated':blocked?'blocked':'';
+  return btn('sel:'+q.n,ava(q.who)+
+    '<span class="subject"><strong>'+ticketTitle(q)+'</strong><span class="sender">'+tags+'<b dir="auto">'+p.name+'</b></span></span>'+
+    '<span class="end"><span class="ticketStatus">'+(blocked?ic('pause',12):mine||major||owner!=null?ic('users',13):'')+status+'</span>'+
+    '<span class="ticketTiming"><span class="badge p'+priority+'">'+['Низкий','Средний','Срочно'][priority]+'</span>'+inboxTime(q)+'</span></span>',
+    'ticket '+flag+(state.sel===q.n?' active':''))
+}
+const printer=()=>state.queue.filter(q=>state.filterSite<0||tenant(q)===state.filterSite).map(inboxRow).join('');
+function nextLabel(){
+  const [at,event]=nextEvent();
+  return event+' · '+clock(at)
+}
+function showHint(q){
+  const net=noc.unavailable(q),rack=dc.unavailable(q),mail=mailBlocked(q.id);
+  const hint=net?cases[noc.major(q)?q.id:'uplink'].hint:rack?cases.rack.hint:mail?mailWait:cases[q.id].hint;
+  const clue=net?'Какие узлы затронуты? Сравни симптомы и время появления ошибок.':
+    rack?'Какие сервисы пропали одновременно? Что их объединяет?':
+    mail?'На каком этапе прерывается отправка? Проверь доступность сервиса.':
+    q.id==='restorefile'?'Какая версия нужна сотруднику? Вспомни, что нельзя потерять.':
+    labs[q.id]?'Что изменилось перед сбоем? Поищи первое необычное событие в журналах.':
+    manualIds.includes(q.id)?'Сравни рабочее место с соседним. Какие подключения отличаются?':
+    'Это случилось только у одного сотрудника? Уточни детали и сравни их с результатами проверки.';
+  modal('Подсказка','<p>'+clue+'</p><details class="hintPlan"><summary>Подробнее</summary><p>'+hint+'</p></details>'+btn('close','Вернуться к заявке','action primary'))
+}
+function logEntry(e){
+  const routine=e.type==='info'&&(e.title.includes(' в работе')||e.title.includes(' на смене')||e.title==='Начата работа');
+  const icon=e.type==='bad'?'warn':e.type==='new'?'tickets':e.type==='ok'?'check':routine?'clock':'log';
+  return '<div class="entry '+e.type+(routine?' routine':'')+'"><small>День '+e.day+' · '+e.time+'</small>'+
+    '<span class="logIcon">'+ic(icon,15)+'</span><div><b>'+e.title+'</b>'+(e.body?'<p>'+e.body+'</p>':'')+'</div></div>'
+}
+paths.warn='M12 3 2 21H22ZM12 10v4m0 3h.01';
 let mode='main',filter='',after='',freezeArt=false;
 function details(){
-const q=open();if(!q&&state.job)return '<div class="blank"><h2>Работа ещё идёт</h2>'+btn('skip','К событию · '+clock(nextEvent()[0]),'action primary')+'</div>';if(!q)return '<div class="blank">'+ic('check',48)+'<h2>Очередь пуста</h2><p>Кот разрешает перемотать время.</p>'+btn('skip',state.next<=500?'К следующей заявке':'Завершить день','primary')+'</div>';
+const q=open();if(!q&&state.job)return '<div class="blank"><h2>Работа ещё идёт</h2>'+btn('skip',nextLabel(),'action primary')+'</div>';if(!q)return '<div class="blank">'+ic('check',48)+'<h2>Очередь пуста</h2><p>Кот разрешает перемотать время.</p>'+btn('skip',nextLabel(),'primary')+'</div>';
 const a=cases[q.id],p=people[q.who],slow=state.stress>=75;
 let s='<div class="detailTitle"><h2><span>№'+String(q.n).padStart(3,'0')+'</span> '+ ticketTitle(q)+'</h2>'+btn('hint',ic('bulb',17)+'Подсказка','hint')+'</div>'+
 '<div class="quote"><div class="person">'+ava(q.who)+'<div><b dir="auto">'+p.name+'</b><small>'+p.role+' · '+p.dept+'</small></div></div>'+complaint(q)+'</div>';
-s+=deadlineText(q)+(countSites()>1?labelSite(tenant(q)):'')+(tenant(q)?'<small class="remote">Подключение · к каждой личной операции +'+remoteCost()+' мин</small>':'');if(q.id==='restorefile')s+='<div class="report note">FS-01 · Смета.xlsx · восстановить отдельно, сохранить текущий файл</div>';if(q.wave)s+='<div class="report warn">'+ic('shield')+'Прорыв · волна '+q.wave+'</div>';if(state.away.includes(q.who))s+='<div class="report">Сотрудник дома до завтра</div>';if(q.reminder)s+='<div class="report warn">'+q.reminder+'</div>';
+s+='<div class="requestInfo">'+deadlineText(q)+(q.training?'<span class="practice">Учения</span>':'')+(countSites()>1?labelSite(tenant(q)):'')+(jobMinutes(0,q)?'<small class="remote">Подключение к филиалу +'+jobMinutes(0,q)+' мин</small>':'')+'</div>';if(q.id==='restorefile')s+='<div class="report note">FS-01 · Смета.xlsx · восстановить отдельно, сохранить текущий файл</div>';if(q.wave)s+='<div class="report warn">'+ic('shield')+'Прорыв · волна '+q.wave+'</div>';if(state.away.includes(q.who))s+='<div class="report">Сотрудник дома до завтра</div>';if(q.reminder)s+='<div class="report warn">'+q.reminder+'</div>';
 if(noc.unavailable(q))return s+noc.detail(q);
 if(dc.unavailable(q)){const k=q.id==='rack'?q.node:labs[q.id]?+labTarget(q).slice(1):a.sys;return s+'<div class="report note">'+nodes[k][0]+' · хост недоступен. Проверь питание и охлаждение.</div>'+btn('dc:loc-'+k,ic('server')+'В серверную · '+dc.location('s'+k),'action primary')}
 if(mailBlocked(q.id))return s+'<div class="report note">Клиент не может подключиться к MAIL. Статус доставки пока неизвестен.</div>'+btn('node:s6','Проверить MAIL','action primary');
@@ -7690,24 +8677,68 @@ if(q.asked)s+='<div class="report">'+ic('chat',17)+'<span dir="auto">'+replyOf(q
 if(q.checked)s+='<div class="report note">'+ic('glass',17)+'<span>'+a.obs+'</span></div>';
 s+='<div class="fromticket">'+btn('node:p'+q.who,ic('pc',16)+pc(q.who)+' · Рабочее место','link')+
 btn('frompc:'+q.who,ic('diag',16)+'Диагностика','link')+'</div>';
-s+=dispatchBar(q);if(state.job)return s+'<div class="report note">'+ic('clock',16)+'Идёт работа. Можно осматривать сеть или перейти к следующему событию.</div>'+btn('skip',ic('jump',16)+'К событию · '+clock(nextEvent()[0]),'action primary');
+s+=dispatchBar(q);if(state.job)return s+'<div class="report note">'+ic('clock',16)+'Идёт работа. Можно осматривать сеть или перейти к следующему событию.</div>'+btn('skip',ic('jump',16)+nextLabel(),'action primary');
 if(slow)s+='<div id="slow" class="report warn">Высокий стресс · +5 мин на решение</div>';
 if(mode==='fix'){
 s+='<div class="caption">'+btn('back',ic('back',16)+'Назад','plain')+'<b>Выбери решение</b></div>';
-choices(q).forEach(([f],i)=>{s+=q.wrong.includes(i)?'<div class="failed">'+ic('close',17)+f+' · не помогло</div>':btn('fix:'+i,ic('tool',17)+f+mins(duration('choice')),'action')});
+choices(q).forEach(([f],i)=>{s+=q.wrong.includes(i)?'<div class="failed">'+ic('close',17)+f+' · не помогло</div>':btn('fix:'+i,ic('tool',17)+f+mins(jobMinutes(duration('choice'),q)),'action')});
 }else{
 s+='<div class="caption"><b>Твои действия</b></div>';
+s+='<div class="triage">';
 if(!q.asked&&!state.away.includes(q.who))s+=btn('ask',ic('chat')+'Уточнить у сотрудника'+mins(askTime()),'action');
 if(!q.checked&&!labs[q.id])s+=btn('test',ic('glass')+a.test+mins(testTime()),'action');
+s+='</div>';
 if(manualIds.includes(q.id)||labs[q.id])s+=btn('tab:network',ic('network')+'Открыть карту сети'+ic('arrow',17),'action primary');
 else s+=btn('choose',ic('tool')+'Выбрать решение'+ic('arrow',17),'action primary')
 }
 return s
 }
-function render(){const opScroll=$('.opScroll')?.scrollLeft||0;const chartScroll=$('.cityScroll')?.scrollLeft||0;selectQueue();document.body.classList.toggle('prep',!!state.prep);const hadInput=document.activeElement?.id==='cmdline';const caret=hadInput?document.activeElement.selectionStart:null;
+// Rebuilding the workspace should not reset the player's reading position.
+const nodeMenus=new Map();
+let displayedSite=-1,displayedTab='',displayedNode='',displayedState,displayedResult,displayedFilter;
+function rememberUI(){
+  if(displayedState!==state){nodeMenus.clear();displayedTab=''}
+  const el=document.activeElement,wasShell=el?.id==='cmdline';
+  const menu=$('details.operations');
+  if(menu&&displayedState===state)nodeMenus.set(displayedNode,menu.open);
+  const scroll=[];
+  for(const key of ['nav','.list','.opScroll','.cityScroll','#resultset','#samples','.picker']){
+    const box=$(key);
+    if(!box||key!=='nav'&&(tab!==displayedTab||displayedSite!==site()&&tab!=='tickets'))continue;
+    if(key==='.list'&&displayedFilter!==state.filterSite)continue;
+    if(key==='#resultset'&&displayedResult!==results[0])continue;
+    scroll.push([key,box.scrollLeft,box.scrollTop])
+  }
+  let target='';
+  if(el&&tab===displayedTab&&displayedSite===site()&&$('#workspace').contains(el)){
+    if(el.id)target='#'+CSS.escape(el.id);
+    else if(el.dataset.do)target='[data-do="'+CSS.escape(el.dataset.do)+'"]';
+    else if(el.matches('details.operations > summary'))target='details.operations > summary'
+  }else if(el&&$('nav').contains(el)&&el.dataset.do)target='nav [data-do="'+CSS.escape(el.dataset.do)+'"]';
+  return {scroll,target,caret:wasShell?[el.selectionStart,el.selectionEnd]:null}
+}
+function restoreUI(view){
+  const node=site()+':'+focus,menu=$('details.operations');
+  if(menu&&nodeMenus.has(node))menu.open=nodeMenus.get(node);
+  for(const [key,x,y] of view.scroll){const box=$(key);if(box){box.scrollLeft=x;box.scrollTop=y}}
+  if(tab!==displayedTab){
+    const button=$('nav .chosen'),nav=$('nav');
+    if(button&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft+=button.getBoundingClientRect().left-nav.getBoundingClientRect().left-(nav.clientWidth-button.offsetWidth)/2
+  }
+  const picker=$('.picker'),chosen=$('.picker .primary');
+  if(picker&&chosen&&(displayedSite!==site()||displayedFilter!==state.filterSite||tab!==displayedTab)){
+    const chip=chosen.getBoundingClientRect(),box=picker.getBoundingClientRect();
+    if(chip.right>box.right||chip.left<box.left)picker.scrollLeft+=chip.left-box.left-(box.width-chip.width)/2
+  }
+  const el=view.target&&$(view.target);
+  if(el){el.focus({preventScroll:true});if(view.caret)el.setSelectionRange(...view.caret)}
+  displayedState=state;displayedTab=tab;displayedFilter=state.filterSite;displayedSite=site();displayedNode=node;displayedResult=results[0]
+}
+function render(){
+selectQueue();const view=rememberUI();document.body.classList.toggle('prep',!!state.prep);
 document.body.classList.toggle('onmap',['room','network','diag','terminal','security','group'].includes(tab));
 $('nav').innerHTML=localHTML(Object.entries(labels).map(([k,v])=>btn('tab:'+k,ic(k)+v+(k==='group'&&state.letters?.[countSites()]?'<em class="newMail">✉</em>':k==='tickets'?'<em>'+state.queue.length+'</em>':k==='network'&&noc.warn()?'<em class="tdPing">!</em>':k==='room'&&dc.warn()?'<em class="tdPing">!</em>':k==='security'&&defense.active()?'<em class="tdPing">!</em>':k==='career'?'<em>Ур. '+state.career.level+(state.career.points?' ↑':'')+'</em>':''),tab===k?'chosen':'')).join(''));
-let h='';const savedScroll=$('.list')?.scrollTop||0;
+let h='';
 if(tab==='tickets'){
 h='<div class="desk"><div class="list"><div class="listCap"><h2>'+(countSites()>1&&state.filterSite===-1?'Общий ящик':'Входящие')+'</h2>'+btn('catalog','＋ Учебная заявка','catalog')+'</div>'+(printer()||'<p class="muted">Новых заявок нет</p>')+'</div><article class="frame">'+details()+'</article></div>';
 }
@@ -7720,24 +8751,31 @@ return '<div class="card"><div class="person">'+ava(i)+'<div><b>'+p.name+'</b><s
 }).join('')+'</div></section>'
 }
 if(tab==='group')h=groupView();if(tab==='security')h=defense.view();if(tab==='career')h=careerView();if(tab==='terminal')h=consoleView();if(tab==='room')h=dc.view();if(tab==='network')h=noc.view();if(tab==='diag')h=diagView();
-if(tab==='log')h='<section class="frame sheet"><div class="listCap"><h2>Журнал смены</h2>'+btn('awards','★ Достижения · '+state.awards.length+'/'+prizes.length,'hint')+'</div>'+state.history.map(e=>'<div class="entry '+e.type+'"><small>День '+e.day+' · '+e.time+'</small><div><b>'+e.title+'</b><p>'+e.body+'</p></div></div>').join('')+'</section>';
-$('#workspace').innerHTML=localHTML(picker()+h);if($('.opScroll'))$('.opScroll').scrollLeft=opScroll;if(tab==='group')drawCards();if(tab==='security'){defense.animation();if($('.cityScroll'))$('.cityScroll').scrollLeft=chartScroll}if(tab==='terminal'){mountShell();if(hadInput){focusInput();$('#cmdline').setSelectionRange(caret,caret)}}if($('.list'))$('.list').scrollTop=savedScroll;
+if(tab==='log')h='<section class="frame sheet shiftLog"><div class="listCap"><h2>Журнал смены</h2>'+btn('awards','★ Достижения · '+state.awards.length+'/'+prizes.length,'hint')+'</div>'+state.history.map(logEntry).join('')+'</section>';
+$('#workspace').innerHTML=localHTML(picker()+h);
+if(tab==='group')drawCards();
+if(tab==='security')defense.animation();
+if(tab==='terminal')mountShell();
+restoreUI(view)
 }
 function musicLabel(){$('#music').innerHTML=localHTML(ic('music')+'<span>'+(playing?songs[track].title:'Музыка')+'</span>'+(playing?'<i>♫</i>':''))}
 function hud(){
+for(const el of document.querySelectorAll('[data-due]')){const q=ticketByNo(+el.dataset.due);if(q)el.outerHTML=localHTML(inboxTime(q))}
 if($('#unitTime')&&state.job)$('#unitTime').textContent=localText((state.job.action==='start'?'Запуск':'Перезапуск')+' · ещё '+state.job.left+' мин');
 const timer=$('.timeLeft');if(timer&&open())timer.outerHTML=localHTML(deadlineText(open()));
 let s=state,v=Math.floor(s.stress),p=pressure(),n=s.queue.length;
 $('#time').textContent=localText(clock(s.min));
 const toggle=$('[data-do="td:play"]');if(toggle)toggle.innerHTML=localHTML(ic(speed?'pause':'play',16)+(speed?'Пауза':'Продолжить'));
 const [at,event]=nextEvent(),j=s.job;
+const skip=$('article [data-do="skip"]');if(skip)skip.innerHTML=localHTML((j?ic('jump',16):'')+event+' · '+clock(at));
+$('#meter').dataset.risk=v<45?'cool':v<75?'warm':'hot';
 $('#jump').innerHTML=localHTML(ic('jump',16)+'<span>Дальше</span> '+clock(at));
 $('#jump').title=localText(event+' · '+clock(at)+' (N)');
 $('#jump').setAttribute('aria-label',localText('Перейти к событию · '+event+' '+clock(at)));
 const finish=j?s.min+j.left:0;
 $('#task').innerHTML=localHTML(j?'<section class="workbar"><div><b>'+ic('tool',17)+(j.n?'№'+j.n+' · ':'')+j.label+'</b><small>Осталось '+j.left+' мин · Финиш '+(finish>540?'завтра в '+clock(finish-540):'в '+clock(finish))+'</small><progress value="'+(j.len-j.left)+'" max="'+j.len+'"></progress></div>'+btn('skip',ic('jump',16)+event+' · '+clock(at),'primary')+'</section>':'');
 
-$('#cal').innerHTML=localHTML(ic('sun',21)+calendar().weekday+' · '+calendar().date.slice(0,5)+'<span>Смена '+s.day+'</span>');
+$('#cal').innerHTML=localHTML('<span class="today">'+ic('sun',21)+calendar().weekday+' · '+calendar().date.slice(0,5)+'</span><span class="dayNo">Смена '+s.day+'</span><span class="mapStress" title="Стресс админа">'+ic('heart',15)+v+'%</span>');
 $('#cal').title=localText(calendar().full+' · '+calendar().date+' · день '+calendar().number);
 $('#speeds').innerHTML=localHTML([0,1,2,4].map((x,i)=>btn('speed:'+x,x<2?ic(x?'play':'pause',16):'×'+x,x===speed?'on':'',['Пауза (пробел)','Играть (пробел)','Вдвое быстрее','Вчетверо быстрее'][i])).join(''));
 
@@ -7759,16 +8797,16 @@ dlg.dataset.locked=lock?'1':'0';if(!dlg.open)dlg.showModal()
 }
 function outcome(title,body,extra,ok){
 mode='main';if(tab==='terminal'){writeLine(clock(state.min)+'  '+title+'\n'+body+'\n'+extra,ok?'echo':'warnout');render();focusInput();if(state.min===540)summary();return}render();
-modal(title,'<div class="result '+(ok?'win':'oops')+'">'+body+'</div><p>'+extra.replaceAll(' ★','<br>★')+'</p>'+btn('close',state.min===540?'Итоги дня':tab==='network'?'К карте':tab==='diag'?'К диагностике':ok?'К очереди':'Попробовать ещё','action primary')+(state.min<540?btn('afterskip',ic('jump',16)+'К следующему событию · '+clock(nextEvent()[0]),'action') :''))
+modal(title,'<div class="result '+(ok?'win':'oops')+'">'+body+'</div><p>'+extra.replaceAll(' ★','<br>★')+'</p>'+btn('close',state.min===540?'Итоги дня':tab==='network'?'К карте':tab==='diag'?'К диагностике':ok?'К очереди':'Попробовать ещё','action primary')+(state.min<540?btn('afterskip',ic('jump',16)+nextLabel(),'action') :''))
 }
 function summary(){
 speed=0;hud();const s=state;
 modal('Смена '+s.day+' · '+calendar().full,receipt()+'<div class="result win">'+(s.queue.length===0?'В 18:00 все ушли домой. Даже проблемы.':s.queue.length<=3?'Вечер прошёл тихо. Из-под двери иногда просовывают заявки.':'Заявки решили остаться в офисе. Встретят тебя у входа в следующую смену.')+'</div><p>Решено за смену — '+s.solved+'<br>Неудачных решений — '+s.miss+'<br>Перерывов — '+s.rests+'<br>Стресс к вечеру — '+Math.floor(s.stress)+'%</p>'+(s.job?'<p>Работа «'+s.job.label+'» продолжится завтра. Осталось '+s.job.left+' мин.</p>':'')+'<p>Следующая смена · '+calendar(s.day+1).weekday+' '+calendar(s.day+1).date+'<br>В очереди · '+s.queue.length+' '+plural(s.queue.length,'заявка','заявки','заявок')+'. За отдых стресс снизится на 35 пунктов.</p>'+'<div class="shiftChoice">'+btn('next','Начать следующую смену','action primary')+btn('nextCareer','Управление отделом перед сменой','action')+'</div>',true)
 }
 function help(){
-modal('Как играть','<p>Начни с офиса на 30 человек. На уровнях 7 и 14 проверь письма в «Группе». Можно подписать контракт сразу или отложить его до найма команды. Выбери заявку, чтобы открыть соответствующую сеть. При смене сети учебная сессия SSH завершается. Смена идёт с 09:00 до 18:00. Постарайся разобрать очередь до вечера.</p><h3>Время</h3><p>Нажми ▶ или пробел. На обычной скорости минута идёт две секунды. После выбора решения начнётся работа. Нажми «Дальше» или N, чтобы перейти к ближайшей заявке, напоминанию, завершению работы или концу дня. Кнопка снова поставит время на паузу. Опрос, проверка и кофе тратят время сразу. При открытом диалоге часы стоят.</p><h3>Карта сети</h3><p>Открой ПК из заявки или выбери коммутатор отдела и нужный компьютер на карте. Проверь устройства и порты. Действия меняют состояние сети. Отключишь исправное устройство — получишь новую заявку. Физические действия, например подключение кабеля, доступны на карте.</p><h3>Терминал</h3><p>Команда hosts показывает игровые адреса. Открой SSH по имени или IP. Службы доступны через systemctl, журналы через journalctl. Набери ops для операций текущего узла. wait завершит работу, hint подскажет следующий шаг. Все команды исполняет сама игра.</p><h3>Расследования</h3><p>Карта не показывает аварии. В «Диагностике» сравни пинг по IP и имени, прочитай логи нескольких узлов. На карте открой «Обслуживание» на нужном сервере или ПК. После каждой операции перечитывай логи. Подсказка в карточке содержит план ремонта. Дополнительные сценарии доступны через «＋ Учебная заявка».</p><h3>Заявки</h3><p>Уточни детали, проверь сервис и выбери решение. Иногда у разных проблем общая причина. Ошибки могут вызвать новые сбои. Подсказка всегда бесплатна.</p><h3>Карьера</h3><p>Общий ремонт закрывает все готовые заявки на том же узле. Каждый уровень повышает оклад. В конце дня получишь зарплату и премию. В «Карьере» прокачивай навыки, обустраивай стол и нанимай помощников. Найм идёт с личного счёта. Премии за их работу и расходы на зарплаты учитываются в бюджете отдела. <h3>Команда</h3>В «Карьера → Команда» настрой автоподбор для каждого помощника. Нажми «Поручить» в заявке, чтобы выбрать исполнителя. Занятый помощник выполнит поручение после текущей работы. «Взять себе» защищает заявку от автоподбора. При смене исполнителя текущий этап начинается заново. Готовые этапы сохраняются.</p><h3>Безопасность</h3><p>За смену проходит пять волн. Пока идут часы, защита работает и на других вкладках. Построй башни на свободных площадках и следи за бюджетом в «Безопасности».</p><h3>Стресс</h3><p>Нагрузка растёт с уровнем до 25-го. Срочные заявки и прорывы ускоряют рост стресса. Подробности в «Карьере». Напоминания от заждавшихся коллег ускоряют рост. При 75% ремонт займёт на 5 минут дольше. С ростом уровня закрытие заявки снимает меньше стресса, ошибка добавляет 7. При стрессе 95–99% каждую игровую минуту есть 12% риска срыва. При 100% срыв неизбежен. Кофе без улучшений снимает 16 за 10 минут, очередь в это время растёт как обычно.</p>'+btn('close','Понятно','action primary'))
+modal('Как играть','<p>Начни с офиса на 30 человек. На уровнях 7 и 14 проверь письма в «Группе». Можно подписать контракт сразу или отложить его до найма команды. Выбери заявку, чтобы открыть соответствующую сеть. При смене сети учебная сессия SSH завершается. Смена идёт с 09:00 до 18:00. Постарайся разобрать очередь до вечера.</p><h3>Время</h3><p>Нажми ▶ или пробел. На обычной скорости минута идёт две секунды. После выбора решения начнётся работа. Нажми «Дальше» или N, чтобы перейти к ближайшей заявке, напоминанию, завершению работы или концу дня. Кнопка снова поставит время на паузу. Опрос, проверка и кофе тратят время сразу. При открытом диалоге часы стоят.</p><h3>Карта сети</h3><p>Открой ПК из заявки или выбери коммутатор отдела и нужный компьютер на карте. Проверь устройства и порты. Действия меняют состояние сети. Отключишь исправное устройство — получишь новую заявку. Физические действия, например подключение кабеля, доступны на карте.</p><h3>Серверная</h3><p>Серверная компании работает в фоне со следующей смены или сразу после первого посещения. Следи за питанием и температурой стоек.</p><h3>Терминал</h3><p>Команда hosts показывает игровые адреса. Открой SSH по имени или IP. Службы доступны через systemctl, журналы через journalctl. Набери ops для операций текущего узла. wait завершит работу, hint подскажет следующий шаг. Все команды исполняет сама игра.</p><h3>Расследования</h3><p>Карта не показывает аварии. В «Диагностике» сравни пинг по IP и имени, прочитай логи нескольких узлов. На карте открой «Обслуживание» на нужном сервере или ПК. После каждой операции перечитывай логи. Подсказка в карточке содержит план ремонта. Дополнительные сценарии доступны через «＋ Учебная заявка».</p><h3>Заявки</h3><p>Уточни детали, проверь сервис и выбери решение. Иногда у разных проблем общая причина. Ошибки могут вызвать новые сбои. Подсказка всегда бесплатна.</p><h3>Карьера</h3><p>Общий ремонт закрывает все готовые заявки на том же узле. Каждый уровень повышает оклад. В конце дня получишь зарплату и премию. В «Карьере» прокачивай навыки, обустраивай стол и нанимай помощников. Найм идёт с личного счёта. Премии за их работу и расходы на зарплаты учитываются в бюджете отдела. <h3>Команда</h3>В «Карьера → Команда» настрой автоподбор для каждого помощника. Нажми «Поручить» в заявке, чтобы выбрать исполнителя. Занятый помощник выполнит поручение после текущей работы. «Взять себе» защищает заявку от автоподбора. При смене исполнителя текущий этап начинается заново. Готовые этапы сохраняются.</p><h3>Безопасность</h3><p>За смену проходит пять волн. Пока идут часы, защита работает и на других вкладках. Построй башни на свободных площадках и следи за бюджетом в «Безопасности».</p><h3>Стресс</h3><p>Нагрузка растёт с уровнем до 25-го. Срочные заявки и прорывы ускоряют рост стресса. Подробности в «Карьере». Напоминания от заждавшихся коллег ускоряют рост. При 75% ремонт займёт на 5 минут дольше. С ростом уровня закрытие заявки снимает меньше стресса, ошибка добавляет 7. При стрессе 95–99% каждую игровую минуту есть 12% риска срыва. При 100% срыв неизбежен. Кофе без улучшений снимает 16 за 10 минут, очередь в это время растёт как обычно.</p>'+btn('close','Понятно','action primary'))
 }
-function settings(){modal('Настройки',languagePicker()+'<p>'+(canSave?'Версия 1.3.1. Игра автоматически сохраняется в этом браузере. При переносе файла сохранение может остаться на старом месте.':'Браузер запретил автосохранение. Игра доступна до закрытия страницы.')+'</p><p>Все данные вымышлены. Игра работает без подключения к сети.</p>'+btn('art',freezeArt?'Включить анимацию':'Выключить анимацию','action')+btn('demo','Посмотреть сцену срыва','action')+btn('reset','Начать заново','action'))}
+function settings(){modal('Настройки',languagePicker()+'<p>'+(canSave?'Версия 1.4. Игра автоматически сохраняется в этом браузере. При переносе файла сохранение может остаться на старом месте.':'Браузер запретил автосохранение. Игра доступна до закрытия страницы.')+'</p><p>Все данные вымышлены. Игра работает без подключения к сети.</p>'+btn('art',freezeArt?'Включить анимацию':'Выключить анимацию','action')+btn('demo','Посмотреть сцену срыва','action')+btn('reset','Начать заново','action'))}
 function closeDialog(){dlg.close();if(state.min>=540&&!state.prep)summary()}
 dlg.oncancel=e=>{e.preventDefault();if(dlg.dataset.locked!=='1')closeDialog()};
 dlg.onclick=e=>{if(e.target===dlg&&dlg.dataset.locked!=='1'){let R=dlg.getBoundingClientRect();if(e.clientX<R.left||e.clientX>R.right||e.clientY<R.top||e.clientY>R.bottom)closeDialog()}};
@@ -7793,12 +8831,12 @@ if(a==='speed')changeSpeed(n);
 if(a==='tab'||a==='sel'){
 if(a==='tab'&&arg==='tickets'||a==='sel'&&(tab!=='tickets'||state.filterSite!==tenant(ticketByNo(n))))state.filterSite=-1;
 tab=a==='sel'?'tickets':arg;mode='main';hud();
-if(a==='sel'){state.sel=n;selectQueue();save()}render();if(['room','network','diag','terminal','career','security'].includes(tab))window.scrollTo(0,0);if(tab==='terminal')focusInput();
+if(a==='sel'){state.sel=n;selectQueue();save()}render();if(a==='tab')window.scrollTo(0,0);if(tab==='terminal')focusInput();
 if(a==='sel'&&innerWidth>=760)$('.ticket.active')?.scrollIntoView({block:'nearest'});if(a==='sel'&&innerWidth<760)$('article').scrollIntoView({block:'start'})
 }
 if(a==='choose'||a==='back'){mode=a==='choose'?'fix':'main';render()}
 if(['ask','test','fix'].includes(a))act(a,n);
-if(a==='hint')modal('Подсказка','<p>'+(noc.unavailable(open())?cases[noc.major(open())?open().id:'uplink'].hint:dc.unavailable(open())?cases.rack.hint:mailBlocked(open().id)?mailWait:cases[open().id].hint)+'</p>'+btn('close','Вернуться к заявке','action primary'));
+if(a==='hint'&&open())showHint(open());
 if(a==='help')help();if(a==='settings')settings();
 if(a==='art'){freezeArt=!freezeArt;settings()}
 if(a==='rest')rest();

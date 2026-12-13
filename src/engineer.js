@@ -41,9 +41,18 @@ function stationName(key){return key[0]==='p'?pc(+key.slice(1)):key[0]==='d'?sw(
 function opMenu(key){
 const list=Object.keys(commands).filter(id=>commands[id][0]===(key[0]==='p'?'p':key));
 list.sort((a,b)=>commands[a][1].localeCompare(commands[b][1],'ru'));if(!list.length)return '';
-return '<details class="operations"><summary>Обслуживание · '+list.length+' операций</summary>'+list.map(id=>btn('op:'+id,commands[id][1]+mins(opTime(id)),'action')).join('')+'</details>'
+return '<details class="operations"><summary>Обслуживание · '+list.length+' операций</summary>'+list.map(id=>btn('op:'+id,commands[id][1]+mins(opMinutes(id,key)),'action')).join('')+'</details>'
 }
 function opTime(id){if(id==='recoverfile')return 14-skill(2)+(state.stress>=75?5:0);return (['archive','restore','deploy','install','spare','consistency'].includes(id)?9:4)-skill(2)+(state.stress>=75?5:0)}
+function opTicket(id,host){
+  if(id==='recoverfile'&&host==='s7')return localQueue().find(q=>q.id==='restorefile');
+  return [open(),...localQueue()].find(q=>q&&here(q)&&labs[q.id]&&labTarget(q)===host&&labs[q.id].steps[q.step]===id)
+}
+// A wrong step still takes time to connect. The menu must not reveal the answer.
+function opContext(id,host){
+  return opTicket(id,host)||(open()&&here(open())?open():null)
+}
+function opMinutes(id,host){return jobMinutes(opTime(id),opContext(id,host))}
 function runOp(id,host=focus){
 if(host==='s6'&&stopped(host))return tell(mailWait);
 if(state.job)return tell('Сначала заверши текущую работу');
@@ -52,8 +61,8 @@ const q=localQueue().find(x=>x.id==='restorefile');
 if(!q)return tell('Нет заявок на восстановление отдельного файла');
 startJob({kind:'op',cmd:id,id:q.id,who:q.who,n:q.n,label:'BACKUP · Смета.xlsx · копия за 16:40',host},opTime(id));return
 }
-const label=commands[id][1],q=[open(),...localQueue()].find(x=>x&&here(x)&&labs[x.id]&&labTarget(x)===host&&labs[x.id].steps[x.step]===id);
-startJob({kind:'op',cmd:id,id:q?.id||'maintenance',who:q?.who??0,n:q?.n||0,label:stationName(host)+' · '+label,host},opTime(id))
+const label=commands[id][1],q=opTicket(id,host);
+startJob({kind:'op',cmd:id,connection:opContext(id,host),id:q?.id||'maintenance',who:q?.who??0,n:q?.n||0,label:stationName(host)+' · '+label,host},opTime(id))
 }
 function resolveOp(j){
 let q=state.queue.find(x=>x.n===j.n);
@@ -66,10 +75,10 @@ update();outcome('Нет изменений',j.label,'Проверь текущ�
 }
 function newLab(id){
 if(localQueue().some(q=>q.id===id))return;
-if(addTicket(id)){if(state.filterSite>=0)state.filterSite=site();state.sel=state.num;tab='tickets';mode='main';state.deck.push(id);dlg.close();update()}
+if(addTicket(id,undefined,undefined,true)){if(state.filterSite>=0)state.filterSite=site();state.sel=state.num;tab='tickets';mode='main';state.deck.push(id);dlg.close();update()}
 }
 function catalog(){
 const buttons=ids=>ids.map(id=>localQueue().some(q=>q.id===id)?'<div class="report">'+cases[id].title+' · в очереди</div>':btn('challenge:'+id,cases[id].title+ic('arrow',15),'action')).join('')
-modal('Вызвать инцидент','<p class="sub">Добавь учебную заявку в текущую смену. В обычной игре они приходят сами.</p>'+'<h3>Звонки и офисные программы</h3>'+buttons(deskIds)+'<h3>Сервисы и оборудование</h3>'+buttons(expertPool.filter(allowed)))
+modal('Вызвать инцидент','<p class="sub">Тренировка занимает игровое время и даёт опыт. Выплаты, доверие и доля закрытых рабочих заявок от неё не зависят.</p>'+'<h3>Звонки и офисные программы</h3>'+buttons(deskIds)+'<h3>Сервисы и оборудование</h3>'+buttons(expertPool.filter(allowed)))
 }
 

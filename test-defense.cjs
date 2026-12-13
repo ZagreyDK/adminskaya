@@ -52,7 +52,7 @@ async function test(channel){
     for(let i=0;i<6;i++){action('pad-'+[0,1,2,4,5,6][i]);action('build-'+i)}
     ok(g.slots.filter(Boolean).length===7,'all six types');
     action('pad-3');action('up');action('up-1');action('up');action('up');action('up');
-    ok(g.slots[3].level===5&&g.slots[3].paid===5700,'level cap');
+    ok(g.slots[3].level===5&&g.slots[3].paid===6300,'level cap');
     action('auto');run(540);
     ok(g.wins===5&&g.leaks===0&&g.count===5&&!g.wave,'all defended');
     const before=available(),slip=payroll();payroll();

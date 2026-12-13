@@ -132,7 +132,7 @@ const dc=(()=>{
     if(r.samples.at(-1)?.at===state.min)r.samples.pop();
     r.samples.push(point);if(r.samples.length>61)r.samples.shift()
   }
-  function trip(r,n,x,why){
+  function trip(r,n,x,why,training=false){
     if(x.off)return;
     x.off=why;x.hot=0;x.alert='';
     if(r.problem?.r===x.r)r.problem.failed=true;
@@ -141,7 +141,7 @@ const dc=(()=>{
         recordHost('s'+k,name(x)+' · '+why+' · узел недоступен');
         const peopleHere=idsHere().filter(i=>!state.away.includes(i)&&!people[i].lang);
         const who=peopleHere.find(i=>!state.queue.some(q=>q.who===i))??peopleHere[k%peopleHere.length]??firm().start;
-        addTicket('rack',who,k)
+        addTicket('rack',who,k,training)
       }
     });
     alarm(r,n,name(x)+' · '+why+'. Остановлено сервисов · '+nodesOn(r,x).length,true);
@@ -151,7 +151,7 @@ const dc=(()=>{
     const fixed=state.queue.filter(q=>tenant(q)===n&&q.id==='rack'&&!blocked('s'+q.node,n));
     if(!fixed.length)return;
     state.queue=state.queue.filter(q=>!fixed.includes(q));
-    state.solved+=fixed.length;state.total+=fixed.length;state.contracts[n].solved+=fixed.length;
+    countClosed(fixed,n);
     changeStress(-Math.min(5,fixed.length*2));releaseStaff();
     if(!open())state.sel=state.queue[0]?.n||0;
     atSite(n,()=>fixed.forEach(q=>recordHost('s'+q.node,'Хост доступен · №'+q.n+' закрыта')));
@@ -162,7 +162,7 @@ const dc=(()=>{
     const e=r.plan;r.plan=null;
     const gauge=metrics(r,n),zone=gauge.racks[e.r];
     const targets=hosts(r).filter(x=>x.r===e.r&&!x.off);
-    if(e.type==='power'&&zone.ups<zone.watts)for(const x of targets)trip(r,n,x,'Сбой питания');
+    if(e.type==='power'&&zone.ups<zone.watts)for(const x of targets)trip(r,n,x,'Сбой питания',!!e.manual);
     const eligible=targets.some(x=>nodesOn(r,x).length);
     if(e.type==='heat'){
       r.problem={...e,end:state.min+12,eligible};
@@ -194,7 +194,7 @@ const dc=(()=>{
         if(x.off)continue;
         x.hot=y.values[3]>=80?x.hot+1:0;
         if(x.hot===1){alarm(r,n,name(x)+' · 80 °C или выше. До отключения 5 мин',true);changed=true}
-        if(x.hot>=6){trip(r,n,x,'Перегрев');changed=true;continue}
+        if(x.hot>=6){trip(r,n,x,'Перегрев',!!r.problem?.manual&&r.problem.r===x.r);changed=true;continue}
         const hit=y.values.map((v,i)=>v>=r.limit[i]?keys[i]:'').filter(Boolean).join(', ');
         if(hit&&hit!==x.alert&&t>=(x.cooldown||0)){
           alarm(r,n,name(x)+' · порог превышен · '+hit,true);changed=true;x.cooldown=t+15
@@ -220,6 +220,7 @@ const dc=(()=>{
   }
   function newDay(){
     state.prevented=state.equipment=0;
+    for(let n=0;n<countSites();n++)room(n).active=true;
     for(const r of state.rooms||[])if(r){r.plan=null;for(const x of r.items){x.alert='';x.cooldown=0}startDay(r)}
   }
   function warn(){
@@ -346,7 +347,7 @@ const dc=(()=>{
       x.off=false;x.hot=0;recover(r,site());return finish(r,name(x)+' запущен')
     }
     if(a==='cool'){r.mobile=i;return finish(r,'Передвижной кондиционер до конца смены · '+unit(i))}
-    if(a==='drill')return dialog('Учения в серверной','<p>Проверка пройдёт прямо сейчас. Сбои и заявки сохранятся. За учения премий нет.</p><p>ИБП должен покрывать всю нагрузку стойки. При нагреве от 80 °C у тебя 5 минут на охлаждение.</p>'+
+    if(a==='drill')return dialog('Учения в серверной','<p>Учения начнутся сразу. Сбои и заявки сохранятся. Учебные заявки не влияют на премию, доверие и процент закрытия.</p><p>ИБП должен покрывать всю нагрузку стойки. При нагреве от 80 °C у тебя 5 минут на охлаждение.</p>'+
       [0,1].map(s=>['power','heat'].map(t=>command('fire-'+s+'-'+t,eventTitle({type:t,r:s}),'action')).join('')).join('')+close());
     if(a==='fire'){
       if(c==='heat'&&r.plan?.type==='heat'&&r.plan.at<=state.min+12)return reject('Скоро начнётся плановое событие. Проведи учения после него.');
@@ -362,7 +363,7 @@ const dc=(()=>{
       r.limit=limits;for(const h of hosts(r)){h.alert='';h.cooldown=0}
       return finish(r,'Пороги сохранены')
     }
-    if(a==='guide')return dialog('Серверная за минуту','<p>Выбери сервер. Внутри — виртуальные машины (ВМ). У каждой свой запас ядер, памяти и диска. Нажми на сервис для переноса или на «Миграция», чтобы перенести всю ВМ.</p><p>Перетаскивай оборудование или выбери «Переставить», затем нижний свободный юнит. Перестановка и перенос в игре мгновенные.</p><p>С первого посещения серверная этой компании работает в фоне. Следи за питанием и нагревом. За предотвращённый плановый простой отдел получит 350 ₽. При отказе запусти хост, чтобы закрыть связанные заявки.</p>'+btn('close','Всё понятно','action primary'));
+    if(a==='guide')return dialog('Серверная за минуту','<p>Выбери сервер. Внутри — виртуальные машины (ВМ). У каждой свой запас ядер, памяти и диска. Нажми на сервис для переноса или на «Миграция», чтобы перенести всю ВМ.</p><p>Перетаскивай оборудование или выбери «Переставить», затем нижний свободный юнит. Перестановка и перенос в игре мгновенные.</p><p>Серверная работает в фоне с первого посещения или со следующей смены после подключения компании. Следи за питанием и нагревом. За предотвращённый плановый простой отдел получит 350 ₽. При отказе запусти хост, чтобы закрыть связанные заявки.</p>'+btn('close','Всё понятно','action primary'));
     update();
     if(panel==='racks'&&['show','pick'].includes(a))showSelection();
     if(placing&&innerWidth<=1090)document.querySelector('.dcPair')?.scrollIntoView({block:'start'})

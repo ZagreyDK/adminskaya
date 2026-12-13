@@ -15,8 +15,8 @@ const basePay=(n=state.career.level)=>{
   return start+(n-lv)*step
 };
 function bonusStatus(){
-  const solved=state.solved,total=solved+state.queue.length;
-  const hp=defense.healths(),healthy=hp.every(value=>value>80),done=solved*5>total*4;
+  const solved=state.solved,total=solved+state.queue.filter(q=>!q.training).length;
+  const hp=defense.bonusHealths(),healthy=hp.every(value=>value>80),done=solved*5>total*4;
   const pool=state.career.bonus,share=Math.round(basePay()/4);
   return {solved,total,hp,healthy,done,pool,share,amount:done&&healthy?pool+share:0}
 }
@@ -26,7 +26,7 @@ function bonusView(b,final=false){
   return '<div class="bonusBox"><b>Личная премия '+(final?(b.amount?'начислена':'не начислена'):'на конец смены')+' · '+money(b.amount)+'</b>'+
     '<div>'+badge(b.done,'Закрыто '+b.solved+' из '+b.total+' · '+percent)+'</div><div>'+
     b.hp.map((v,i)=>badge(v>80,companies[i].tag+' '+v+'%')).join('')+'</div>'+
-    '<small>Нужно закрыть больше 80% заявок и сохранить больше 80% здоровья у каждого сервера.</small>'+
+    '<small>Закрой больше 80% рабочих заявок. У каждого сервера должно остаться больше 80% здоровья с учётом всего урона за смену. Перезапуск урон не отменяет.</small>'+
     '<small>25% оклада ('+money(b.share)+') + за личные заявки ('+money(b.pool)+')</small></div>'
 }
 function salaryInfo(){
@@ -114,12 +114,13 @@ let xp=0;
 for(const q of fixed){
 if(q.self)continue;
 const hard=!!labs[q.id];
-xp+=q.id==='crisis'?40:helper?8:hard?Math.round((20+labs[q.id].steps.length*10)*(1+.15*skill(3))):20;
+xp+=q.id==='crisis'?40:helper?(countSites()===3?4:8):hard?Math.round((20+labs[q.id].steps.length*10)*(1+.15*skill(3))):20;
+if(q.training)continue;
 const reward=hard||q.id==='crisis'?200:100;
 if(helper){c.teamBonus+=reward;helper.earned+=reward}
 else c.bonus+=reward;
 }
-if(fixed.length>1)c.groups++;
+if(fixed.filter(q=>!q.training).length>1)c.groups++;
 c.xp+=xp;c.daily+=xp;
 while(c.xp>=need(c.level)){
 c.xp-=need(c.level);c.level++;
@@ -197,7 +198,7 @@ return '<section class="frame product"><div class="pathhead">'+ava([12,14,18,3,2
 '<p class="specialty">'+specialties[k]+' · на 35% быстрее</p><p>'+(x?'Ставка отдела · '+money(wage)+' за смену':'Найм с личного счёта · '+money(price)+'<br>Ставка отдела · '+money(wage)+' за смену')+'</p>'+(x?
 crewPanel(x,i)+'<div class="staffStats"><span>Закрыто · '+x.closed+'</span><span>Премии +'+money(x.earned)+'</span><b>Итог '+(net>0?'+':'')+money(net)+'</b></div>'+btn('shift:'+i,x.on?(q?'Остановить и вернуть заявку':'Приостановить помощь'):'Возобновить работу','improve'):
 dayForHire()<day||c.level<lv?'<small>Доступно с '+day+'-го дня · уровень '+lv+'</small>':c.cash<price?'<small>Не хватает '+money(price-c.cash)+'</small>':btn('hire:'+k,'Нанять · '+money(price),'improve'))+'</section>'
-}).join('')+'</div><p class="explain">Автоподбор учитывает выбранную компанию. На подключение к филиалу уходит 4 минуты, при закреплении за ним — одна. Ручное поручение имеет приоритет. Специалист по ИБ автоматически разгоняет башню при атаке на его сектор, если хватает на смену. Вручную можно поручить любую задачу его уровня. За оплачиваемую заявку ты получаешь 8 XP, отдел получает 100 ₽ или 200 ₽ за многошаговый ремонт. С первой минуты работы резервируется полная ставка до конца смены, даже если ты заберёшь заявку. Вечером отдел платит зарплаты из резерва. Переводы с личного счёта добровольные и без возврата.</p>'
+}).join('')+'</div><p class="explain">Ручные поручения идут первыми. Автоподбор учитывает филиал, запас времени, профиль и скорость свободных сотрудников. Подключение занимает 4 минуты или 1 минуту при закреплении. Специалист по ИБ автоматически разгоняет башню в своём секторе. За рабочую заявку тебе начислят 8 XP, после подключения завода — 4 XP. Отдел получит 100 ₽ за обычную заявку или 200 ₽ за многошаговый ремонт. При начале работы ставка резервируется до конца смены. Переводы с личного счёта добровольные и без возврата.</p>'
 }
 function careerView(){
 const c=state.career;
