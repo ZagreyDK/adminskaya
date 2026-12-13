@@ -35,6 +35,7 @@ const assigned=n=>state.career.staff.findIndex(x=>x.job?.n===n);
 const sameRepair=(a,b)=>a&&b&&same(a,b.id,b.who);
 function clearOwner(q){delete q.owner;delete q.order}
 function reserved(q){
+  if(mailBlocked(q.id))return true;
   const j=state.job;
   if(!j)return false;
   return j.n===q.n||sameRepair(q,ticketByNo(j.n))||
@@ -89,7 +90,7 @@ function creditWorker(w,fixed,host){
 function helperStep(q,w,i){
   const cmd=labs[q.id]?.steps[q.step];
   const host=cmd?labTarget(q):scope(q.id,q.who);
-  const label=firstName(i)+' · '+(cmd?commands[cmd][1]:cases[q.id].fix||cases[q.id].title);
+  const label=firstName(i)+' · '+(cmd?commands[cmd][1]:cases[q.id].fix||ticketTitle(q));
   const job={kind:cmd?'op':'wire',cmd,host,n:q.n,who:q.who,id:q.id,label};
   w.job=null;
   processBatch(job,q,w);
@@ -118,7 +119,7 @@ function staffMinute(){
     if(!w.job){
       w.job={n:q.n,left:stepMinutes(q,i),step:q.step};
       changed=true;
-      log(staffList[i][0]+' в работе','№'+q.n+' · '+cases[q.id].title)
+      log(staffList[i][0]+' в работе','№'+q.n+' · '+ticketTitle(q))
     }
     if(!w.worked){
       w.worked=true;changed=true;
@@ -189,7 +190,7 @@ function dispatchDialog(q){
     return chosen||why?'<button disabled class="dispatchChoice '+(chosen?'current':'')+'">'+content+'</button>':btn('give:'+q.n+','+i,content,'dispatchChoice')
   }).join('');
   modal('Кому поручить №'+q.n+'?',
-    '<p class="sub">'+cases[q.id].title+' · от уровня '+requiredLevel(q.id)+'</p>'+options+
+    '<p class="sub">'+ticketTitle(q)+' · от уровня '+requiredLevel(q.id)+'</p>'+options+
     (current===-1?'':btn('give:'+q.n+',-1',ic('users')+'Взять себе','action'))+
     (current!=null?btn('give:'+q.n+',-2',ic('clock')+'Вернуть в автоподбор','action'):'')+
     '<p class="sub">Назначения выполняются по очереди. '+(activeFor(q)>=0?'При передаче текущий этап начнётся заново. ':'')+'Ставка резервируется с первой минуты работы.</p>'+btn('close','Отмена','action'))
@@ -200,7 +201,7 @@ function crewPanel(w,i){
   const active=w.job&&ticketByNo(w.job.n);
   const waiting=pendingFor(i);
   const status=!w.on?'Приостановлено':!canWork(w,i)?'На смену не хватает '+money(staffList[i][4]-available()):active?'В работе':waiting.length?'Начнёт через минуту':w.policy?'Следит за очередью':'Ждёт поручения';
-  const taskLink=(q,live)=>btn('sel:'+q.n,'<span>№'+q.n+' · '+cases[q.id].title+'</span><b>'+(live?remainingMinutes(q,i)+' мин':'В очереди')+'</b>','crewTask');
+  const taskLink=(q,live)=>btn('sel:'+q.n,'<span>№'+q.n+' · '+ticketTitle(q)+'</span><b>'+(live?remainingMinutes(q,i)+' мин':'В очереди')+'</b>','crewTask');
   return '<div class="crewPanel"><div class="crewTitle"><b>Уровень '+level+'</b><span>'+w.xp+(target?' / '+target:'')+' XP</span></div>'+
     '<div class="xp"><i style="width:'+percent+'%"></i></div><small>'+(target?'Дальше · '+crewScopes[level]:'Все виды заявок открыты')+'</small>'+
     '<div class="crewMode">'+crewModes.map((name,k)=>btn('policy:'+i+','+k,name,w.policy===k?'primary':'')).join('')+'</div>'+

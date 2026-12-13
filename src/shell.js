@@ -17,6 +17,8 @@ manualIds.push(id);expertPool.push(id);
 logText[id]=unit+'.service · stopped · запуск после обслуживания не выполнен';
 }
 function stopped(k){return k==='s1'?!lookup(k):!!units[k]&&has(unitFault(k))}
+const mailWait='MAIL не принимает соединения. Повтори после запуска Postfix.';
+const mailBlocked=id=>(id==='mail'||id==='tls')&&stopped('s6');
 function unitMatch(k,s){
 let alias=s.toLowerCase().replace(/\.service$/,'');
 return units[k]?.some((u,i)=>i!==1&&u===alias)
@@ -48,6 +50,7 @@ startJob({kind:'daemon',host:k,id,action,n:state.queue.find(q=>q.id===id)?.n||0,
 function jobPanel(k){
 if(!units[k]||k==='s1')return '';
 const [u,n]=units[k],off=stopped(k);
+if(state.job?.host===k&&state.job.kind==='daemon')return '<div class="device"><div><b>'+n+' · '+u+'</b><small id="unitTime">'+state.job.left+' мин</small></div>'+btn('waitUnit','Дождаться','switch')+'</div>';
 return '<div class="device"><div><b>'+n+' · '+u+'</b><small>'+(off?'inactive (dead)':'active (running)')+'</small></div>'+btn('unit:'+k,off?'Запустить':'Перезапустить','switch')+'</div>'
 }
 function busyText(){
@@ -74,11 +77,11 @@ startJob({kind:'wire',host:k,id,who:q.who,n:q.n,label:stationName(k)+' · '+extr
 }else runOp(id,k);
 return busyText()
 }
-const newCli=()=>({remote:'',cwd:'/home/admin',lines:[],history:[],idx:0,buffer:'',draft:'',side:'guide',follow:null,scroll:null,started:false});
+const newCli=()=>({remote:'',cwd:'/root',lines:[],history:[],idx:0,buffer:'',draft:'',side:'guide',follow:null,scroll:null,started:false});
 let cli=newCli();
 const shellHost=()=>cli.remote||'s0';
 const hostTitle=()=>cli.remote?stationName(cli.remote):'ADMIN-PC';
-const promptText=()=>'admin@'+hostTitle().toLowerCase()+':'+cli.cwd.replace(/^\/home\/admin/,'~')+'$';
+const promptText=()=>'root@'+hostTitle().toLowerCase()+':'+cli.cwd.replace(/^\/root/,'~')+'#';
 function writeLine(text,kind=''){
 if(text===undefined||text===null||text==='')return;
 cli.lines.push({text:String(text),kind});if(cli.lines.length>180)cli.lines.shift();cli.scroll=null
@@ -90,7 +93,7 @@ return allHosts.find(k=>stationName(k).toLowerCase()===h||addr(k)===h)
 const helpDesk={
 help:'help [команда] — справка. Tab дополняет ввод, стрелки ↑ ↓ листают историю, Ctrl+L очищает экран, Ctrl+C прерывает просмотр.',
 hosts:'hosts [текст] — каталог игровых узлов, имён и IP. hosts pc- покажет рабочие места.',
-ssh:'ssh admin@192.0.2.11 — открыть игровую SSH-сессию. Можно использовать имя или IP. Если DNS недоступен, используй IP из hosts. Пароль не нужен. exit возвращает на ADMIN-PC.',
+ssh:'ssh root@192.0.2.11 — открыть игровую SSH-сессию. Можно использовать имя или IP. Если DNS недоступен, используй IP из hosts. Пароль не нужен. exit возвращает на ADMIN-PC.',
 exit:'exit — закончить SSH-сессию.',
 ping:'ping APP-01 или ping 192.0.2.12 — 4 игровых пакета с текущего узла. IP работает, имя нет? Сравни ответ nslookup.',
 nslookup:'nslookup FS-01 — запросить адрес у игрового DNS. Сравни с каталогом hosts.',
@@ -132,20 +135,20 @@ if(cmd==='findmnt')return 'TARGET  SOURCE\n'+disk.filter(x=>x[1]).map(([id,path]
 return 'Filesystem   Size   Used   Avail   Use%   Mounted on\n'+disk.filter(x=>x[1]).map(([id,path,n,u])=>['/dev/'+id,n+'G',u+'G',+(n-u).toFixed(1)+'G',Math.ceil(u/n*100)+'%',path].map((x,i)=>x.padEnd(i===0?13:7)).join('')).join('\n')
 }
 function cleanPath(path){
-let parts=[],p=path.replace(/^~(?=\/|$)/,'/home/admin');
+let parts=[],p=path.replace(/^~(?=\/|$)/,'/root');
 for(let token of (p.startsWith('/')?p:cli.cwd+'/'+p).split('/')){if(!token||token==='.')continue;if(token==='..')parts.pop();else parts.push(token)}
 return '/'+parts.join('/')
 }
 function cliLogs(k,unit){
 const heading='Д'+state.day+' '+clock(state.min)+'  '+hostTitle()+'  ';
-if(!cli.remote)return [clock(state.min)+'  ADMIN-PC · игровая консоль запущена',...state.history.slice(0,20).reverse().map(e=>e.time+'  '+e.title)].join('\n');if(unit&&unit.replace(/\.service$/,'')==='sshd')return heading+'sshd · игровая сессия admin открыта';
+if(!cli.remote)return [clock(state.min)+'  ADMIN-PC · игровая консоль запущена',...state.history.slice(0,20).reverse().map(e=>e.time+'  '+e.title)].join('\n');if(unit&&unit.replace(/\.service$/,'')==='sshd')return heading+'sshd · игровая сессия root открыта';
 if(unit&&!unitMatch(k,unit))return 'Неизвестная служба на '+hostTitle()+'. Проверь systemctl list-units.';
 let out=hostLog(k);
 if(unit&&units[k])out=out.split('\n').filter(t=>!t.includes('sshd')&&!t.includes('Системный журнал подключён')&&!t.includes('Загрузка конфигурации')).join('\n');if(units[k])out+='\n'+heading+units[k][0]+'.service · '+(stopped(k)?'inactive (dead)':'active (running)');
 return out
 }
 function vtree(k){
-let log=cliLogs(k),tree=new Map([['/',null],['/home',null],['/home/admin',null],['/var',null],['/var/log',null],['/etc',null],['/var/log/syslog',log],['/var/log/messages',log],['/etc/hostname',hostTitle()],['/etc/resolv.conf','search office.test\nnameserver '+addr('s1')],['/etc/hosts','127.0.0.1 localhost\n'+(cli.remote?addr(k):'192.0.2.5')+' '+hostTitle()],['/home/admin/README','help — справка · hosts — узлы · ops — обслуживание · tickets — заявки']]);
+let log=cliLogs(k),tree=new Map([['/',null],['/home',null],['/root',null],['/var',null],['/var/log',null],['/etc',null],['/var/log/syslog',log],['/var/log/messages',log],['/etc/hostname',hostTitle()],['/etc/resolv.conf','search office.test\nnameserver '+addr('s1')],['/etc/hosts','127.0.0.1 localhost\n'+(cli.remote?addr(k):'192.0.2.5')+' '+hostTitle()],['/root/README','help — справка · hosts — узлы · ops — обслуживание · tickets — заявки']]);
 if(units[k])tree.set('/var/log/'+units[k][0]+'.log',log);
 for(let [,m] of mountData(k))if(m){let z='';for(let part of m.split('/').filter(Boolean)){z+='/'+part;tree.set(z,null)}}
 return tree
@@ -164,6 +167,7 @@ if(ssh||action==='list-units')return 'Для SSH доступен только �
 return serviceJob(k,action)
 }
 function clue(q){
+if(mailBlocked(q?.id))return mailWait;
 if(!q)return 'Заявка не найдена. Набери tickets.';
 const id=q.id,extra=labs[id];
 if(id==='restorefile'&&cli.remote==='s7')return 'Верни вчерашнюю копию за 16:40 в отдельную папку на FS-01.\nrun recoverfile\nwait';
@@ -171,7 +175,7 @@ if(id==='camera')return cases[id].hint+" Открой карточку заяв�
 let k=extra?labTarget(q):scope(id,q.who);
 let action=extra?'run '+extra.steps[q.step]:['share','dns'].includes(id)||id.startsWith('offline')?'systemctl start '+units[k][0]:Object.hasOwn(extraOps,id)?'run '+id:'';
 const physical=!action||disconnected(k)||!canRun(k).some(x=>x[0]===action.slice(4))&&action.startsWith('run');
-return cases[id].hint+'\n'+(physical?'Проверь рабочее место или порт на карте сети.':(cli.remote===k?'':'ssh admin@'+addr(k)+'  ·  '+stationName(k)+'\n')+'journalctl -n 10\n'+action+'\nwait')
+return cases[id].hint+'\n'+(physical?'Проверь рабочее место или порт на карте сети.':(cli.remote===k?'':'ssh root@'+addr(k)+'  ·  '+stationName(k)+'\n')+'journalctl -n 10\n'+action+'\nwait')
 }
 function queryLog(k,cmd,args){
 let unit='',limit=cmd==='tail'?10:0,file,follow=false;
@@ -194,7 +198,7 @@ if(follow&&(!unit||unitMatch(k,unit))){cli.follow={k,unit,last:cliLogs(k,unit).s
 return txt.split('\n').slice(-limit).join('\n')
 }
 function followEvents(){
-if(cli.remote&&disconnected(cli.remote)){writeLine('Связь с '+hostTitle()+' потеряна. Проверь доступность узла.','warnout');cli.remote='';cli.follow=null;cli.cwd='/home/admin'}
+if(cli.remote&&disconnected(cli.remote)){writeLine('Связь с '+hostTitle()+' потеряна. Проверь доступность узла.','warnout');cli.remote='';cli.follow=null;cli.cwd='/root'}
 if(!cli.follow)return;
 const f=cli.follow,rows=cliLogs(f.k,f.unit).split('\n');
 for(const row of rows)if(row&&(!f.filter||(f.fold?row.toLowerCase():row).includes(f.filter))&&!f.last.includes(row)&&!row.includes('.service · active (running)'))writeLine(row,'reply');
@@ -210,7 +214,7 @@ if(['help','?','man'].includes(cmd))return shellHelp(arg);
 if(args.includes('--help'))return shellHelp(cmd);
 if(cmd==='clear'||cmd==='cls'){cli.lines=[];return ''}
 if(cmd==='history')return cli.history.map((x,i)=>(i+1)+'  '+x).join('\n');
-if(cmd==='whoami')return 'admin';
+if(cmd==='whoami')return 'root';
 if(cmd==='hostname')return arg==='-i'?(cli.remote?addr(k):'192.0.2.5'):hostTitle()+(arg==='-f'?'.office.test':'');
 if(cmd==='date')return 'День '+state.day+' · '+clock(state.min);
 if(cmd==='uptime')return clock(state.min)+'  ·  с начала смены '+state.min+' мин';
@@ -223,15 +227,15 @@ if(cmd==='ssh'){
 if(!arg||args.length!==1)return shellHelp('ssh');
 const target=arg.split('@').at(-1),node=nodeId(target);
 if(!node)return 'Нет такого узла в office.test. Список игровых адресов — hosts.';
-if(arg.includes('@')&&arg!=='admin@'+target)return 'В этой игре доступен только пользователь admin.';
+if(arg.includes('@')&&arg!=='root@'+target)return 'В этой игре доступен только пользователь root.';
 if(addr(node)!==target&&lookup(node)!==addr(node))return 'SSH · имя не разрешилось в ожидаемый адрес. Сравни nslookup '+stationName(node)+' и hosts '+stationName(node)+'. Подключись по IP.';
 if(disconnected(node))return 'SSH · узел не отвечает. Проверь связь и питание на карте.';
-cli.remote=node;cli.cwd='/home/admin';cli.follow=null;recordHost(node,'sshd · вход admin · консоль ИТ');save();
-return 'SSH · admin@'+stationName(node)+' ('+addr(node)+') · соединение установлено.\n'+(dropping(node)?'Наблюдаются потери пакетов.\n':'')+'systemctl status  ·  journalctl  ·  ops  ·  exit'
+cli.remote=node;cli.cwd='/root';cli.follow=null;recordHost(node,'sshd · вход root · консоль ИТ');save();
+return 'SSH · root@'+stationName(node)+' ('+addr(node)+') · соединение установлено.\n'+(dropping(node)?'Наблюдаются потери пакетов.\n':'')+'systemctl status  ·  journalctl  ·  ops  ·  exit'
 }
 if(['exit','logout','disconnect'].includes(cmd)){
 if(!cli.remote)return 'Ты уже на ADMIN-PC.';
-const name=hostTitle();cli.remote='';cli.cwd='/home/admin';cli.follow=null;return 'Сеанс '+name+' завершён.'
+const name=hostTitle();cli.remote='';cli.cwd='/root';cli.follow=null;return 'Сеанс '+name+' завершён.'
 }
 if(['ping','nslookup','dig','path','traceroute','tracert'].includes(cmd)){
 const dest=args.filter(a=>!a.startsWith('-')&&!a.startsWith('+')).at(-1),z=nodeId(dest);
@@ -259,12 +263,12 @@ if(!cli.remote)return 'Подключись к узлу через SSH. Набе
 return canRun(k).map(([id,name])=>('run '+id).padEnd(19)+name).join('\n')||'На этом узле нет операций обслуживания. Осмотри его на карте.'
 }
 if(cmd==='run'&&args.length!==1)return shellHelp('run');if(cmd==='run')return cli.remote?maint(k,arg):'Сначала открой SSH-сессию. Набери help ssh.';
-if(cmd==='tickets')return state.queue.map(q=>(q===open()?'* ':'  ')+'№'+q.n+'  '+pc(q.who)+'  '+cases[q.id].title).join('\n')||'Очередь пуста.';
+if(cmd==='tickets')return state.queue.map(q=>(q===open()?'* ':'  ')+'№'+q.n+'  '+pc(q.who)+'  '+ticketTitle(q)).join('\n')||'Очередь пуста.';
 if(cmd==='ticket'||cmd==='hint'){
 const q=arg?state.queue.find(x=>x.n===Number(arg.replace(/^[№#]/,''))):open();
 if(cmd==='hint')return clue(q);
 if(!q)return 'Нет такой открытой заявки. Набери tickets.';
-state.sel=q.n;save();return '№'+q.n+' · '+cases[q.id].title+'\n'+people[q.who].name+' · '+pc(q.who)+'\n'+messageOf(q)
+state.sel=q.n;save();return '№'+q.n+' · '+ticketTitle(q)+'\n'+people[q.who].name+' · '+pc(q.who)+'\n'+messageOf(q)
 }
 if(cmd==='status')return busyText();
 if(cmd==='wait'||cmd==='next'){

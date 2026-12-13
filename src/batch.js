@@ -14,6 +14,10 @@ return ok
 }
 function processBatch(j,base,worker=null){
 const s=state,done=[],progressed=[];
+if(mailBlocked(base?.id)){
+  if(!worker){update();outcome('Отправка отложена',mailWait,'Заявка остаётся открытой.',false)}
+  return true
+}
 const restarted=j.kind==='daemon'||(j.kind==='op'&&restartStep[j.host]===j.cmd);
 const serviceID=restarted?unitFault(j.host):null;
 for(const q of s.queue){
@@ -41,8 +45,14 @@ update();outcome('Операция выполнена',j.label,more,true);return
 }
 const first=done.includes(base)?base:done[0],name=people[first.who].name,n=done.length;
 s.queue=s.queue.filter(q=>!done.includes(q));s.solved+=n;s.total+=n;
+if(done.some(q=>q.id==='offlines6')){
+  for(const q of s.queue)if(q.id==='mail'||q.id==='tls'){
+    q.changed=clock(s.min);
+    recordHost('s6','№'+q.n+' · повторная попытка после запуска Postfix')
+  }
+}
 if(!open())s.sel=s.queue[0]?.n||0;
-const hot=s.stress>=75;changeStress(-8*n);
+const hot=s.stress>=75;changeStress(-workRelief(n,!!worker));
 releaseStaff();
 if(worker){creditWorker(worker,done,host);return true}
 const title=n===1?'Заявка №'+first.n+' закрыта':n===2?'Две заявки одним махом!':'Закрыто заявок — '+n;
@@ -66,6 +76,6 @@ if(state.queue.filter(q=>q.id===base.id).length>=3)return false;
 const i=pick(people.map((_,x)=>x).filter(x=>!state.away.includes(x)&&!state.queue.some(q=>q.who===x)));
 if(i===undefined)return false;
 const q={...base,n:++state.num,who:i,day:state.day,time:clock(state.min),age:0,wrong:[],asked:false,checked:false,reminder:null,slot:Math.floor(Math.random()*3)};
-clearOwner(q);writeStory(q);state.queue.push(q);log('№'+q.n+' · '+cases[q.id].title,people[i].name+' — '+messageOf(q),'new');
+delete q.limit;delete q.overdue;q.limit=deadline(q);clearOwner(q);writeStory(q);state.queue.push(q);log('№'+q.n+' · '+ticketTitle(q),people[i].name+' — '+messageOf(q),'new');
 tell('Новая заявка · '+people[i].name);return true
 }

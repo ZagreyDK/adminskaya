@@ -428,3 +428,27 @@ nav button em.tdPing{display:inline-block;background:#ff655c;color:#211832;font-
 .tdBottom small{margin-top:3px}
 @media(max-width:1000px){.tdGrid{grid-template-columns:minmax(0,1fr) 290px;gap:14px}.tdHead span{display:none}.tdTools{padding:10px;gap:6px;flex-wrap:wrap}.tdSkill,.tdToggle{font-size:12px;padding:7px}.tdHead{padding:10px}.tdTop{gap:10px}.tdHealth meter{width:60px}}
 @media(max-width:759px){.tdGrid{display:block}.tdSide{margin-top:10px}.tdTop h2{font-size:18px}.tdTop b,.tdHealth{font-size:13px}.tdTop{gap:8px 12px}.tdTop .improve{margin-left:auto}.tdPad,.tdPad:hover{min-width:28px}.tdHead{gap:5px}.tdHead b{font-size:14px}.tdHead small,.tdGo{font-size:11px}.tdGo{padding:7px;gap:3px}.tdToggle{margin-left:0}.tdTools button{flex:auto;justify-content:center}.tdBottom{padding:12px}.tdNews{font-size:12px}}
+/* Shift pressure and system research */
+.opsSummary{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;padding:16px;gap:14px}
+.opsSummary small,.opsSummary b{display:block}
+.opsSummary small,.labList small{color:#64617d;font-size:13px}
+.timeLeft{display:inline-block;font-size:13px;color:#49426b;background:#efedff;border-radius:6px;padding:4px 8px;margin:6px 0}
+.timeLeft.urgent{background:#ffdfdc;color:#972d35}
+.routes{background:#161531;display:flex;align-items:center;justify-content:flex-end;gap:18px;padding:7px 17px;color:#d0ccff;font-size:13px}
+.routes b{margin-right:auto;font-weight:500}
+.routes span{color:#57deff}
+.routes span+span{color:#ffb75c}
+.routes span:before{content:'◆';margin-right:5px;font-size:11px}
+.labList>div{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #dedbe8;font-size:13px}
+.labList small{display:block}
+.labList meter{width:55%;margin-right:4px}
+.labList .improve,.labOpen,.labOpen:hover{color:#fff;background:#6244cb}
+.labList button:disabled{opacity:.55}
+.tdBox .sprint{background:#ffe5a0;color:#422e15;border-color:#bc8d46;font-weight:600}
+.tdDrone,.tdDrone:hover,.tdDrone:active{display:block;position:absolute;left:49%;top:50%;transform:translate(-50%,-50%);background:transparent;padding:0;box-shadow:none;border:0;border-radius:0;color:#ffec96;width:13%;max-width:80px;text-align:center;filter:drop-shadow(0 3px 1px #171334)}
+.tdDrone i{display:block;width:46px;max-width:100%;height:23px;margin:auto;background:linear-gradient(#ffdd78 0 42%,#c06d21 43% 70%,#ffe8bf 71%);clip-path:polygon(0 0,28% 0,28% 11%,17% 11%,17% 27%,30% 27%,30% 16%,70% 16%,70% 27%,83% 27%,83% 11%,72% 11%,72% 0,100% 0,100% 11%,92% 11%,92% 53%,75% 53%,75% 80%,63% 80%,63% 100%,37% 100%,37% 80%,25% 80%,25% 53%,8% 53%,8% 11%,0 11%)}
+.tdDrone b{background:#342556;font-size:12px;padding:1px 5px;border-radius:5px;line-height:1.2}
+.tdDrone:hover{filter:drop-shadow(0 0 6px gold)}
+@media(max-width:600px){.routes{gap:7px;font-size:11px;padding:6px}.tdDrone i{height:13px;width:28px}.tdDrone b{font-size:10px}.tdDrone{line-height:11px}.labList>div{grid-template-columns:1fr auto}.labList>div>svg{display:none}.opsSummary>div{width:45%}}
+
+.pcrow .unit small{white-space:normal;overflow-wrap:anywhere;line-height:1.2}.pcrow .unit{min-width:0}.card b,.person b{overflow-wrap:anywhere}

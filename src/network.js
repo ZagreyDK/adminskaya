@@ -56,7 +56,7 @@ const pending=state.job&&state.job.id===id&&same({id,who:i},state.job.id,state.j
 return '<div class="device "><div><b>'+label+'</b><small>'+(q?description:normal)+'</small></div>'+(word?(pending?'<small>В работе</small>':btn('wire:'+id+'-'+i,word,'switch',word+' · '+duration(id)+' мин')):'')+'</div>'
 }
 function related(qs){
-return qs.map(q=>btn('sel:'+q.n,ic('tickets',15)+'№'+q.n+' · '+cases[q.id].title,'link')).join('')
+return qs.map(q=>btn('sel:'+q.n,ic('tickets',15)+'№'+q.n+' · '+ticketTitle(q),'link')).join('')
 }
 function pcPanel(i){
 const p=people[i],d=deptOf(i),l=loopIn(d);
@@ -114,6 +114,7 @@ return '<div class="mapdesk"><section class="frame topology"><div class="listCap
 '<div class="finder"><label for="host">Открыть любой ПК</label><select id="host"><option value="">Выбери сотрудника</option>'+people.map((p,i)=>'<option value="p'+i+'">'+pc(i)+' · '+p.name+'</option>').join('')+'</select></div></section><aside id="inspect" class="frame">'+inspect+'</aside></div>'
 }
 function requestWire(id,i){
+if(mailBlocked(id))return tell(mailWait);
 if(state.job)return tell('Сначала заверши текущую работу кнопкой «Дальше»');
 const q=fault(id,i),[name,on,off]=controls[id],act=q?on:off;
 if(!act)return;
@@ -122,6 +123,15 @@ modal(node+' · '+name,'<p>'+act+' · '+duration(id)+' мин</p><p class="sub">
 }
 function networkAction(a,arg){
 if(a==='node')locate(arg);
+if(a==='waitUnit'){
+  while(state.job?.kind==='daemon'&&state.min<540&&!state.burst&&!dlg.open)jump();
+  return
+}
+if(a==='unit'&&units[arg]){
+  if(state.min>=540)return tell('Смена завершена');
+  const msg=serviceJob(arg,stopped(arg)?'start':'restart');
+  tell(msg.split('\n')[0])
+}
 if(a==='legacy'){
 const q=state.queue.find(x=>x.id===arg);
 if(q)requestWire(arg,q.who);else tell('Нет подходящих объектов для этой операции')

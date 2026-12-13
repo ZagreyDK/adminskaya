@@ -45,6 +45,7 @@ return '<details class="operations"><summary>Обслуживание · '+list.
 }
 function opTime(id){if(id==='recoverfile')return 14-skill(2)+(state.stress>=75?5:0);return (['archive','restore','deploy','install','spare','consistency'].includes(id)?9:4)-skill(2)+(state.stress>=75?5:0)}
 function runOp(id,host=focus){
+if(host==='s6'&&stopped(host))return tell(mailWait);
 if(state.job)return tell('Сначала заверши текущую работу');
 if(id==='recoverfile'&&host==='s7'){
 const q=state.queue.find(x=>x.id==='restorefile');

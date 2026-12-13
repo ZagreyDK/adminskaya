@@ -1,5 +1,5 @@
 function newCareer(){
-return {level:1,xp:0,points:0,cash:0,fund:900,teamBonus:0,topUp:0,daily:0,bonus:0,paid:0,slip:null,skills:[0,0,0,0,0,0],items:[],staff:[],delegated:0,groups:0}
+return {trust:70,level:1,xp:0,points:0,cash:0,fund:900,teamBonus:0,topUp:0,daily:0,bonus:0,paid:0,slip:null,skills:[0,0,0,0,0,0],items:[],staff:[],delegated:0,groups:0}
 }
 const money=n=>n.toLocaleString('ru-RU')+' ₽';
 const rank=n=>['Стажёр','Младший администратор','Системный администратор','Инженер инфраструктуры','Ведущий инженер','Архитектор ИТ'][[2,4,7,11,16,Infinity].findIndex(x=>n<x)];
@@ -26,7 +26,7 @@ const items=[
 ['Наушники',3900,'Очередь добавляет на 15% меньше стресса.','music'],
 ['Резервный SSD',5800,'Ремонт через переключатели на карте и управление службами на 1 мин быстрее.','server']
 ];
-const staffList=[['Коля Соколов',1,2,1400,350],['Вера Жукова',5,4,3400,550]];
+const staffList=[['Коля Перезагрузкин',1,2,1400,350],['Вера Бэкапова',5,4,3400,550]];
 const routines=['cycle','printer','queue','keys','mouse','quiet','monitor','lan',...deskIds];
 const staffBill=()=>state.career.staff.reduce((t,x,i)=>t+(x.worked?staffList[i][4]:0),0);
 function available(){
@@ -72,7 +72,7 @@ if(c.paid===state.day)return c.slip;
 const base=basePay(),bill=staffBill(),net=base+c.bonus;
 const report=defense.settle();
 const fund=available();
-c.slip={day:state.day,base,bill,bonus:c.bonus,net,team:c.delegated,xp:c.daily,groups:c.groups,
+c.slip={trust:trustScore(),day:state.day,base,bill,bonus:c.bonus,net,team:c.delegated,xp:c.daily,groups:c.groups,
  opening:c.fund-c.topUp-(report?.income||0)+(report?.spent||0),defense:report,topUp:c.topUp,teamBonus:c.teamBonus,fund,
  helpers:c.staff.map(w=>({xp:w.todayXP,level:crewLevel(w),closed:w.closed}))};
 c.paid=state.day;c.cash+=net;c.fund=fund;
@@ -83,7 +83,7 @@ function receipt(){
 let x=payroll();
 if(x.fund!=null)return '<div class="payslip"><b>Тебе начислено +'+money(x.net)+'</b><small>Оклад '+money(x.base)+' · личная премия +'+money(x.bonus)+'</small><small>Опыт +'+x.xp+' XP · общих ремонтов '+x.groups+'</small></div>'+
 '<div class="payslip teamSlip"><b>Бюджет отдела · '+money(x.fund)+'</b><small>На начало дня '+money(x.opening)+(x.topUp?' · пополнение +'+money(x.topUp):'')+'</small><small>Команда закрыла заявок · '+x.team+' · премии +'+money(x.teamBonus)+' · зарплаты −'+money(x.bill)+'</small>'+
-defense.receipt(x)+(x.helpers||[]).map((w,i)=>'<small><b>'+firstName(i)+' · ур. '+w.level+'</b> · +'+w.xp+' XP · закрыто '+w.closed+'</small>').join('')+'</div>';
+defense.receipt(x)+(x.trust?'<small>Доверие · '+x.trust.old+'% → '+x.trust.value+'% · просрочено '+x.trust.late+' · завтра '+money(workGrant())+'</small>':'')+(x.helpers||[]).map((w,i)=>'<small><b>'+firstName(i)+' · ур. '+w.level+'</b> · +'+w.xp+' XP · закрыто '+w.closed+'</small>').join('')+'</div>';
 return '<div class="payslip"><b>На счёт поступило +'+money(x.net)+'</b><small>Оклад '+money(x.base)+' · премия '+money(x.bonus)+' · команда '+(x.bill?'−':'')+money(x.bill)+'</small><small>Опыт +'+x.xp+' XP · общих ремонтов '+x.groups+' · делегировано '+x.team+'</small></div>'
 }
 function nextPayroll(){
@@ -122,7 +122,7 @@ const rows=[['На начало дня',money(c.fund-c.topUp-security)],['Обо
 return '<section class="frame fund">'+
 '<div class="ledger"><div class="balance"><small>Бюджет отдела</small><h2>'+money(free)+'</h2><small>Свободно</small></div>'+
 rows.map(([t,v])=>'<div><small>'+t+'</small><b>'+v+'</b></div>').join('')+'</div>'+
-'<div class="fundActions"><span>'+(low?'На ставку не хватает денег. Новые задачи возьмут те, чья смена оплачена.':'На старте 900 ₽, каждое утро ещё 1 000 ₽. Остаток переходит на завтра.')+'</span>'+
+'<div class="fundActions"><span>'+(low?'На ставку не хватает денег. Новые задачи возьмут те, чья смена оплачена.':'На старте 900 ₽. Утром отдел получает от 750 до 1 500 ₽ по уровню доверия.')+'</span>'+
 (sum?btn('refill:'+sum,'Из личных средств +'+money(sum),'improve'):free<900?'<small>Пополнить можно после личной выплаты</small>':'')+'</div></section>'
 }
 function staffView(){
@@ -138,7 +138,7 @@ i>c.staff.length?'<small>Сначала найми первого помощни
 }
 function careerView(){
 const c=state.career;
-return profile()+'<div class="careerTabs">'+Object.entries({skills:'Навыки',shop:'Рабочее место',staff:'Команда'}).map(([k,t])=>btn('pane:'+k,t,careerPane===k?'primary':'')).join('')+'</div>'+
+return profile()+trustUI()+'<div class="careerTabs">'+Object.entries({skills:'Навыки',shop:'Рабочее место',staff:'Команда'}).map(([k,t])=>btn('pane:'+k,t,careerPane===k?'primary':'')).join('')+'</div>'+
 (careerPane==='skills'?skillTiles():careerPane==='shop'?itemShelf():staffView())+
 '<section class="frame payroll"><b>Смена '+state.day+' · +'+c.daily+' XP</b><div>Оклад '+money(basePay())+' + личная премия '+money(c.bonus)+' · отделу доступно '+money(available())+'</div><small>За личную заявку полагается 20 XP и 100 ₽, за многошаговую — от 40 XP и 200 ₽. На каждой новой ступени оклад растёт на 100 ₽. До уровня 19 включительно получаешь по одному очку. За исправление собственных ошибок премия и опыт не начисляются.</small>'+(c.slip?'<small>Последняя выплата · день '+c.slip.day+' · '+money(c.slip.net)+'</small>':'')+'</section>'
 }

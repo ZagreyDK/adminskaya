@@ -1,10 +1,10 @@
 const shellGuide=[
-['help','Краткая справка'],['hosts','Имена и адреса узлов'],['tickets','Открытые заявки'],['ticket 2','Выбрать заявку №2'],['ping APP-01','Проверить связь по имени'],['ping 192.0.2.12','Сравнить с пингом по IP'],['nslookup FS-01','Запросить запись DNS'],['ssh admin@192.0.2.11','Пример входа по IP'],['help ssh','Как подключаться'],['hint','Подсказка к выбранной заявке']
+['help','Краткая справка'],['hosts','Имена и адреса узлов'],['tickets','Открытые заявки'],['ticket 2','Выбрать заявку №2'],['ping APP-01','Проверить связь по имени'],['ping 192.0.2.12','Сравнить с пингом по IP'],['nslookup FS-01','Запросить запись DNS'],['ssh root@192.0.2.11','Пример входа по IP'],['help ssh','Как подключаться'],['hint','Подсказка к выбранной заявке']
 ];
 function sideExamples(){
 const k=shellHost(),service=units[k]?.[0];
-if(cli.side==='hosts')return allHosts.map(z=>['ssh admin@'+addr(z),stationName(z)+' · '+(z[0]==='p'?people[+z.slice(1)].name:z[0]==='d'?depts[+z.slice(1)]:nodes[+z.slice(1)][1])]);
-if(cli.side==='tickets')return state.queue.map(q=>['ticket '+q.n,cases[q.id].title]);
+if(cli.side==='hosts')return allHosts.map(z=>['ssh root@'+addr(z),stationName(z)+' · '+(z[0]==='p'?people[+z.slice(1)].name:z[0]==='d'?depts[+z.slice(1)]:nodes[+z.slice(1)][1])]);
+if(cli.side==='tickets')return state.queue.map(q=>['ticket '+q.n,ticketTitle(q)]);
 if(cli.side==='ops')return canRun(k).map(([id,n])=>['run '+id,n]);
 return !cli.remote?shellGuide:[['systemctl list-units','Список служб'],['journalctl -n 10','Последние события'],...(service?[
 ['systemctl status '+service,'Состояние службы'],['journalctl -u '+service,'События службы'],['systemctl restart '+service,'Перезапустить службу']]:[]),['df -h','Занятое место'],['lsblk','Диски и точки монтирования'],['ops','Команды обслуживания'],['wait','Дождаться завершения'],['exit','Вернуться на ADMIN-PC'],['help','Все команды'],['hint','Подсказка по заявке']]
@@ -15,7 +15,7 @@ const groups={guide:'Команды',hosts:'Узлы',tickets:'Заявки',...
 if(!groups[cli.side]){cli.side='guide';return consoleView()}
 return '<section class="consoleLayout"><div class="frame consoleBox"><div class="cliBar"><b>'+ic('terminal',19)+hostTitle()+'</b><span>'+(remote?'SSH · '+addr(remote):'Локальная консоль')+'</span>'+(cli.follow?btn('unfollow','Прервать','clean'):btn('wipe','Очистить','clean'))+'</div><div id="transcript" tabindex="0" role="log" aria-label="Вывод терминала"></div><form id="cmdform" autocomplete="off"><span id="prompt"></span><input aria-label="Команда" id="cmdline" maxlength="256" placeholder="Введи команду" autocapitalize="off" spellcheck="false" autocomplete="off"><button type="submit" title="Выполнить (Enter)" aria-label="Выполнить">↵</button></form><div id="complete"></div><div class="cliFoot"><span>Tab · дополнить</span><span>↑ ↓ · история</span><span>Ctrl+C · прервать</span></div></div>'+
 '<section class="frame manual"><div class="listCap"><h2>Шпаргалка</h2>'+ic('bulb')+'</div><div class="cliTabs">'+Object.entries(groups).map(([k,t])=>btn('section:'+k,t,cli.side===k?'hot':'')).join('')+'</div><p class="sub">Нажми на пример, чтобы вставить его. Enter выполняет команду.</p><div id="samples">'+(examples.length?examples.map(([cmd,txt],i)=>btn('insert:'+i,'<code>'+cmd+'</code><small>'+txt+'</small>','sample')).join(''):'<p class="sub">Нет доступных записей.</p>')+'</div></section></section>'+
-'<div class="ticketLine">'+(q?btn('sel:'+q.n,ic('tickets',16)+'№'+q.n+' · '+cases[q.id].title,'link')+btn('clue',ic('bulb',15)+'Подсказка','link'):'Очередь пуста')+btn('catalog','＋ Учебная заявка','catalog')+'</div>'
+'<div class="ticketLine">'+(q?btn('sel:'+q.n,ic('tickets',16)+'№'+q.n+' · '+ticketTitle(q),'link')+btn('clue',ic('bulb',15)+'Подсказка','link'):'Очередь пуста')+btn('catalog','＋ Учебная заявка','catalog')+'</div>'
 }
 function focusInput(){
 if(!dlg.open&&tab==='terminal')$('#cmdline')?.focus({preventScroll:true})
@@ -24,7 +24,7 @@ function cmdOptions(){
 const k=shellHost(),words=[...Object.keys(helpDesk),'ticket','next','status','clear','hostname','whoami','date','uptime','cd','ls','pwd','service','systemctl list-units','ip a','ip route','df -h','ls /var/log','cat /var/log/syslog','journalctl -n 10','journalctl -f'];
 for(const u of Object.keys(helpDesk))words.push('help '+u);
 for(const z of allHosts){
-for(const c of ['ssh admin@','ssh ','ping ','nslookup ','path '])words.push(c+stationName(z),c+addr(z))
+for(const c of ['ssh root@','ssh ','ping ','nslookup ','path '])words.push(c+stationName(z),c+addr(z))
 }
 if(cli.remote){
 const unit=units[k]?.[0];
@@ -51,7 +51,7 @@ inp.value=x;cli.draft=x;focusInput();inp.setSelectionRange(x.length,x.length);su
 function mountShell(){
 const log=$('#transcript'),inp=$('#cmdline');
 if(!inp)return;
-if(!cli.started){cli.started=true;writeLine('АДМИНСКАЯ  /  office.test  /  v0.8','echo');writeLine('Учебная консоль · все машины и данные вымышлены.\n\nНачни с hosts или выбери узел в шпаргалке.\nhelp ssh — как подключиться к серверу.\nhelp — список команд. Пароли здесь не нужны.','dim')}
+if(!cli.started){cli.started=true;writeLine('АДМИНСКАЯ  /  office.test  /  v0.9','echo');writeLine('Учебная консоль · все машины и данные вымышлены.\n\nНачни с hosts или выбери узел в шпаргалке.\nhelp ssh — как подключиться к серверу.\nhelp — список команд. Пароли здесь не нужны.','dim')}
 for(const line of cli.lines){const pre=document.createElement('pre');pre.textContent=line.text;pre.className=line.kind;log.appendChild(pre)}
 log.scrollTop=cli.scroll??log.scrollHeight;
 log.onscroll=()=>{if(log.isConnected)cli.scroll=log.scrollHeight-log.scrollTop-log.clientHeight<10?null:log.scrollTop};
@@ -83,5 +83,5 @@ if(a==='wipe'){cli.lines=[];render();focusInput()}
 if(a==='section'){cli.side=arg;render();focusInput()}
 if(a==='insert')fillCmd(sideExamples()[+arg][0]);
 if(a==='clue'){fillCmd('hint');submitCli()}
-if(a==='shellnode'){tab='terminal';cli.side='guide';render();window.scrollTo(0,0);fillCmd('ssh admin@'+addr(focus))}
+if(a==='shellnode'){tab='terminal';cli.side='guide';render();window.scrollTo(0,0);fillCmd('ssh root@'+addr(focus))}
 }

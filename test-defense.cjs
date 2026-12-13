@@ -38,7 +38,7 @@ async function test(channel){
   await click('execute:recoverfile');await click('skip');
   await check('!state.queue.length&&state.solved===1&&state.career.bonus===200&&hostLog("s3").includes("оригинал сохранён")');
   await click('close');
-  await ev(`addTicket('restorefile',5);open().step=1;executeLine('ssh admin@BACKUP');executeLine('run recoverfile');executeLine('wait')`);
+  await ev(`addTicket('restorefile',5);open().step=1;executeLine('ssh root@BACKUP');executeLine('run recoverfile');executeLine('wait')`);
   await check('state.solved===2&&state.career.bonus===400');
   await ev(`(()=>{
     const ok=(b,msg)=>{if(!b)throw Error(msg)};

@@ -34,6 +34,10 @@ function evidence(key){
 let rows=[];
 for(const q of state.queue){
 let t=q.changed||q.time;
+if(mailBlocked(q.id)){
+  if(key==='p'+q.who)rows.push(clock(state.min)+'  Клиент · MAIL · соединение отклонено, письмо осталось в исходящих');
+  continue
+}
 if(labs[q.id]){
 if(key==='s7'&&q.id==='restorefile')rows.push(t+'  FS-01 · Смета.xlsx · вчера 16:40 · проверенная копия · доступно восстановление отдельных файлов');
 if(key==='p'+q.who&&clientLog[q.id])rows.push(q.time+'  '+clientLog[q.id]);

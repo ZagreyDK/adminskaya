@@ -1,10 +1,11 @@
 const defense=(()=>{
-const pads=[[208,166],[77,112],[254,252],[398,155],[430,233],[570,208],[205,333],[574,315],[392,67],[696,78]];
-const path=[[38,200],[132,200],[132,94],[318,94],[318,306],[502,306],[502,130],[637,130],[637,232],[728,232]];
+const pads=[[193,148],[53,83],[193,252],[376,91],[376,309],[553,200],[285,200],[466,200],[551,35],[551,359]];
+const path=[[38,200],[111,200],[111,84],[283,84],[283,132],[466,132],[466,84],[641,84],[641,200],[728,200]];
 const distances=[0],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 for(let i=1;i<path.length;i++)distances.push(distances[i-1]+dist(path[i],path[i-1]));
 const length=distances.at(-1);
-function point(pos){
+function point(pos,lane=0){
+  if(lane){const [x,y]=point(pos);return [x,400-y]}
   for(let i=1;i<path.length;i++)if(pos<=distances[i]){
     const f=Math.max(0,(pos-distances[i-1])/(distances[i]-distances[i-1]));
     return path[i-1].map((v,n)=>v+(path[i][n]-v)*f)
@@ -30,9 +31,12 @@ const baseTower=(kind,paid)=>({kind,paid,level:1,branch:-1,cd:0});
 const cost=t=>[0,400,800,1500,3000][t.level];
 const sale=t=>Math.floor(t.paid*7/10);
 const support=t=>t.kind===3||t.kind===4;
-const radius=t=>towers[t.kind][2]+(t.level-1)*6+(support(t)&&t.branch===1?52:0);
-const boost=t=>[0,25,32,40,50,60][t.level]+(t.branch===0?18:0);
-const power=t=>Math.round([0,10,18,32,55,100][t.level]*[1,.9,2,0,0,2.4][t.kind]*(t.branch===0?1.55:1));
+const rank=t=>d().systems[t.kind].rank;
+const hot=t=>d().wave?.over>0&&d().slots[d().wave.pad]===t;
+const splash=t=>76+rank(t)*14;
+const radius=t=>(hot(t)?42:0)+(t.kind===3?rank(t)*16:0)+towers[t.kind][2]+(t.level-1)*6+(support(t)&&t.branch===1?52:0);
+const boost=t=>(hot(t)?18:0)+(t.kind===4?8*rank(t):0)+[0,25,32,40,50,60][t.level]+(t.branch===0?18:0);
+const power=t=>Math.round((1+rank(t)*[.18,0,.15,0,0,.10][t.kind])*(hot(t)?1.65:1)*[0,10,18,32,55,100][t.level]*[1,.9,2,0,0,2.4][t.kind]*(t.branch===0?1.55:1));
 const period=t=>[4,6,6,0,0,5][t.kind]-(t.branch===1?2:0);
 const waveNo=()=>d().count+(d().wave?0:1);
 const active=()=>!!d()?.wave;
@@ -57,6 +61,15 @@ function init(){
     slot=0;hover=-1;
   }
   const g=d();
+  if(!g.systems){
+    g.systems=towers.map(()=>({rank:0,xp:0}));g.chips=0;
+    // v0.8 used one route of 1286 pixels. Retain the completed fraction.
+    if(g.wave){
+      const w=g.wave;
+      w.engaged=[];w.fx=[];w.level=loadLevel();
+      for(const e of w.units){e.pos*=length/1286;e.prev=e.pos;e.lane=0}
+    }
+  }
   if(g.day===state.day||state.career.paid===state.day)return;
   g.day=state.day;g.dayWave=0;g.income=g.spent=g.leaks=g.wins=g.kills=0;
   g.hp=100;g.wave=null;g.partial=state.min>0;
@@ -65,8 +78,8 @@ function init(){
     g.dayWave=times.filter(t=>t<=state.min).length;
     g.count+=g.dayWave;
   }
-  credit(1000);
-  event('Компания выделила 1 000 ₽ на смену.'+(state.day===2||state.day===3?' Открыты ещё две площадки.':''),'ok')
+  credit(workGrant());
+  event('Компания выделила '+money(workGrant())+' на смену.'+(state.day===2||state.day===3?' Открыты ещё две площадки.':''),'ok')
 }
 function settle(){
   const g=d();
@@ -94,33 +107,37 @@ function addEvent(events){
 }
 function plan(n){
   const kind=(n-1)%5;
-  const cycle=Math.floor((n-1)/5);
-  const number=Math.min(24,[7,5,10,12,8][kind]+cycle);
+  const number=[7,5,10,12,8][kind]+Math.round(13*intensity());
   const types=Array.from({length:number},(_,i)=>kind===4?(i%2?3:0):kind===3?(i%3?3:0):kind===2?(i%3?2:0):kind===1?(i%2?1:0):0);
   if(kind===4)types.splice(Math.floor(number/2),0,4);
   return types
+}
+function laneFor(n,i){
+  const phase=(n-1)%5;
+  if(loadLevel()<5&&phase<2)return phase;
+  return phase===3?Math.floor(i/3)%2:(i+phase)%2
 }
 function start(){
   const g=d();
   if(!g||g.wave||g.dayWave>=5||state.min>=480)return;
   const n=++g.count,types=plan(n);
   g.dayWave++;
-  const scale=(1+Math.min(3.8,(n-1)*.075))*(1+Math.floor((n-1)/5)*.37);
-  g.wave={n,clock:0,escaped:0,hits:0,freeze:0,shield:0,used:[],fx:[],units:types.map((kind,i)=>{
+  const h=intensity(),scale=(1+4*h+23*h*h)*(1+.075*((n-1)%5));
+  g.wave={n,level:loadLevel(),engaged:[],clock:0,escaped:0,hits:0,freeze:0,shield:0,used:[],fx:[],units:types.map((kind,i)=>{
     const hp=Math.round(foes[kind][2]*scale);
-    return {kind,hp,max:hp,pos:0,prev:0,delay:Math.floor(i*76/types.length),id:i}
+    return {kind,lane:laneFor(n,i),hp,max:hp,pos:0,prev:0,delay:Math.floor(i*76/types.length),id:i}
   })};
   for(const t of g.slots)if(t)t.cd=0;
   event('Волна '+n+' · '+foes[(n-1)%5][0]+(n%5===0?' · босс на линии!':''));tell(g.note);
 }
-function inZone(i,e){return dist(pads[i],point(e.pos))<=radius(d().slots[i])}
+function inZone(i,e){return dist(pads[i],point(e.pos,e.lane))<=radius(d().slots[i])}
 function amp(i){
   let amount=0;
   d().slots.forEach((t,k)=>{if(t?.kind===4&&k!==i&&dist(pads[i],pads[k])<=radius(t))amount=Math.max(amount,boost(t))});
   return amount
 }
 function effect(w,e,color,source=-1,ring=0){
-  w.fx.push({source,at:point(e.pos),color,ring,time:w.clock});
+  w.fx.push({source,at:point(e.pos,e.lane),color,ring,time:w.clock});
 }
 function skillUse(k){
   const w=d().wave;
@@ -161,9 +178,12 @@ function finish(){
   const g=d(),w=g.wave;
   const reward=w.escaped?0:Math.min(500,150+(w.n-1)*25);
   if(reward){g.wins++;credit(reward)}
+  const earned=(reward?1:0)+(w.boss?1:0);
+  g.chips+=earned;
+  for(const kind of w.engaged)g.systems[kind].xp++;
   g.wave=null;
   const amount=reward+(w.boss?1500:0);
-  event('Волна '+w.n+(w.escaped?' · прорывов '+w.escaped:' отражена')+(w.boss?' · босс побеждён':'')+(amount?' · +'+money(amount):''),w.escaped?'bad':'ok');
+  event('Волна '+w.n+(w.escaped?' · прорывов '+w.escaped:' отражена')+(w.boss?' · босс побеждён':'')+(amount?' · +'+money(amount):'')+(earned?' · +'+earned+' ◆':'')+(w.engaged.length?' · +1 XP системам ('+w.engaged.length+')':''),w.escaped?'bad':'ok');
   tell(g.note);
   if(g.autoBuild){
     const i=g.slots.map((_,i)=>i).filter(i=>{const t=g.slots[i];return t&&t.level<5&&t.level!==2&&cost(t)<=available()-900})
@@ -173,6 +193,7 @@ function finish(){
 }
 function step(){
   const g=d(),w=g.wave;
+  const engage=k=>{if(!w.engaged.includes(k))w.engaged.push(k)};
   const live=w.units.filter(e=>e.delay<=w.clock);
   if(g.auto){
     if(live.some(e=>e.pos>length*.52))skillUse(0);
@@ -183,11 +204,13 @@ function step(){
     if(t.cd>0)t.cd--;
     if(t.cd)return;
     const targets=live.filter(e=>e.hp>0&&inZone(i,e)).sort((a,b)=>b.pos-a.pos);
-    const e=t.kind===2?targets.find(e=>e.kind===1)||targets[0]:targets[0];
+    const e=t.heavy?targets.sort((a,b)=>b.hp-a.hp)[0]:t.kind===2?targets.find(e=>e.kind===1)||targets[0]:targets[0];
     if(!e)return;
-    effect(w,e,towers[t.kind][3],i,t.kind===1?76:0);t.cd=period(t);
+    engage(t.kind);
+    if(amp(i))engage(4);
+    effect(w,e,towers[t.kind][3],i,t.kind===1?splash(t):0);t.cd=period(t);
     const damage=Math.round(power(t)*(1+amp(i)/100));
-    const affected=t.kind===1?live.filter(a=>a.hp>0&&dist(point(a.pos),point(e.pos))<=76):[e];
+    const affected=t.kind===1?live.filter(a=>a.hp>0&&dist(point(a.pos,a.lane),point(e.pos,e.lane))<=splash(t)):[e];
     for(const a of affected){
       a.hp-=damage*(a.kind===1&&t.kind===2?2:1);
       if(a.hp<=0){
@@ -199,18 +222,19 @@ function step(){
   for(const e of live){
     if(e.hp<=0||w.freeze>0)continue;
     let slow=0;
-    g.slots.forEach((t,i)=>{if(t?.kind===3&&inZone(i,e))slow=Math.max(slow,Math.min(48,boost(t)*.77))});
+    g.slots.forEach((t,i)=>{if(t?.kind===3&&inZone(i,e)){engage(3);slow=Math.max(slow,Math.min(hot(t)?58:48,boost(t)*.77))}});
     e.pos+=foes[e.kind][3]*(1-slow/100)/4;
     if(e.pos>=length){breach(w,e);e.hp=0}
   }
   w.units=w.units.filter(e=>e.hp>0);
   if(w.freeze>0)w.freeze--;
+  if(w.over>0)w.over--;
   w.clock++;
   if(!w.units.length)finish()
 }
 function minute(){
   const g=d();if(!g)return false;
-  if(!g.wave&&g.dayWave<5&&state.min===times[g.dayWave]){start();lastTick=performance.now();return true}
+  if(!g.wave&&g.dayWave<5&&state.min>=times[g.dayWave]){start();lastTick=performance.now();return true}
   if(!g.wave)return false;
   lastTick=performance.now();
   const w=g.wave,leaks=g.leaks,used=w.used.length;
@@ -256,37 +280,60 @@ function draw(canvas,now){
   function line(points,col,width){
     c.strokeStyle=col;c.lineWidth=width;c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()
   }
+  const neon=['#51deff','#ffae59'];
   if(!bg){
-    const sky=c.createLinearGradient(0,0,0,400);sky.addColorStop(0,'#2d2857');sky.addColorStop(.55,'#1a2348');sky.addColorStop(1,'#111831');
+    const sky=c.createLinearGradient(0,0,0,400);
+    sky.addColorStop(0,'#121540');sky.addColorStop(.31,'#643e97');sky.addColorStop(.56,'#ec7c9f');sky.addColorStop(.78,'#30274f');sky.addColorStop(1,'#0b102c');
     rect(0,0,768,400,sky);
-    glow(175,10,245,'#7457ea36');glow(728,360,245,'#33aeb038');
-    for(let i=8;i<768;i+=20)for(let j=8;j<400;j+=20)rect(i,j,2,2,'#7988ba39');
     let seed=217;
     const rnd=n=>{seed=seed*16807%2147483647;return Math.floor(seed/2147483647*n)};
-    for(let i=0;i<93;i++){
-      const x=8*rnd(96),y=8*rnd(50),l=8*(rnd(7)+2),a=i%2?1:-1;
-      line([[x,y],[x+l,y],[x+l+16,y+16*a],[x+l+52,y+16*a]],'#525d913c',2);
-      rect(x-2,y-2,5,5,'#54679759');rect(x+l+50,y+16*a-2,5,5,'#6f80b351')
+    for(let i=0;i<165;i++)rect(rnd(768),rnd(152),1+rnd(2),2,'#ffecff80');
+    glow(692,66,100,'#ffab9759');
+    for(let i=-38;i<=38;i+=2){
+      let dx=Math.round(Math.sqrt(38*38-i*i)/2)*2;
+      if(i<6||i%6)rect(692-dx,67+i,dx*2,2,i<5?'#ffe5ac':'#ffa18d')
     }
-    for(const [x,y] of [[43,317],[694,331],[386,360],[262,30],[48,36],[519,64],[714,147],[155,267],[618,365]]){
-      for(let j=0;j<5;j++){
-        rect(x+j*7-14,y-20,3,40,'#59618b');rect(x-21,y+j*7-14,42,3,'#59618b')
-      }
-      rect(x-17,y-17,34,34,'#0e1128');rect(x-15,y-15,30,30,'#38416c');rect(x-12,y-12,24,24,'#1a2042');
-      rect(x-9,y-9,5,4,'#586192');for(let j=0;j<3;j++)rect(x-8,y+j*4,16,2,'#374066')
+    for(let j=0;j<21;j++)rect(rnd(750),42+rnd(128),20+rnd(92),2+rnd(3),'#ffbafa24');
+    for(let l=0;l<3;l++)for(let x=-15;x<768;){
+      const size=20+rnd(34),h=[124,186,249][l]+rnd(102),fill=['#553475','#2d275d','#151934'][l];
+      rect(x,h,size,400-h,fill);rect(x+4,h-6,size-12,7,fill);rect(x,h,size,2,'#d9b8ff32');
+      rect(x+size-7,h,7,400-h,'#0f113243');
+      if(!rnd(3)){rect(x+8,h-31,2,27,fill);rect(x+7,h-32,4,3,'#ff829a')}
+      for(let xx=x+4;xx<x+size-7;xx+=7)for(let y=h+7;y<400;y+=11)
+        if(!rnd(3))rect(xx,y,4,5,['#91d5ff3d','#ab94ff54','#ffbb8357'][rnd(3)]);
+      x+=size+2
+    }
+    for(const [x,y,side] of [[11,344,1],[704,328,-1],[249,62,1]]){
+      rect(x,y,34,400-y,'#191933');rect(x+3,y+3,28,400-y,'#352852');
+      for(let j=0;j<8;j++)rect(x+5,y+7+9*j,23,3,'#a45ce16b');
+      line([[x+15,y],[x+15,y-16],[x+15+side*22,y-38]],'#151937',3);
+      rect(x+13+side*22,y-40,5,5,'#ff609d')
     }
     c.lineJoin='round';
-    for(const [size,col] of [[46,'#101427'],[40,'#3f5886'],[36,'#283861'],[32,'#172043'],[26,'#293559']])line(path,col,size);
-    c.setLineDash([6,8]);line(path,'#7c97c575',2);c.setLineDash([]);
-    for(let k=60;k<length-40;k+=86){
-      const [x,y]=point(k),[xx,yy]=point(k+3);
-      c.save();c.translate(x,y);c.rotate(Math.atan2(yy-y,xx-x));line([[-4,-6],[2,0],[-4,6]],'#758dbd',3);c.restore()
+    for(let lane=0;lane<2;lane++){
+      const route=path.map(([x,y])=>[x,lane?400-y:y]);
+      line(route.map(([x,y])=>[x,y+8]),'#090f2ab8',32);
+      for(const [size,col] of [[38,'#0d132e'],[33,neon[lane]],[29,'#171c40'],[23,lane?'#49344c':'#24375c']])line(route,col,size);
+      c.setLineDash([4,8]);line(route,'#e1ddff40',2);c.setLineDash([]);
+      for(let k=112;k<length-99;k+=76){
+        const [x,y]=point(k,lane),[xx,yy]=point(k+3,lane);
+        c.save();c.translate(x,y);c.rotate(Math.atan2(yy-y,xx-x));line([[-4,-6],[2,0],[-4,6]],neon[lane]+'b0',3);c.restore()
+      }
     }
+    for(const [x,y] of [[38,200],[641,200]]){
+      line([[x,y],[x+73,y]],'#0c1230',36);line([[x,y],[x+73,y]],'#c692ff',32);line([[x,y],[x+73,y]],'#28224b',28)
+    }
+    for(const x of [111,641]){circle(x,200,12,'#14193e',1,true);circle(x,200,7,'#ceaaff',3)}
     bg=document.createElement('canvas');bg.width=768;bg.height=400;bg.getContext('2d').drawImage(canvas,0,0)
   }else c.drawImage(bg,0,0);
-  const trail=w?(w.freeze?'#60e8fd':'#ff868b'):'#a28dff';
-  for(let k=(time*40)%94;k<length;k+=94){
-    const [x,y]=point(k);rect(x-2,y-2,4,4,trail)
+  for(let i=0;i<8;i++){
+    const x=(time*15+i*107)%820-30,y=13+(i*47)%55;
+    rect(x,y,18,2,'#e2cbff45');rect(x+16,y-1,4,4,'#fff3d4')
+  }
+  for(let l=0;l<2;l++)for(let k=(time*46)%94;k<length;k+=94){
+    if(l&&(k<73||k>length-87))continue;
+    const [x,y]=point(k,l),col=w?.freeze?'#aaf4ff':neon[l];
+    glow(x,y,14,col+'88');rect(x-2,y-2,4,4,col)
   }
   const picked=g.slots[slot];
   const preview=picked||hover<0?picked:baseTower(hover,0);
@@ -301,14 +348,19 @@ function draw(canvas,now){
   pixels(monsters[0],39,200,{x:'#ff7493',w:'#ffffff',o:'#180f3f'},2);
   text('Интернет',42,249,'#ffc4da',13);
   const safe=g.hp>35?'#5cf5c7':'#ff656b';
-  glow(724,226,79,safe+'55');
-  rect(699,187,51,82,'#0a0f25');rect(702,190,45,75,'#60729a');rect(706,194,37,68,'#283658');
-  for(let i=0;i<4;i++){
-    const y=197+16*i;rect(708,y,33,13,'#0e1731');rect(711,y+3,17,3,'#586ba0');rect(711,y+8,12,2,'#586ba0');
-    rect(733,y+4,5,5,(Math.floor(time*3)+i)%4?safe:'#507089')
+  glow(718,200,80,safe+'66');
+  for(const [x,y,z] of [[685,174,3],[726,174,3],[704,154,5]]){
+    rect(x-3,y-3,35,18*z+8,'#0b0c28');rect(x,y,29,18*z,'#797aa7');
+    rect(x+2,y+2,25,18*z-2,'#3f4777');
+    for(let i=0;i<z;i++){
+      const top=y+3+18*i;
+      rect(x+2,top,25,14,'#121832');rect(x+5,top+3,12,2,'#758bc2');rect(x+5,top+8,8,2,'#586ba0');
+      rect(x+19,top+5,5,5,(Math.floor(time*3)+i)%4?safe:'#507089')
+    }
+    rect(x,y+18*z,29,3,safe)
   }
-  rect(701,265,47,3,safe);text('Серверы',724,287,'#c7f8ff',13);
-  if(w?.shield)circle(724,227,49,'#87ffe6',4);
+  rect(680,257,81,22,'#171b3c');text('Серверы',720,273,'#b4ffed',13);
+  if(w?.shield)circle(716,202,50,'#87ffe6',4);
   pads.forEach(([x,y],i)=>{
     const t=g.slots[i],locked=state.day<unlocked(i),col=t?towers[t.kind][3]:locked?'#7581a5':'#a6c2ff';
     if(t&&support(t))glow(x,y,78,col+'32');
@@ -320,11 +372,15 @@ function draw(canvas,now){
       for(let j=0;j<8;j++){const a=(j+.5)*Math.PI/4;c.lineTo(x+Math.cos(a)*r,y+dy+Math.sin(a)*r)}
       c.closePath();c.fill()
     };
+    if(t&&hot(t)){
+      glow(x,y,60,'#ffca4aad');
+      c.save();c.translate(x,y);c.rotate(time*2);c.setLineDash([9,7]);circle(0,0,38,'#ffe898',4);c.restore()
+    }
     if(i===slot){glow(x,y,59,'#a793ff62');oct(35+Math.sin(time*4),1,'#fff3b1')}
-    oct(31,4,'#0a1026');oct(30,0,i===slot?'#f8cb73':col);oct(28,0,'#171b3c');oct(23,0,t?'#323b67':'#303963');
+    oct(33,7,'#0a1026');oct(31,5,t?palette(t.kind).d:'#484679');oct(30,0,i===slot?'#f8cb73':col);oct(28,0,'#171b3c');oct(23,0,t?'#323b67':'#303963');
     if(locked){
       rect(x-6,y-9,12,11,col);rect(x-3,y-6,6,6,'#303963');rect(x-9,y-2,18,12,col);rect(x-1,y+1,3,6,'#303963');
-      text('День '+unlocked(i),x,y+47,'#b3bde2')
+      rect(x-24,y+12,48,15,'#151931');text('День '+unlocked(i),x,y+24,'#dadbf9',11)
     }else if(!t){
       rect(x-9,y-2,18,4,i===slot?'#ffe099':col);rect(x-2,y-9,4,18,i===slot?'#ffe099':col);
       for(let j=0;j<4;j++)rect(x+[-20,17,17,-20][j],y+[-19,-19,16,16][j],3,3,col)
@@ -345,7 +401,7 @@ function draw(canvas,now){
   if(w){
     for(const e of w.units){
       if(e.delay>w.clock)continue;
-      let [x,y]=point(e.prev+(e.pos-e.prev)*a);
+      let [x,y]=point(e.prev+(e.pos-e.prev)*a,e.lane);
       const boss=e.kind===4,color=w.freeze?'#80efff':foes[e.kind][1],z=boss?4:3;
       y+=Math.sin(time*5+e.id)*2;
       if(boss){
@@ -374,7 +430,7 @@ function draw(canvas,now){
   }
   if(w?.units.some(e=>e.kind===4&&e.delay<=w.clock)){
     const boss=w.units.find(e=>e.kind===4);
-    rect(255,10,258,35,'#130f26ee');
+    rect(255,7,258,35,'#130f26ee');
     text('Шифровальщик · '+Math.ceil(100*boss.hp/boss.max)+'%',384,27,'#ffd9ee',14);
     rect(263,33,242,5,'#563554');rect(263,33,242*boss.hp/boss.max,5,'#ff57a3')
   }
@@ -397,7 +453,7 @@ function buildView(){
     button('build-'+k,icons[k]+'<span><b>'+name+'</b><small>'+info+'</small></span><strong>'+money(price)+'</strong>','tdItem',price>available())).join('')+'</div>'+
     '<p class="tdFoot">Выбери башню для строительства. Серым отмечены покупки, на которые пока не хватает денег.</p>';
   const type=towers[t.kind],price=cost(t),refund=sale(t),names=support(t)?['Мощность','Радиус']:branches;
-  const boostText=t.kind===3?'Замедление '+Math.min(48,Math.round(boost(t)*.77))+'%':'Усиление +'+boost(t)+'%';
+  const boostText=t.kind===3?'Замедление '+Math.min(hot(t)?58:48,Math.round(boost(t)*.77))+'%':'Усиление +'+boost(t)+'%';
   const stats=support(t)?boostText:'Урон '+Math.round(power(t)*(1+amp(slot)/100))+' · выстрелов в мин '+(4/period(t)).toLocaleString('ru-RU',{maximumFractionDigits:1});
   let actions='';
   if(t.level===2)actions='<b>Специализация на уровне III</b>'+names.map((n,k)=>button('up-'+k,n+' · '+money(price),'action primary',price>available())).join('')+'<small>'+(support(t)?'Мощность усилит эффект, радиус добавит 52 ед. к зоне действия.':'Мощность даёт +55% урона. Скорость сокращает интервал на полминуты.')+' Выбор действует до продажи.</small>';
@@ -405,8 +461,23 @@ function buildView(){
   else actions='<b>Максимальный уровень</b>';
   return title+'<div class="tdBox"><div class="tdTower">'+icons[t.kind]+'<h3>'+type[0]+'</h3></div><div class="tdPips">'+[1,2,3,4,5].map(x=>'<i class="'+(x<=t.level?'lit':'')+'"></i>').join('')+'</div>'+
     '<p>Уровень '+t.level+'/5'+(t.branch>=0?' · '+names[t.branch]:'')+'</p><p>'+type[4]+'</p><b>'+stats+'</b><small>'+(t.kind===5?'Дальность · вся карта':'Радиус · '+radius(t))+(amp(slot)&&!support(t)?' · анализатор +'+amp(slot)+'%':'')+'</small>'+
+    '<small>Система · ранг '+rank(t)+'/3'+(t.kind===1?' · взрыв '+splash(t):'')+'</small>'+
+    (support(t)?'':button('priority','Цель · '+(t.heavy?'самая мощная':t.kind===2?'вирусы':'первая в пути'),'action'))+
+    (g.wave?button('over',hot(t)?'Разгон · ещё '+Math.ceil(g.wave.over/4)+' мин':g.wave.pad!=null?'Разгон использован':'Разогнать на 6 мин','action sprint',g.wave.pad!=null):'')+
     actions+(price>available()?'<small>Не хватает '+money(price-available())+'</small>':'')+button('sell','Продать за '+money(refund),'action')+'</div>'
 }
+const research=['+18% к урону','+14 к радиусу взрыва','+15% к урону','+16 к радиусу фильтра','+8 п. п. к усилению','+10% к урону'];
+const thresholds=[1,4,9];
+function ready(k){
+  const {xp,rank}=d().systems[k];
+  return rank<3&&xp>=thresholds[rank]&&d().chips>=rank+1
+}
+function lab(){
+  modal('Лаборатория · '+d().chips+' ◆','<p>Все башни одного типа делят опыт. Участие в волне даёт системе 1 XP. Чипы дают за чистую волну, победу над боссом и перехват дрона.</p><div class="labList">'+
+    d().systems.map(({rank:r,xp},k)=>'<div>'+icons[k]+'<div><b>'+towers[k][0]+' · '+r+'/3</b><small>'+research[k]+' за ранг</small><meter max="'+(thresholds[r]||9)+'" value="'+xp+'"></meter> '+xp+(r===3?'':'/'+thresholds[r])+' XP</div>'+
+    button('labup-'+k,r===3?'Макс.':'↑ '+(r+1)+' ◆','improve',!ready(k))+'</div>').join('')+'</div><p>Ранги сохраняются после продажи и действуют даже на новые башни.</p>'+btn('close','К обороне','action primary'))
+}
+const drone=w=>w&&!w.collected&&w.clock>=16&&w.clock<84;
 function view(){
   const g=d(),w=g.wave,n=waveNo(),waiting=g.dayWave<5&&!w;
   const headline=w?'Волна '+n+' · '+foes[(n-1)%5][0]:waiting?'Волна '+n+' в '+clock(times[g.dayWave]):'Смена под защитой';
@@ -415,10 +486,12 @@ function view(){
   const action=waiting?button('start',ic('play',16)+'Вызвать волну','tdGo'):w?button('play',ic(speed?'pause':'play',16)+(speed?'Пауза':'Продолжить'),'tdGo'):button('help','Правила','tdGo');
   const mode=button('auto',g.auto?'Автотактика вкл.':'Автотактика выкл.','tdToggle'+(g.auto?' enabled':''));
   const tactics=['Стоп · 6 мин','Щит · 3 пакета'].map((a,k)=>button('skill-'+k,ic(k?'shield':'pause',16)+(w?.used.includes(k)?'Использовано':a),'tdSkill',!w||w.used.includes(k))).join('');
-  return '<section class="td"><div class="tdTop"><h2>'+ic('shield',24)+'Кибероборона</h2><div class="tdHealth">Защита <meter max="100" value="'+g.hp+'"></meter>'+g.hp+'%</div><b>'+careerIcon()+'Отдел · '+money(available())+'</b>'+button('help','Как играть','improve')+'</div>'+
+  return '<section class="td"><div class="tdTop"><h2>'+ic('shield',24)+'Кибероборона</h2><div class="tdHealth">Защита <meter max="100" value="'+g.hp+'"></meter>'+g.hp+'%</div><b>'+careerIcon()+'Отдел · '+money(available())+'</b>'+button('lab','Лаборатория · '+g.chips+' ◆','improve labOpen')+button('help','Как играть','improve')+'</div>'+
   '<div class="tdGrid"><div><div class="frame tdBoard"><div class="tdHead"><div><b>'+headline+'</b><small>'+info+'</small></div><span class="'+(w?'tdAlert':'')+'">'+status+'</span>'+action+'</div>'+
+  '<div class="routes"><b>Нагрузка '+(w?.level||loadLevel())+'/25</b>'+[0,1].map(l=>'<span>'+(l?'Юг':'Север')+' · '+(w?w.units.filter(e=>e.lane===l).length:waiting?plan(n).filter((_,i)=>laneFor(n,i)===l).length:0)+'</span>').join('')+'</div>'+
   '<div class="tdField"><canvas width="768" height="400" id="perimeter" aria-label="Маршрут пакетов от интернета к серверам"></canvas>'+
   pads.map(([x,y],i)=>'<button class="tdPad" aria-label="Площадка '+(i+1)+' · '+(g.slots[i]?towers[g.slots[i].kind][0]:unlocked(i)>state.day?'закрыта':'свободна')+'" aria-pressed="'+(slot===i)+'" style="left:'+x/7.68+'%;top:'+y/4+'%" data-do="td:pad-'+i+'"></button>').join('')+
+  (drone(w)?button('drop','<i></i><b>+1 ◆</b>','tdDrone'):'')+
   '</div><div class="tdTools">'+tactics+mode+'</div></div><div class="tdNews">'+ic('log',17)+'<span>'+g.note+'</span></div></div>'+
   '<aside class="frame tdSide">'+buildView()+'</aside></div>'+
   '<div class="frame tdBottom"><div><b>Смена '+state.day+' · отражено '+g.wins+'/5</b><small>Пакетов уничтожено · '+g.kills+' · прорывов '+g.leaks+' · доходы +'+money(g.income)+' · расходы −'+money(g.spent)+'</small></div>'+
@@ -427,15 +500,28 @@ function view(){
 function help(){
   modal('Кибероборона','<p>Пять волн за смену. Каждая пятая с боссом. Оборона идёт по игровым часам даже на других вкладках. Нажми «Вызвать волну», чтобы начать раньше. На паузе можно строить.</p>'+
     '<h3>Выбери площадку «+»</h3><p>Башни стреляют сами. На третьем уровне выбери специализацию. Зоны анализаторов не складываются. Продажа возвращает 70% вложений. Первый Firewall бесплатный. Во второй и третий дни откроются ещё по две площадки.</p>'+
+    '<h3>Два маршрута</h3><p>Север и юг сходятся у серверов. Счётчики показывают оставшиеся цели с учётом подкрепления. Урон и число противников зависят от уровня админа до 25-го включительно. Уровень фиксируется в начале волны.</p>'+
+    '<p>Выбери башню и переключи приоритет цели. Раз в волну на 6 минут можно разогнать одну башню. Радиус +42, урон +65%, у поддержки усиливается эффект. Клик по дрону в центре карты даёт чип для лаборатории.</p>'+
     '<h3>Противники</h3><p>Красные DDoS идут толпой. Фиолетовые вирусы живучие, жёлтый спам быстрый, оранжевые боты идут группами. Розовый босс снимает 40% защиты. Обычный прорыв снимает 10%. При нуле защита перезапускается, стресс растёт на 10.</p>'+
     '<h3>Тактика</h3><p>Один раз за волну можно остановить пакеты на 6 минут и поглотить три прорыва щитом. Автотактика применяет способности ближе к серверам. Если пропустить волну кнопкой «Дальше», бой всё равно рассчитывается.</p>'+
-    '<h3>Бюджет отдела</h3><p>Каждое утро компания выделяет 1 000 ₽. За волну без прорыва дают 150–500 ₽, за победу над боссом ещё 1 500 ₽. За пять чистых волн +750 ₽. Каждую пятую смену +3 000 ₽. Личные деньги и зарезервированные ставки не расходуются.</p>'+
+    '<h3>Бюджет отдела</h3><p>Утром компания выделяет 750–1 500 ₽ в зависимости от доверия. За волну без прорыва дают 150–500 ₽, за победу над боссом ещё 1 500 ₽. За пять чистых волн +750 ₽. Каждую пятую смену +3 000 ₽. Личные деньги и зарезервированные ставки не расходуются.</p>'+
     '<p>Автоулучшение покупается один раз. После волны оно улучшит одну башню, оставит минимум 900 ₽ и не выберет специализацию за тебя.</p>'+btn('close','К обороне','action primary'))
 }
 function action(arg){
   const [cmd,num]=arg.split('-'),k=+num,g=d(),t=g.slots[slot];
   if(cmd==='help'){help();return}
   if(state.min>=540)return;
+  if(cmd==='lab'){lab();return}
+  if(cmd==='labup'&&dlg.open&&g.systems[k]&&ready(k)){
+    g.chips-=++g.systems[k].rank;
+    event(towers[k][0]+' · исследован ранг '+g.systems[k].rank,'ok');update();lab();return
+  }
+  if(cmd==='over'&&g.wave&&g.wave.pad==null&&t){
+    g.wave.pad=slot;g.wave.over=24;
+    event('Разгон · '+towers[t.kind][0]+' · 6 минут')
+  }
+  if(cmd==='priority'&&t&&!support(t))t.heavy=!t.heavy;
+  if(cmd==='drop'&&drone(g.wave)){g.chips++;g.wave.collected=true;event('Перехват дрона · +1 ◆ в лабораторию','ok')}
   if(cmd==='pad'){slot=k;hover=-1}
   if(cmd==='build'&&!t&&unlocked(slot)<=state.day&&towers[k]&&debit(towers[k][1])){
     g.slots[slot]=baseTower(k,towers[k][1]);hover=-1;
@@ -446,7 +532,7 @@ function action(arg){
     modal('Продать башню?','<p>'+towers[t.kind][0]+' · в отдел вернётся '+money(sale(t))+'. Площадка освободится.</p>'+button('confirm','Продать','action primary')+btn('close','Отмена','action'));return
   }
   if(cmd==='confirm'&&t&&dlg.open){
-    dlg.close();const refund=sale(t);state.career.fund+=refund;g.income+=refund;g.slots[slot]=null;
+    if(g.wave?.pad===slot)g.wave.over=0;dlg.close();const refund=sale(t);state.career.fund+=refund;g.income+=refund;g.slots[slot]=null;
     event('Продажа · в отдел вернулось '+money(refund))
   }
   if(cmd==='start'&&!g.wave&&g.dayWave<5){start();lastTick=performance.now();if(!speed)changeSpeed(1)}

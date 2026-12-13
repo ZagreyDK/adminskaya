@@ -185,7 +185,8 @@ function writeStory(q){
   counts[q.id]=n+1;
   q.alt=!!stories[q.id]&&n%2===(deskIds.includes(q.id)?1:0);
 }
-const messageOf=q=>q.alt?stories[q.id][0]:cases[q.id].msg;
+const ticketTitle=q=>mailBlocked(q.id)?'Письмо осталось в исходящих':cases[q.id].title;
+const messageOf=q=>mailBlocked(q.id)?"Письмо зависло в исходящих, клиент не может подключиться к серверу.":q.alt?stories[q.id][0]:cases[q.id].msg;
 const replyOf=q=>q.alt?stories[q.id][1]:cases[q.id].reply;
 function followUp(q){
   const p=people[q.who];
