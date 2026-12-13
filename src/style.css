@@ -346,4 +346,25 @@ nav button[data-do="tab:career"]:not(.chosen) em{background:#ffde9d;color:#57402
 .fundActions{padding:11px 20px;border-top:1px solid #bddcd1}
 .staffStats{padding:12px;margin:12px 18px;background:#f1eefb;border-radius:10px;color:#433460}
 .teamSlip{background:#e2f5ee;border-color:#94cbb9}
+.dispatch,.dispatchChoice,.crewTitle,.crewTask,.crewMode{display:flex;align-items:center;gap:9px}
+.dispatch{background:#eef1fc;color:#413973;border-radius:10px;padding:10px 12px;font-size:13px;margin:10px 0;flex-wrap:wrap}
+.dispatch span{flex:1;min-width:100px}
+.dispatchChoice{width:100%;margin:10px 0;background:#f3f0ff;border:1.5px solid #c2b9ec;text-align:left;padding:12px;gap:14px;justify-content:start}
+.dispatchChoice:not(:disabled):hover{background:#e8e2ff;border-color:#6340ca}
+.dispatchChoice small,.dispatchChoice strong,.crewRank small{display:block;font-size:13px;margin-top:3px}
+.dispatchChoice strong{color:#5237ad}
+.dispatchChoice.current,.crewRank.unlocked{background:#ddf6ee;border-color:#78c7ae;opacity:1}
+.crewPanel{margin:0 18px;font-size:14px}
+.crewTitle,.crewTask{justify-content:space-between}
+.crewMode{gap:4px;padding:4px;border-radius:10px;background:#eeeaf7;margin:12px 0 6px}
+.crewMode button{flex:1;white-space:nowrap;font-size:13px;padding:7px 4px}
+.crewMode button:not(.primary){background:none;color:#514471}
+.crewMode button:not(.primary):hover{background:#dfd7f6}
+.crewTask{padding:9px 11px;background:#edf6f1;margin:7px 0;width:100%;text-align:left;font-size:13px}
+.crewTask b{white-space:nowrap;color:#207356}
+.crewStatus{margin-top:12px;font-weight:600;color:#276853}
+.crewRank{border:1px solid #d5cfe4;border-radius:10px;margin:9px 0;padding:12px;background:#f5f3fc}
+.crewRank small{color:#54439a;font-weight:550}
+.crewRank span{display:block;font-size:13px;margin-top:6px}
+@media(max-width:880px){.crewMode{flex-wrap:wrap}.crewMode button{font-size:12px}.dispatch .improve{padding:6px 9px}.dispatchChoice{font-size:14px}}
 @media(max-width:759px){.ledger{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.balance{grid-column:span 2}.balance h2{display:inline;margin:0 10px}.ledger b{font-size:15px}.fundActions{padding:12px 16px}.staffStats{gap:7px}}

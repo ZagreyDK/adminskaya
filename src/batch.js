@@ -11,7 +11,7 @@ const first=state.num,ok=addTicket(id,i);
 if(ok)state.queue.filter(q=>q.n>first).forEach(q=>q.self=true);
 return ok
 }
-function processBatch(j,base){
+function processBatch(j,base,worker=null){
 const s=state,done=[],progressed=[];
 const restarted=j.kind==='daemon'||(j.kind==='op'&&restartStep[j.host]===j.cmd);
 const serviceID=restarted?unitFault(j.host):null;
@@ -34,12 +34,15 @@ if(!entries(q).some(([k])=>k===host))recordHost(host,'Дальнейшие со�
 const more=progressed.length?'Следующий этап · '+numbers(progressed)+'. Проверь журналы узлов.':'';
 if(progressed.length)log(j.label,more);
 if(!done.length){
+if(worker)return true;
 update();outcome('Операция выполнена',j.label,more,true);return true
 }
 const first=done.includes(base)?base:done[0],name=people[first.who].name,n=done.length;
 s.queue=s.queue.filter(q=>!done.includes(q));s.solved+=n;s.total+=n;
 if(!open())s.sel=s.queue[0]?.n||0;
 const hot=s.stress>=75;changeStress(-8*n);
+releaseStaff();
+if(worker){creditWorker(worker,done,host);return true}
 const title=n===1?'Заявка №'+first.n+' закрыта':n===2?'Две заявки одним махом!':'Закрыто заявок — '+n;
 const isDNS=done.some(x=>x.id==='dns')&&done.some(x=>x.id==='share');
 let body=[...new Set(done.filter(x=>!isDNS||x.id!=='share').map(q=>cases[q.id].why))].join(' ');
@@ -61,6 +64,6 @@ if(state.queue.filter(q=>q.id===base.id).length>=3)return false;
 const i=pick(people.map((_,x)=>x).filter(x=>!state.away.includes(x)&&!state.queue.some(q=>q.who===x)));
 if(i===undefined)return false;
 const q={...base,n:++state.num,who:i,day:state.day,time:clock(state.min),age:0,wrong:[],asked:false,checked:false,reminder:null,slot:Math.floor(Math.random()*3)};
-writeStory(q);state.queue.push(q);log('№'+q.n+' · '+cases[q.id].title,people[i].name+' — '+messageOf(q),'new');
+clearOwner(q);writeStory(q);state.queue.push(q);log('№'+q.n+' · '+cases[q.id].title,people[i].name+' — '+messageOf(q),'new');
 tell('Новая заявка · '+people[i].name);return true
 }
