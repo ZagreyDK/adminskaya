@@ -1,3 +1,4 @@
 * -text
 *.woff2 binary
 Adminskaya.html -diff
+docs/index.html -diff
