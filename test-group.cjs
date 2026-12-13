@@ -31,12 +31,20 @@ async function test(channel){
   await click('pickSite:2');await check("site()===2&&!!document.querySelector('.intl [lang=ar][dir=rtl]')");
   await click('tab:tickets');await check("state.filterSite===-1&&document.querySelectorAll('.ticket').length===7");
   await click('sel:5');await click('tab:network');await check("site()===2&&specialKeys().length===6&&nodeId('MES.plant.test')==='s12'&&nodeId('WMS')==null&&nodeId('MAIL.cargo.test')==null");
+  // Isolate this single-service assertion from random duplicate reports.
+  await ev('state.next=550');
   await click('node:s12');await click('unit:s12');await click('waitUnit');await check("!stopped('s12')&&state.contracts[2].solved===1");
   await click('close');
-  await ev("state.next=550;addTicket('offlines6',84);addTicket('offlines6',48);update()");
-  await click('node:s6');await click('unit:s6');await click('pickSite:1');
+  await ev("addTicket('offlines6',84);addTicket('offlines6',48);update()");
+  await click('node:s6');await click('unit:s6');
+  await ev(`(()=>{
+    const random=Math.random;
+    try{Math.random=()=>0;if(!moreReports())throw Error('missing duplicate')}finally{Math.random=random}
+  })()`);
+  await check("localQueue().filter(q=>q.id==='offlines6').length===2");
+  await click('pickSite:1');
   await ev("while(state.job)jump()");await click('close');
-  await check("!atSite(2,()=>stopped('s6'))&&atSite(1,()=>stopped('s6'))&&atSite(0,()=>stopped('s6'))&&!atSite(1,()=>hostLog('s6')).includes('active (running)')");
+  await check("state.contracts[2].solved===3&&!atSite(2,()=>stopped('s6'))&&atSite(1,()=>stopped('s6'))&&atSite(0,()=>stopped('s6'))&&!atSite(1,()=>hostLog('s6')).includes('active (running)')");
   await click('pickSite:1');await click('node:s10');await click('shellnode');await p.keyboard.press('Enter');
   await check("cli.remote==='s10'&&executeLine('hostname -f')==='WMS.cargo.test'");
   await ev("executeLine('systemctl start wms');executeLine('wait')");
