@@ -205,7 +205,7 @@ function followEvents(){
 if(cli.remote&&disconnected(cli.remote)){writeLine('Связь с '+hostTitle()+' потеряна. Проверь доступность узла.','warnout');cli.remote='';cli.follow=null;cli.cwd='/root'}
 if(!cli.follow)return;
 const f=cli.follow,rows=cliLogs(f.k,f.unit).split('\n');
-for(const row of rows)if(row&&(!f.filter||(f.fold?row.toLowerCase():row).includes(f.filter))&&!f.last.includes(row)&&!row.includes('.service · active (running)'))writeLine(row,'reply');
+for(const row of rows)if(row&&(!f.filter||(f.fold?localText(row).toLowerCase():localText(row)).includes(f.filter))&&!f.last.includes(row)&&!row.includes('.service · active (running)'))writeLine(row,'reply');
 f.last=rows
 }
 function executeLine(raw){
@@ -224,7 +224,7 @@ if(cmd==='date')return 'День '+state.day+' · '+clock(state.min);
 if(cmd==='uptime')return clock(state.min)+'  ·  с начала смены '+state.min+' мин';
 if(cmd==='ip')return (arg==='route'?firm().net+'0/24 dev eth0 src ':'eth0  UP  inet ')+(cli.remote?addr(k):firm().net+'5')+(arg==='route'?'':'/24');
 if(cmd==='hosts'){
-const rows=hostsHere().map(z=>stationName(z).padEnd(10)+addr(z).padEnd(17)+(z[0]==='p'?people[+z.slice(1)].name:z[0]==='d'?siteDepts[site()][+z.slice(1)]:nodes[+z.slice(1)][1])).filter(l=>l.toLowerCase().includes(args.join(' ').toLowerCase()));
+const rows=hostsHere().map(z=>stationName(z).padEnd(10)+addr(z).padEnd(17)+(z[0]==='p'?people[+z.slice(1)].name:z[0]==='d'?siteDepts[site()][+z.slice(1)]:nodes[+z.slice(1)][1])).filter(l=>localText(l).toLowerCase().includes(args.join(' ').toLowerCase()));
 return rows.length?rows.join('\n'):'Совпадений нет. Набери hosts без фильтра.'
 }
 if(cmd==='ssh'){
@@ -297,7 +297,7 @@ else{
 let answer=executeLine(parts[0]);
 if(grep){
 let text=grep[2].replace(/^['"]|['"]$/g,''),norm=x=>grep[1]?x.toLowerCase():x;
-answer=String(answer).split('\n').filter(row=>norm(row).includes(norm(text))).join('\n')||'Нет совпадений.';
+answer=String(answer).split('\n').filter(row=>norm(localText(row)).includes(norm(text))).join('\n')||'Нет совпадений.';
 if(cli.follow)cli.follow.filter=norm(text),cli.follow.fold=!!grep[1]
 }
 writeLine(answer,'reply')

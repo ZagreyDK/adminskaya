@@ -29,7 +29,7 @@ const t=(now-start)/1000,hit=1.95,b=t-hit,go=Math.max(0,Math.min(1,(t-3.25)/2.3)
 let phase=t<.95?0:t<hit?1:t<3.25?2:t<5.55?3:4;
 if(stage!==phase){
 stage=phase;
-$('#subtitle').textContent=[name+' · '+pc(who)+' · «Ещё один зависон, и я домой».','«ВСЁ. ХВАТИТ».','Диагностика завершена. Корпус теперь открывается с любой стороны.','«Заявку с телефона оформлю».',demo?'Так выглядит срыв. В режиме просмотра техника цела.':name+' дома до завтра. '+pc(who)+' придётся заменить.'][phase];
+$('#subtitle').textContent=localText([name+' · '+pc(who)+' · «Ещё один зависон, и я домой».','«ВСЁ. ХВАТИТ».','Диагностика завершена. Корпус теперь открывается с любой стороны.','«Заявку с телефона оформлю».',demo?'Так выглядит срыв. В режиме просмотра техника цела.':name+' дома до завтра. '+pc(who)+' придётся заменить.'][phase]);
 if(playing&&phase===2){let at=audio.currentTime;for(let i=0;i<14;i++)tone(100+77*i,at+.013*i,.29,.066,'triangle',.004,40+i*21)}
 }
 c.save();if(b>=0&&b<.3)c.translate(Math.round(3*Math.cos(88*b)),Math.round(2*Math.sin(91*b)));
@@ -41,7 +41,7 @@ rect(43,10,2,45,brown);rect(14,32,61,2,brown);box(9,56,71,4,light);
 box(109,10,38,19,light);rect(113,14,30,3,'#b77d87');rect(113,21,17,3,brown);
 box(207,16,38,74,dark);box(209,18,34,71,'#58456c');let dw=phase===3?Math.max(3,Math.floor(34*(1-Math.max(0,go-.52)*4))):34;
 box(209,18,dw,71,'#b66f61');if(dw>12){box(213,24,dw-8,20,light);rect(205+dw,57,3,3,dark)}
-box(208,3,36,11,'#278566');c.font='bold 7px monospace';c.fillStyle='#fffded';c.fillText('ВЫХОД',215,11);
+box(208,3,36,11,'#278566');c.font='bold 7px monospace';c.fillStyle='#fffded';c.fillText(localText('ВЫХОД'),215,11);
 rect(53,91,104,4,'#653e56');box(56,64,100,6,'#cb7455');box(62,70,6,23,'#ae6059');box(146,70,6,23,'#ae6059');
 box(35,65,21,30,smash?'#59506b':'#7d74a4');for(let i=0;i<4;i++)rect(39,70+i*5,12,2,dark);rect(39,90,3,2,smash?'#f97074':'#82edb7');if(smash){box(34,68,19,25,dark);box(36,71,16,20,'#418075');for(let i=0;i<4;i++)rect(38,73+i*4,11,2,dark);c.save();c.translate(34,91);c.rotate(-Math.min(1.47,b*5));box(-5,-21,6,26,lilac);c.restore()}
 if(!smash){
@@ -71,7 +71,7 @@ let elbowX=(handX+shoulder)/2+4,elbowY=(y+handY)/2+4;
 limb(shoulder,y-3,elbowX,elbowY,8,dark);limb(elbowX,elbowY,handX,handY,7,dark);limb(shoulder,y-3,elbowX,elbowY,6,sleeve);limb(elbowX,elbowY,handX,handY,5,sleeve);box(handX-4,handY-4,9,9,light)
 }
 c.restore();
-if(phase<4)req=requestAnimationFrame(animate);else dlg.querySelector('[data-do="endmovie"]').textContent='Продолжить'
+if(phase<4)req=requestAnimationFrame(animate);else dlg.querySelector('[data-do="endmovie"]').textContent=localText('Продолжить')
 }
 sceneEnded=()=>{
 cancelAnimationFrame(req);dlg.classList.remove('cinema');dlg.close();sceneEnded=null;

@@ -6,7 +6,7 @@ const clock=m=>String(9+Math.floor(m/60)).padStart(2,'0')+':'+String(Math.floor(
 const days=['Пн','Вт','Ср','Чт','Пт'];
 const open=()=>state.queue.find(x=>x.n===state.sel);
 const plural=(n,a,b,c)=>n%100>=11&&n%100<15?c:n%10===1?a:n%10>=2&&n%10<=4?b:c;
-function tell(s){$('#toast').textContent=s;$('#toast').className='show';clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('#toast').className='',3500)}
+function tell(s){$('#toast').textContent=localText(s);$('#toast').className='show';clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('#toast').className='',3500)}
 function log(title,body='',type='info'){
 state.history.unshift({title,body,type,day:state.day,time:clock(state.min)});
 state.history.length=Math.min(150,state.history.length);

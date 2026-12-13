@@ -229,7 +229,7 @@ const dc=(()=>{
   const command=(a,t,c='dcBtn',hint='')=>btn('dc:'+a,t,c,hint);
   const close=()=>btn('close','Отмена','action');
   const dialog=(title,body)=>modal(title,'<div class="dcForm">'+body+'<p class="dcError" role="alert"></p></div>');
-  const reject=text=>{if(dlg.open&&$('.dcError'))$('.dcError').textContent=text;else tell(text)};
+  const reject=text=>{if(dlg.open&&$('.dcError'))$('.dcError').textContent=localText(text);else tell(text)};
   const value=id=>Number($('#dc'+id).value);
   const fields=(labels,values)=>'<div class="dcFields">'+labels.map((k,i)=>'<label>'+k+'<input type="number" id="dc'+i+'" min="1" value="'+values[i]+'"></label>').join('')+'</div>';
   function selectRoom(){

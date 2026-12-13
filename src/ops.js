@@ -300,10 +300,10 @@ const noc=(()=>{
     if(a==='apply'){
       l.rate=Number($('#opRate').value);
       if($('.opTag'))l.mask=Array.from(document.querySelectorAll('.opTag')).reduce((mask,el,i)=>mask|(el.checked?1<<i:0),0);
-      if(!l.mask)return $('#opRate').closest('dialog').querySelector('.sub').textContent='Выбери хотя бы один VLAN.';
+      if(!l.mask)return $('#opRate').closest('dialog').querySelector('.sub').textContent=localText('Выбери хотя бы один VLAN.');
     }
     const price=a==='replace'?100:a==='apply'&&l.rate===10000&&old?.rate!==10000?300:0;
-    if(price>0&&price>available())return dlg.querySelector('.sub').textContent='Не хватает денег. Доступно '+money(available());
+    if(price>0&&price>available())return dlg.querySelector('.sub').textContent=localText('Не хватает денег. Доступно '+money(available()));
     if(!record(r,price,title(l)+' · '+(a==='apply'?speedLabel(l.rate):a==='replace'?'линия заменена':'линия отключена')))return;
     if(a==='unlink')r.links=r.links.filter(v=>key(v)!==k);
     else if(a==='apply'){if(old)Object.assign(old,l);else r.links.push(l)}

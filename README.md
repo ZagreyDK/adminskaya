@@ -1,8 +1,8 @@
-# Админская · v1.3
+# Админская · v1.3.1
 
-**[▶ Играть в браузере](https://zagreydk.github.io/adminskaya/)** · [Скачать ZIP для офлайн-игры](https://github.com/ZagreyDK/adminskaya/releases/download/v1.3/Adminskaya.zip)
+**[▶ Играть в браузере](https://zagreydk.github.io/adminskaya/)** · [Скачать ZIP для офлайн-игры](https://github.com/ZagreyDK/adminskaya/releases/download/v1.3.1/Adminskaya.zip)
 
-Однопользовательский симулятор ИТ-отдела на русском языке. Начни в офисе на 30 человек и возьми под управление три компании со 150 сотрудниками.
+Однопользовательский симулятор ИТ-отдела на русском и английском языках. Начни в офисе на 30 человек и возьми под управление три компании со 150 сотрудниками.
 
 ## Как играть
 
@@ -11,6 +11,32 @@
 Смена начинается в 09:00 на паузе. Пробел запускает или останавливает часы. Клавиша N переносит к ближайшему событию. Прогресс хранится в текущем браузере. У сайта и локального файла отдельные сохранения.
 
 Все компьютеры, сотрудники и инциденты вымышлены. Учебный терминал принимает команды внутри игры, без доступа к ОС и реальным серверам. Начни с `help` и `hosts`.
+
+## v1.3.1 · Русский / English
+
+Открой **Настройки → Язык / Language → English**. Русский остаётся языком по умолчанию. Менять язык можно прямо во время смены. Браузер запоминает выбор отдельно от карьеры.
+
+**English players** can select **English** in the top-right settings menu. Switch languages mid-shift without losing your queue. For offline play, extract the ZIP and open `Adminskaya.html` in your browser.
+
+![Выбор языка в настройках](docs/screenshots/v1.3.1-language.png)
+
+### Заявки и подсказки
+
+На английском доступны заявки, ответы коллег, подсказки и отчёты. Сотрудники из других стран по-прежнему пишут на своём языке и присылают ребусы.
+
+![Запрос на восстановление вчерашней сметы](docs/screenshots/v1.3.1-tickets.png)
+
+### Терминал
+
+Команды и адреса узлов прежние. Справка, журналы и названия операций меняются вместе с интерфейсом. Поиск через `hosts` и `grep` учитывает выбранный язык.
+
+![Проверка резервной копии на BACKUP](docs/screenshots/v1.3.1-terminal.png)
+
+### Серверная и остальные разделы
+
+Переведены стойки и мониторинг, карта сети, расследования, карьера и подсказки по обороне. Оба языка встроены в один HTML-файл.
+
+![Стойки и виртуальные машины](docs/screenshots/v1.3.1-racks.png)
 
 ## v1.3 · Инфраструктура и расследования L3
 
@@ -247,6 +273,7 @@
 
 | Выпуск | Что появилось | Скриншоты |
 | --- | --- | --- |
+| [v1.3.1 · Второй язык](https://github.com/ZagreyDK/adminskaya/releases/tag/v1.3.1) | Переключение между русским и английским во время смены | [Настройки](docs/screenshots/v1.3.1-language.png) · [Заявки](docs/screenshots/v1.3.1-tickets.png) · [Терминал](docs/screenshots/v1.3.1-terminal.png) · [Серверная](docs/screenshots/v1.3.1-racks.png) |
 | [v1.3 · Инфраструктура и расследования L3](https://github.com/ZagreyDK/adminskaya/releases/tag/v1.3) | Конструктор сети, резервирование, скрытые причины, командная диагностика и новый лоу-фай | [Схема](docs/screenshots/v1.3-map.png) · [VLAN](docs/screenshots/v1.3-vlan.png) · [Резерв](docs/screenshots/v1.3-reserve.png) · [Исполнитель](docs/screenshots/v1.3-assign.png) · [Команда](docs/screenshots/v1.3-team.png) · [Отчёты](docs/screenshots/v1.3-case.png) · [Разбор](docs/screenshots/v1.3-solved.png) · [Музыка](docs/screenshots/v1.3-music.png) |
 | [v1.2 · Кибероборона и зарплаты](https://github.com/ZagreyDK/adminskaya/releases/tag/v1.2) | Справочник противников, обмен башнями, возврат 90%, новые оклады и премия | [Угрозы](docs/screenshots/v1.2-guide.png) · [Противник](docs/screenshots/v1.2-enemy.png) · [Башня](docs/screenshots/v1.2-tip.png) · [Перенос](docs/screenshots/v1.2-move.png) · [Продажа](docs/screenshots/v1.2-sale.png) · [Оклады](docs/screenshots/v1.2-salary.png) · [Прогноз](docs/screenshots/v1.2-pay.png) · [Итоги](docs/screenshots/v1.2-receipt.png) |
 | [v1.1 · Серверная и мониторинг](https://github.com/ZagreyDK/adminskaya/releases/tag/v1.1) | Стойки, ВМ, перенос сервисов, графики нагрузки и аварии | [Стойки](docs/screenshots/v1.1-racks.png) · [Новая ВМ](docs/screenshots/v1.1-create.png) · [Перенос](docs/screenshots/v1.1-transfer.png) · [Мониторинг](docs/screenshots/v1.1-monitor.png) · [Учения](docs/screenshots/v1.1-outage.png) |
@@ -278,6 +305,7 @@ node test-group.cjs
 node test-room.cjs
 node test-rewards.cjs
 node test-ops.cjs
+node test-locale.cjs
 ```
 
 Шрифт Rubik включён в сборку. [Лицензия SIL Open Font License 1.1](fonts/LICENSE).

@@ -13,7 +13,7 @@ function consoleView(){
 const remote=cli.remote,examples=sideExamples(),q=open()&&here(open())?open():localQueue()[0];
 const groups={guide:'Команды',hosts:'Узлы',tickets:'Заявки',...(remote?{ops:'Ремонт'}:{})};
 if(!groups[cli.side]){cli.side='guide';return consoleView()}
-return '<section class="consoleLayout"><div class="frame consoleBox"><div class="cliBar"><b>'+ic('terminal',19)+hostTitle()+'</b><span>'+(remote?'SSH · '+addr(remote):'Локальная консоль')+'</span>'+(cli.follow?btn('unfollow','Прервать','clean'):btn('wipe','Очистить','clean'))+'</div><div id="transcript" tabindex="0" role="log" aria-label="Вывод терминала"></div><form id="cmdform" autocomplete="off"><span id="prompt"></span><input aria-label="Команда" id="cmdline" maxlength="256" placeholder="Введи команду" autocapitalize="off" spellcheck="false" autocomplete="off"><button type="submit" title="Выполнить (Enter)" aria-label="Выполнить">↵</button></form><div id="complete"></div><div class="cliFoot"><span>Tab · дополнить</span><span>↑ ↓ · история</span><span>Ctrl+C · прервать</span></div></div>'+
+return '<section class="consoleLayout"><div class="frame consoleBox"><div class="cliBar"><b>'+ic('terminal',19)+hostTitle()+'</b><span>'+(remote?'SSH · '+addr(remote):'Локальная консоль')+'</span>'+(cli.follow?btn('unfollow','Прервать','clean'):btn('wipe','Очистить','clean'))+'</div><div id="transcript" tabindex="0" role="log" aria-label="Вывод терминала"></div><form id="cmdform" autocomplete="off"><span id="prompt"></span><input aria-label="Команда терминала" id="cmdline" maxlength="256" placeholder="Введи команду" autocapitalize="off" spellcheck="false" autocomplete="off"><button type="submit" title="Выполнить (Enter)" aria-label="Выполнить">↵</button></form><div id="complete"></div><div class="cliFoot"><span>Tab · дополнить</span><span>↑ ↓ · история</span><span>Ctrl+C · прервать</span></div></div>'+
 '<section class="frame manual"><div class="listCap"><h2>Шпаргалка</h2>'+ic('bulb')+'</div><div class="cliTabs">'+Object.entries(groups).map(([k,t])=>btn('section:'+k,t,cli.side===k?'hot':'')).join('')+'</div><p class="sub">Нажми на пример, чтобы вставить его. Enter выполняет команду.</p><div id="samples">'+(examples.length?examples.map(([cmd,txt],i)=>btn('insert:'+i,'<code>'+cmd+'</code><small>'+txt+'</small>','sample')).join(''):'<p class="sub">Нет доступных записей.</p>')+'</div></section></section>'+
 '<div class="ticketLine">'+(q?btn('sel:'+q.n,ic('tickets',16)+'№'+q.n+' · '+ticketTitle(q),'link')+btn('clue',ic('bulb',15)+'Подсказка','link'):'Очередь пуста')+btn('catalog','＋ Учебная заявка','catalog')+'</div>'
 }
@@ -38,11 +38,11 @@ function suggest(){
 const el=$('#complete');if(!el)return;
 let val=cli.draft.trimStart().toLowerCase();
 let candidates=val?cmdOptions().filter(x=>x.toLowerCase().startsWith(val)&&x.toLowerCase()!==val):[];
-el.replaceChildren();if(!val){el.textContent=cli.follow?'Наблюдение активно · Ctrl+C для выхода':'help — справка · Подключения только к узлам игры';return}
+el.replaceChildren();if(!val){el.textContent=localText(cli.follow?'Наблюдение активно · Ctrl+C для выхода':'help — справка · Подключения только к узлам игры');return}
 for(let sample of candidates.slice(0,4)){
 let b=document.createElement('button');b.type='button';b.textContent=sample;b.onclick=()=>fillCmd(sample);el.appendChild(b)
 }
-if(!candidates.length)el.textContent='Enter · выполнить';return candidates
+if(!candidates.length)el.textContent=localText('Enter · выполнить');return candidates
 }
 function fillCmd(x){
 const inp=$('#cmdline');if(!inp)return;
@@ -51,8 +51,8 @@ inp.value=x;cli.draft=x;focusInput();inp.setSelectionRange(x.length,x.length);su
 function mountShell(){
 const log=$('#transcript'),inp=$('#cmdline');
 if(!inp)return;
-if(!cli.started){cli.started=true;writeLine('АДМИНСКАЯ  /  '+firm().domain+'  /  v1.3','echo');writeLine('Учебная консоль · все машины и данные вымышлены.\n\nНачни с hosts или выбери узел в шпаргалке.\nhelp ssh — как подключиться к серверу.\nhelp — список команд. Пароли здесь не нужны.','dim')}
-for(const line of cli.lines){const pre=document.createElement('pre');pre.textContent=line.text;pre.className=line.kind;log.appendChild(pre)}
+if(!cli.started){cli.started=true;writeLine('АДМИНСКАЯ  /  '+firm().domain+'  /  v1.3.1','echo');writeLine('Учебная консоль · все машины и данные вымышлены.\n\nНачни с hosts или выбери узел в шпаргалке.\nhelp ssh — как подключиться к серверу.\nhelp — список команд. Пароли здесь не нужны.','dim')}
+for(const line of cli.lines){const pre=document.createElement('pre');pre.textContent=line.kind==='echo'&&!line.text.startsWith('АДМИНСКАЯ')?line.text:localText(line.text);pre.className=line.kind;log.appendChild(pre)}
 log.scrollTop=cli.scroll??log.scrollHeight;
 log.onscroll=()=>{if(log.isConnected)cli.scroll=log.scrollHeight-log.scrollTop-log.clientHeight<10?null:log.scrollTop};
 log.onclick=()=>{if(!window.getSelection().toString())focusInput()};

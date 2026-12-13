@@ -740,3 +740,5 @@ nav .newMail{background:#ffd878;color:#6b3627}
 @media(max-width:485px){.opNav .opBtn svg{display:none}.opNav .opBtn{font-size:11px;padding:7px 3px}.opCards{grid-template-columns:1fr}.opCards>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}.opCards b{width:100%}.opCards small{font-size:11px}}
 @media(min-width:1121px){.tabrow nav button{gap:4px;padding-inline:3px}.tabrow nav button em{font-size:11px}}
 @media(min-width:1121px) and (max-width:1230px){.tabrow nav button{font-size:12px;padding-inline:2px}.tabrow nav button .icon{width:15px}}
+
+.languages{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0}.languages b{margin-right:auto}.languages button[aria-pressed=true]{color:white;background:#7151d9}

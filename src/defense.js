@@ -304,7 +304,7 @@ function draw(canvas,now){
   const g=d(),w=g.wave,c=canvas.getContext('2d');
   const time=freezeArt?0:now/1000;
   const rect=(x,y,b,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),b,h)};
-  const text=(s,x,y,color,size=12)=>{c.fillStyle=color;c.textAlign='center';c.font='600 '+size+'px Rubik, sans-serif';c.fillText(s,x,y)};
+  const text=(s,x,y,color,size=12)=>{c.fillStyle=color;c.textAlign='center';c.font='600 '+size+'px Rubik, sans-serif';c.fillText(localText(s),x,y)};
   const glow=(x,y,r,col)=>{
     const a=c.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,col);a.addColorStop(1,col.slice(0,7)+'00');rect(x-r,y-r,r*2,r*2,a)
   };
@@ -496,7 +496,7 @@ function drawCampus(canvas,now){
   const frame=freezeArt||!speed||dlg.open?1:Math.min(1,(now-lastTick)*speed/2000);
   c.imageSmoothingEnabled=false;c.lineJoin='round';
   const rect=(x,y,b,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),b,h)};
-  const text=(s,x,y,color,size=15)=>{c.fillStyle=color;c.textAlign='center';c.font='600 '+size+'px Rubik, sans-serif';c.fillText(s,x,y)};
+  const text=(s,x,y,color,size=15)=>{c.fillStyle=color;c.textAlign='center';c.font='600 '+size+'px Rubik, sans-serif';c.fillText(localText(s),x,y)};
   const stroke=(pts,color,size)=>{c.strokeStyle=color;c.lineWidth=size;c.beginPath();for(const [x,y] of pts)c.lineTo(x,y);c.stroke()};
   const pixels=(rows,x,y,pal,z)=>rows.forEach((row,j)=>[...row].forEach((a,i)=>{if(pal[a])rect(x+(i-row.length/2)*z,y+(j-rows.length/2)*z,z,z,pal[a])}));
   const circ=(x,y,r,col,b=2)=>{c.strokeStyle=col;c.lineWidth=b;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.stroke()};
@@ -697,7 +697,7 @@ function showIntel(el){
 }
 function displayTip(html,a){
   const tip=document.createElement('div');
-  tip.id='tdTip';tip.setAttribute('role','tooltip');tip.innerHTML=html;document.body.appendChild(tip);
+  tip.id='tdTip';tip.setAttribute('role','tooltip');tip.innerHTML=localHTML(html);document.body.appendChild(tip);
   const width=tip.offsetWidth,h=tip.offsetHeight;
   const left=a.right+width+16<=innerWidth?a.right+10:a.left>=width+16?a.left-width-10:(innerWidth-width)/2;
   const top=a.bottom+10+h>innerHeight?a.top-h-10:a.bottom+10;
