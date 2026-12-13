@@ -39,7 +39,7 @@ async function test(channel){
   await td('zoom-9');
   await ev("advance(4);update()");
   const map=await p.locator('#perimeter').boundingBox();
-  await p.mouse.move(map.x+map.width*208/1040,map.y+map.height*73/930);
+  await p.mouse.move(map.x+map.width*221/1280,map.y+map.height*86/814);
   await check("$('#tdTip')?.textContent.includes(' HP')&&$('#tdTip').textContent.includes('Анти-DDoS')");
   await check("Array.from(document.querySelectorAll('.threatBtn b')).reduce((a,b)=>a+Number(b.textContent.slice(1)),0)===state.defense.wave.units.length");
   await td('zoom-1');

@@ -26,10 +26,18 @@ const foes=[
 ];
 const times=[30,130,230,330,430],branches=['Мощность','Скорость'];
 const d=()=>state.defense;
+// IDs 0–29 stay permanent across old saves, transfers and mid-wave expansion.
+// Optional server-room sockets append in pairs without renumbering a tower.
+const extensions=[[187,355],[187,35]];
+const sector=i=>i<30?Math.floor(i/10):Math.floor((i-30)/2);
+const pad=i=>i<30?pads[i%10]:extensions[i%2];
+const area=n=>[...pads.map((_,j)=>n*10+j),...extensions.slice(0,dc.extraPads(n)).map((_,j)=>30+n*2+j)];
+const valid=i=>Number.isInteger(i)&&i>=0&&sector(i)<countSites()&&(i<30||i%2<dc.extraPads(sector(i)));
+const fieldStart=length*.34,fieldEnd=length*.62;
 const unlocked=i=>i>=10||i<6?1:i<8?2:3;
-const sector=i=>Math.floor(i/10);
+
 const zone=e=>e.zone||0;
-const pad=i=>pads[i%10];
+
 const health=n=>n?d().health[n]:d().hp;
 const healths=()=>companies.slice(0,countSites()).map((_,n)=>d()?health(n):100);
 // A reboot restores live HP only. Older saves provide HP and the breach count per site.
@@ -39,13 +47,20 @@ let zoom=-1,moving=-1;
 function expand(){
   const g=d();
   g.health??=[100,100,100];
-  while(g.slots.length<countSites()*10){
+  const prior=g.sectors??Math.min(3,Math.floor(g.slots.length/10));
+  if(prior<3&&countSites()===3)arrivalPending=true;
+  if(countSites()<3){arrivalPending=false;joinAt=-1}
+  for(let n=prior;n<countSites();n++){
     const row=Array(10).fill(null);
     const lv=loadLevel()>=19?5:loadLevel()>=12?4:3;
     for(const i of [3,4])row[i]={...baseTower(i===3?0:1,0),level:lv,branch:1};
-    g.slots.push(...row)
+    g.slots.splice(n*10,10,...row)
   }
-  if(slot>=g.slots.length)slot=0;
+  g.sectors=countSites();
+  for(let n=0;n<countSites();n++){
+    if(dc.extraPads(n))while(g.slots.length<32+n*2)g.slots.push(null)
+  }
+  if(!valid(slot))slot=0;
   zoom=moving=inspect=-1
 }
 function autoSurge(w,live){
@@ -275,7 +290,8 @@ function step(){
     if(e.hp<=0||w.freeze>0)continue;
     let slow=0;
     g.slots.forEach((t,i)=>{if(t?.kind===3&&inZone(i,e)){engage(3);slow=Math.max(slow,Math.min(hot(t)?58:48,boost(t)*.77))}});
-    e.pos+=foes[e.kind][3]*(1-slow/100)/4;
+    const zoneSlow=e.pos>=fieldStart&&e.pos<fieldEnd?dc.slow(zone(e)):0;
+    e.pos+=foes[e.kind][3]*(1-slow/100)*(1-zoneSlow/100)/4;
     if(e.pos>=length){atSite(zone(e),()=>breach(w,e));e.hp=0}
   }
   w.units=w.units.filter(e=>e.hp>0);
@@ -317,15 +333,23 @@ function emblem(i,color){
 const icons=towers.map((t,i)=>emblem(i,t[3]));
 const enemyIcons=foes.map((f,i)=>emblem(i+6,f[1]));
 
+const mw=1280,mh=814;
+const metro=()=>countSites()===3&&zoom<0;
+let arrivalPending=false,joinAt=-1;
+// Same projection for road, overlay, pointer targets, packets and tower fire.
+// Mirroring preserves lane lengths and the sector's original hit simulation.
+function iso(n,[x,y]){
+  return [640+(n===1?1:-1)*.70*(828-x+y-200),407+(n===2?1:-1)*.38*(828-x-y+200)]
+}
 const backgrounds=new Map();
 const TAU=Math.PI*2;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function draw(canvas,now){
   const g=d(),w=g.wave,c=canvas.getContext('2d'),wide=countSites()>1;
-  const sections=visibleZones(),width=wide?1040:768,height=wide?310:400;
+  const city=metro(),sections=visibleZones(),width=city?mw:wide?1040:768,height=city?mh:wide?310:400,rows=city?1:sections.length;
   const scale=wide?1.5:2,still=freezeArt||reducedMotion.matches;
-  if(canvas.width!==width*scale||canvas.height!==height*sections.length*scale){
-    canvas.width=width*scale;canvas.height=height*sections.length*scale;
+  if(canvas.width!==width*scale||canvas.height!==height*rows*scale){
+    canvas.width=width*scale;canvas.height=height*rows*scale;
   }
   c.setTransform(scale,0,0,scale,0,0);
   c.imageSmoothingEnabled=true;c.lineCap='round';c.lineJoin='round';
@@ -485,6 +509,19 @@ function draw(canvas,now){
     const col=t?towers[t.kind][3]:locked?'#8a92b1':'#bdd3fc';
     const accent=picked?'#fff092':col;
     c.save();c.translate(x,y);if(wide)c.scale(.86,.86);
+    if(t&&!support(t)){
+      const aim=w?.fx.findLast(f=>f.source===index);
+      const target=aim&&map(aim.at);
+      const theta=target?Math.atan2(target[1]-y,target[0]-x):Math.PI+Math.sin(time*.7+index)*1.8;
+      c.save();c.rotate(theta);
+      for(const offset of t.level>=4?[-5,5]:[0]){
+        box(21,offset-5,19,10,'#0c1735',3);
+        box(23,offset-3,15,6,'#a8b8d6',2);
+        box(26,offset-2,11,4,col,1);
+        if(aim)light(39,offset,16,col+'e6')
+      }
+      c.restore()
+    }
     if(picked||t&&hot(t)){
       const radius=34+Math.sin(time*3);
       light(0,0,54,'#ffdd7956');
@@ -523,15 +560,21 @@ function draw(canvas,now){
     }
     c.restore()
   }
-  function flashes(n){
+  function flashes(n,project=map){
     for(const f of w.fx){
       if(zone(f)!==n)continue;
       const p=still||!speed||dlg.open ? .32 : Math.max(0,(frame-(f.time-w.clock+4)/6)*1.7);
       if(p>=1)continue;
-      const [x,y]=map(f.at),col=f.color;
+      const [x,y]=project(f.at),col=f.color;
       c.globalAlpha=1-p;
       if(f.source>=0){
-        const [u,v]=map(pad(f.source)),ray=[[u,v],[x,y]];
+        const [u,v]=project(pad(f.source)),ray=[[u,v],[x,y]];
+        if(g.slots[f.source]?.kind===1){
+          for(let j=1;j<8;j++){
+            const t=j/8,a=Math.sin(j*17.53+f.time*8+time*16)*.064;
+            ray.splice(j,0,[u+(x-u)*t+(y-v)*a,v+(y-v)*t-(x-u)*a])
+          }
+        }
         light(u,v,31,col+'b0');line(ray,col+'35',10);line(ray,col,3.8);line(ray,'#fffef3',1.5);
         const t=Math.min(1,p*2.7);
         disc(u+(x-u)*t,v+(y-v)*t,3.3,'#ffffff');light(x,y,28,col+'cf')
@@ -549,6 +592,318 @@ function draw(canvas,now){
       c.globalAlpha=1
     }
   }
+  function slowRoad(n,project){
+    if(!dc.slow(n))return;
+    for(let lane=0;lane<2;lane++){
+      const points=[];
+      for(let j=fieldStart;j<=fieldEnd;j+=5)points.push(project(point(j,lane)));
+      line(points,'#86ffee55',city?22:26);
+      line(points,'#47fff552',city?16:21);
+      c.save();c.lineCap="butt";c.setLineDash([2.5,9]);c.lineDashOffset=-time*8;
+      line(points,'#bfffff',city?11:18);c.restore();
+      if(city)continue;
+      const [x,y]=project(point((fieldStart+fieldEnd)/2,lane));
+      box(x-22,y-9,44,18,'#09233bdd',5);
+      text('−'+dc.slow(n)+'%',x,y+5,'#8effff',13)
+    }
+  }
+  function metropolis(){
+    if(arrivalPending){arrivalPending=false;joinAt=now}
+    const begin=still||joinAt<0?1:Math.min(1,(now-joinAt)/2300);
+    const tint=['#aa97ff','#43f4dc','#ffb363'];
+    const diamond=(x,y,r)=>[[x-r,y],[x,y-r*.54],[x+r,y],[x,y+r*.54]];
+    const facet=(p,col)=>line(p,col,1,true);
+    function block(x,y,r,h,top,l,rgt,edge){
+      const [a,b,z,d]=diamond(x,y-h,r);
+      facet([a,d,[x,y+r*.54],[x-r,y]],l);
+      facet([d,z,[x+r,y],[x,y+r*.54]],rgt);
+      facet([a,b,z,d],top);
+      if(edge)line([a,b,z,d,a],edge,1.3)
+    }
+    function ellipse(x,y,r,b,fill,stroke,size=2){
+      c.beginPath();c.ellipse(x,y,r,b,0,0,TAU);
+      if(fill){c.fillStyle=fill;c.fill()}
+      if(stroke){c.lineWidth=size;c.strokeStyle=stroke;c.stroke()}
+    }
+    let seed=60701;
+    const random=(max=1)=>(seed=seed*16807%2147483647)/2147483647*max;
+    function tower(x,y,r,h,col){
+      const top=y-h;
+      block(x,y,r,h,'#23345b',fade(top,h,'#1c3465','#0d173a'),fade(top,h,'#0e1d49','#07102c'),col+'64');
+      for(const side of [-1,1]){
+        for(let i=4;i<r-2;i+=6){
+          const xx=x+side*i,ty=top+(r-i)*.54;
+          for(let yy=ty+5;yy<ty+h-7;yy+=7)if(random()<.55){
+            line([[xx,yy],[xx+side*2.7,yy-1.6]],random()<.16?'#ffcd8887':col+(side>0?'86':'4f'),2.6)
+          }
+        }
+        if(h>35){
+          const yy=top+r*.54;
+          line([[x,yy+5],[x+r*side,top+5]],col+'75',2);
+          box(x+(r-1)*side,top,1,h*.67,col+'81')
+        }
+      }
+      if(h>45){
+        block(x,top,r*.5,6,'#213566','#101733','#0c1530',col+'70');
+        if(random()>.55){
+          const t=top-16-random(27);
+          line([[x,top-6],[x,t]],'#8da4ca',1.8);
+          light(x,t,10,'#ff315080');disc(x,t,2,'#ff6081')
+        }
+      }
+    }
+    function cityBase(){
+      box(0,0,mw,mh,fade(0,mh,'#0b1134','#162952','#121137'));
+      for(let i=-24;i<25;i++){
+        const a=i*85;
+        for(const x of [-1,1]){
+          const pair=[[a,0],[a+mh*1.842*x,mh]];
+          if(i%3===0){line(pair,'#070d24',13);line(pair,'#637fc650',8)}
+          line(pair,'#9ccfff24',1)
+        }
+      }
+      // Underpasses, apartment roofs and communication pylons in the negative space.
+      for(let i=0;i<23;i++){
+        for(let j=-1;j<11;j++){
+          const x=j*143+(i%2)*71+16,y=i*39;
+          const col=['#7bafff','#ac7bff','#5395ef','#3adfff','#fa77cf'][Math.floor(random(5))];
+          const h=7+random(52)+((x>845&&y>544||x<125||x>1160)?random(55):0);
+          tower(x,y,21+random(30),h,col)
+        }
+      }
+      box(0,0,mw,mh,fade(0,mh,'#27144254','#060b23a8','#1313383f'));
+      light(111,146,431,'#733cff60');light(1108,159,407,'#10c6e14a');light(219,745,470,'#ff5a472b');
+      // Raised districts, stepped plinths and suspended dual-lane routes.
+      for(let n=0;n<3;n++){
+        const cast=p=>iso(n,p),color=tint[n];
+        const poly=[[-14,35],[35,-13],[549,-13],[684,110],[707,188],[683,292],[553,413],[41,413],[-14,354]].map(cast);
+        poly.push(poly[0]);
+        for(let y=21;y>0;y-=3)facet(poly.map(([u,v])=>[u,v+y]),y>15?'#060d29':y===15?color+'a5':'#19294e');
+        facet(poly,['#231e4b','#10354a','#352540'][n]);
+        line(poly,color+'3e',7);line(poly,color+'bd',1.7);
+        c.save();c.clip();
+        for(let a=0;a<760;a+=34)line([cast([a,0]),cast([a,400])],color+'1c');
+        for(let a=0;a<410;a+=34)line([cast([0,a]),cast([760,a])],color+'1c');
+        for(let j=0;j<68;j++){
+          const x=random(690),y=random(400),b=8+random(53);
+          line([cast([x,y]),cast([x+b,y]),cast([x+b,y+32])],color+'27',1);
+          disc(...cast([x,y]),2,color+'42')
+        }
+        c.restore();
+        for(const [a,b] of [[265,36],[345,31],[455,48],[290,357],[440,346],[125,198],[665,200]]){
+          const [x,y]=cast([a,b]);
+          block(x,y,23,9,'#354370','#182448','#09112b',color+'60');
+          block(x,y-9,16,6,'#24365c','#10152e','#171e3f',color+'a9');
+          line([[x-8,y-15],[x+8,y-15]],color+'99',2)
+        }
+        for(const run of [path.slice(1,-1),path.slice(1,-1).map(([a,b])=>[a,400-b]),path.slice(0,2),path.slice(-2)]){
+          const r=run.map(cast);
+          line(r.map(([x,y])=>[x,y+8]),'#070c20',32);
+          line(r,'#060c24',32);
+          line(r,color+'6b',28);
+          line(r,color,24);
+          line(r,'#0d1738',21);
+          line(r,color+'24',16);
+          c.setLineDash([1,8]);line(r,color+'65',3);c.setLineDash([])
+        }
+        for(const v of [111,641]){
+          const [x,y]=cast([v,200]);ellipse(x,y,18,11,'#181e41',color);ellipse(x,y,8,5,color)
+        }
+      }
+      // Off-sector skyline, ducts and antenna arrays around the datacenter.
+      for(let y=0;y<4;y++)for(let x=0;x<5;x++){
+        const xx=700+x*112+y*54,yy=574+y*66+x*19;
+        tower(xx,yy,37+random(18),47+random(80),['#34e7ec','#ab8bff','#72aefa','#ec79b6'][y])
+      }
+      for(const [x,y,r,h] of [[640,160,52,71],[640,201,35,49],[605,174,19,32],[667,172,26,34],[77,410,62,69],[125,423,26,46],[1155,433,44,59],[1221,463,41,108]]){
+        tower(x,y,r,h,'#7dc5ff')
+      }
+    }
+    const key='metro';
+    if(!backgrounds.has(key)){
+      cityBase();
+      const bg=document.createElement('canvas');bg.width=canvas.width;bg.height=canvas.height;
+      bg.getContext('2d').drawImage(canvas,0,0);backgrounds.set(key,bg)
+    }else c.drawImage(backgrounds.get(key),0,0,mw,mh);
+    // Evening air traffic above the skyline. No random calls in the animation loop.
+    for(let i=0;i<19;i++){
+      const [a,b,u,v]=[[323,-10,596,131],[950,-10,676,131],[660,654,956,481],
+        [626,757,1030,541],[261,811,510,676],[1204,8,1290,51],[26,350,189,439]][i%7];
+      const p=((time*(.052+.012*(i%4))+i*.61)%1),x=a+(u-a)*p,y=b+(v-b)*p;
+      const col=i%3?'#7edaff':'#ffc378';
+      line([[x,y],[x+(a-u)*.058,y+(b-v)*.058]],col+'75',1.8);
+      light(x,y,10,col+'99');disc(x,y,1.9,'#fffae5')
+    }
+    function server(){
+      const night=minimum()<=35;
+      const col=night?'#ff425f':'#65ffee',glow=.67+.32*Math.sin(time*(night?9:2));
+      light(640,388,136,col+'ad');
+      block(640,417,101,12,'#243862','#192040','#121735','#6886ce');
+      block(640,406,93,13,'#27385d','#232543','#171f43',col);
+      for(const [n,x,y] of [[0,605,393],[1,675,393],[2,640,414]]){
+        const hue=health(n)<=35?'#ff466e':tint[n],h=n===2?62:87;
+        block(x,y,35,h,'#455789',fade(y-h,h,'#546ba7','#1b2b56'),fade(y-h,h,'#1f3557','#152045'),hue);
+        for(let i=0;i<h-8;i+=10){
+          for(let side of [-1,1]){
+            const a=y-h+22+i;
+            const beam=(k,l,t,w)=>line([[x+side*k,a-.54*k],[x+side*l,a-.54*l]],t,w);
+            beam(3,31,'#0b122c',7);beam(6,23,'#688ec3',1.2);
+            beam(26,28,(Math.floor(time*5)+i/10+n)%6?hue:'#57628b',3)
+          }
+        }
+        block(x,y-h,27,6,'#203355','#151e43','#0c1631',hue);
+        const yy=y-h-6;
+        facet(diamond(x,yy,19),hue);light(x,yy,42,hue+'89');facet(diamond(x,yy,9),'#f8fffb');
+        c.globalAlpha=glow*.54;block(x,yy,16,26,'#ffffff15',hue+'57',hue+'34');c.globalAlpha=1
+      }
+      if(w?.shield||night||begin<1){
+        c.save();c.translate(640,375);c.scale(1,.83);
+        disc(0,0,112,col+'20');disc(0,0,111,col,2);
+        for(let j=0;j<4;j++)disc(0,0,116,col,4,time*1.7+j*1.57,time*1.7+j*1.57+.63);
+        c.restore()
+      }
+      box(597,440,86,27,'#0a142dfa',7);text('ЦОД',640,460,col,20)
+    }
+    for(let n=0;n<3;n++){
+      const cast=p=>iso(n,p),color=tint[n];
+      const [x,y]=cast([38,200]);
+      light(x,y,65,'#fe235aa8');ellipse(x,y,38,19,'#35133d','#ff4b78');
+      for(let j=0;j<3;j++){
+        const a=time*(j%2?1:-1);
+        for(let k=0;k<4;k++)disc(x,y-12,22+5*j,['#ffbd90','#fd7b95','#ff467c'][j],2,a+k*1.57,a+k*1.57+1.12)
+      }
+      glyph(6,x,y-12,1.3,'#ff5376');
+      for(let lane=0;lane<2;lane++){
+        for(let j=(time*37)%77;j<length;j+=77){
+          if(lane&&(j<73||j>length-87))continue;
+          const [x,y]=cast(point(j,lane)),[u,v]=cast(point(j+5,lane));
+          c.save();c.translate(x,y);c.rotate(Math.atan2(v-y,u-x));
+          light(0,0,12,color+'93');line([[-4,-3],[2,0],[-4,3]],w?.freeze?'#fff':color,2.4);c.restore()
+        }
+        if(begin<1){
+          const v=Math.max(0,Math.min(1,begin*1.9-.18*n));
+          const p=Array.from({length:Math.ceil(v*66)},(_,i)=>cast(point(i*length/66,lane)));
+          line(p,color+'63',34);line(p,'#fffeee',3);
+          light(...cast(point(v*length,lane)),65,'#fff9eaad')
+        }
+      }
+      slowRoad(n,cast)
+    }
+    server();
+    for(const n of sections){
+      const x=n===1?1200:80,y=n===2?780:34;
+      const col=tint[n],bar=x-69;
+      box(bar-1,y-22,140,34,col+'9f',10);
+      box(bar,y-21,138,32,'#09162efa',10);
+      text('0'+(n+1)+' · '+companies[n].tag,x,y+1,col,17);
+      if(dc.slow(n)){
+        const [u,v]=[[386,107],[894,107],[386,707]][n];
+        box(u-47,v-11,94,23,'#0e2038f7',7);text('QOS  −25%',u,v+6,'#a5fff6',16)
+      }
+    }
+    const over=canvas.parentElement.querySelector('.tdPad:hover,.tdPad:focus-visible');
+    const choose=over?+over.dataset.do.split('-')[1]:slot;
+    const selection=g.slots[choose]||hover>=0&&baseTower(hover,0);
+    if(selection){
+      const n=sector(choose),[x,y]=iso(n,pad(choose)),r=radius(selection),col=towers[selection.kind][3];
+      if(r<800){
+        c.save();c.setLineDash([7,5]);c.lineDashOffset=-time*10;
+        ellipse(x,y,r*.99,r*.537,col+'1b',col+'a2');c.restore()
+      }
+      // Exact coverage along both lanes, including whole-sector cloud support.
+      for(let lane=0;lane<2;lane++){
+        let points=[];
+        for(let j=0;j<length+5;j+=5){
+          const p=point(j,lane);
+          if(dist(p,pad(choose))<=r&&j<length)points.push(iso(n,p));
+          else if(points.length){
+            line(points,col+'68',13);line(points,'#fffddd99',2);points=[]
+          }
+        }
+      }
+    }
+    const turrets=sections.flatMap(n=>area(n)).map(i=>[i,...iso(sector(i),pad(i))]);
+    for(const [i,x,y] of turrets){
+      const t=g.slots[i];
+      if(t?.kind!==4)continue;
+      for(const [k,u,v] of turrets)if(sector(i)===sector(k)&&g.slots[k]&&!support(g.slots[k])&&dist(pad(k),pad(i))<=radius(t)){
+        c.save();c.setLineDash([2,6]);c.lineDashOffset=-time*10;
+        line([[x,y-8],[u,v-8]],'#d79aff',2.4);c.restore()
+      }
+    }
+    function turret(i,x,y){
+      const t=g.slots[i],n=sector(i),picked=i===choose,pulse=t&&hot(t);
+      const col=t?towers[t.kind][3]:tint[n],glow=picked||pulse?'#fff5b0':col;
+      ellipse(x,y+5,28,15,'#070b26bb');
+      ellipse(x,y,25,14,'#12162e',glow,2);
+      ellipse(x,y-4,24,13,'#30456e','#849ccc',1.4);
+      if(picked||pulse||i>=30){
+        light(x,y-8,43,glow+'95');
+        c.save();c.setLineDash([15,8]);c.lineDashOffset=-time*16;
+        ellipse(x,y,31,18,glow+'24',glow,2.6);c.restore()
+      }
+      if(!t){
+        ellipse(x,y-5,21,11,'#101937',glow+'99',1.4);
+        if(moving>=0)text('+'+two(i+1),x,y,'#96ffe3',14);
+        else{box(x-10,y-7.5,20,5,glow,2.4);box(x-2.5,y-15,5,20,glow,2.4)}
+        return
+      }
+      const top=y-13;
+      const aim=w?.fx.findLast(f=>f.source===i);
+      const target=aim&&iso(n,aim.at);
+      const theta=target?Math.atan2(target[1]-top,target[0]-x):Math.sin(time*.7+i)*1.38+Math.PI*(n!==1);
+      const ux=Math.cos(theta),uy=Math.sin(theta);
+      ellipse(x,top,22,18,'#182341',col);
+      if(!support(t)){
+        for(const offset of t.level>=4?[-4,4]:[0]){
+          const p=[[x-uy*offset,top+ux*offset],[x-uy*offset+ux*29,top+ux*offset+uy*29]];
+          line(p,'#090f28',8);line(p,'#8192ba',4.5);line(p,col,2.4);
+          if(aim)light(...p[1],16,col+'e6')
+        }
+      }else ellipse(x,top,26,9+4*Math.sin(time*3),null,col,1.7);
+      light(x,top,30,col+'72');glyph(t.kind,x,top-1,1.12,col);
+      box(x-17,y+3,34,8,'#080e28',4);
+      for(let j=0;j<5;j++)box(x-14+j*6,y+5,4,4,j<t.level?col:'#3e4766',1);
+      if(t.branch>=0){
+        disc(x+17,top-14,7,'#131a37');text(t.branch?'»':'◆',x+17,top-10,'#ffe79d',11)
+      }
+    }
+    for(const t of turrets)turret(...t);
+    if(w){
+      for(const n of sections)flashes(n,p=>iso(n,p));
+      const live=w.units.filter(e=>e.delay<=w.clock).sort((a,b)=>(a.kind===4)-(b.kind===4));
+      for(const e of live){
+        const n=zone(e),boss=e.kind===4;
+        const pos=e.prev+(e.pos-e.prev)*frame,[x,y]=iso(n,point(pos,e.lane));
+        const color=w.freeze?'#82faff':boss?['#ff669e','#ffdb52','#ff7762'][n]:foes[e.kind][1],size=boss?1.64:.91;
+        const top=y-6+Math.sin(time*4+e.id)*1.7;
+        drawnEnemies.push({enemy:e,x,y:top});
+        const [u,v]=iso(n,point(Math.max(0,pos-28),e.lane));
+        line([[u,v-4],[x,top]],color+'77',6);ellipse(x,y+3,15*size,7*size,'#0b102c97');light(x,top,31*size,color+'88');
+        if(boss)for(let j=0;j<4;j++)disc(x,top,20*size,color,2.7,time+j*1.57,time+j*1.57+.93);
+        glyph(6+e.kind,x,top,size,color);
+        const bar=28*size,h=top-20*size;
+        box(x-bar/2-1,h-1,bar+2,6,'#0c132c',3);box(x-bar/2,h,bar*e.hp/e.max,4,color,2)
+      }
+    }
+    // Frontmost pad on hover/focus so a boss cannot hide a valid build point.
+    if(over||moving>=0||!g.slots[choose])for(const t of turrets){
+      if(t[0]===choose||moving>=0&&!g.slots[t[0]])turret(...t)
+    }
+    // A compact readout in the fourth quadrant leaves all combat lanes clear.
+    box(836,590,416,199,'#969ff597',17);box(837,591,414,197,'#09142cf6',16);
+    text('ЦОД  /  '+(w?'Идёт атака':'Оборона'),1044,624,'#e7ebff',22);
+    for(const n of sections){
+      const hp=health(n),col=hp>35?tint[n]:'#ff647f',y=661+46*n;
+      const targets=w?.units.filter(e=>zone(e)===n)||[],boss=targets.find(e=>e.kind===4&&e.delay<=w.clock);
+      text('0'+(n+1),871,y,col,18);text(companies[n].tag,953,y,'#f8f6ff',18);
+      box(1027,y-12,117,10,'#263458',5);box(1027,y-12,1.17*hp,10,col,5);text(hp+'%',1181,y,col,20);
+      if(boss){glyph(10,1229,y-7,.74,'#ff7995');box(1216,y+9,26*boss.hp/boss.max,3,'#ff7995',2)}
+      else if(w)text(targets.length,1231,y,'#b4bfe8',16)
+    }
+  }
+
+  if(city){metropolis();return}
   for(let row=0;row<sections.length;row++){
     const n=sections[row],cacheKey=width+'-'+n,hp=health(n);
     const units=w?.units.filter(e=>zone(e)===n)||[],boss=units.find(e=>e.kind===4&&e.delay<=w.clock);
@@ -569,20 +924,23 @@ function draw(canvas,now){
       c.save();c.translate(x,y);c.rotate(Math.atan2(v-y,u-x));light(0,0,14,color+'73');
       line([[-3,-4],[1,0],[-3,4]],color,2.3);c.restore()
     }
-    const selected=g.slots[slot]||hover>=0&&baseTower(hover,0);
-    if(sector(slot)===n&&selected&&selected.kind!==5&&unlocked(slot)<=state.day){
-      const [x,y]=map(pad(slot)),r=radius(selected),color=towers[selected.kind][3];
+    slowRoad(n,map);
+    const padOver=canvas.parentElement.querySelector('.tdPad:hover,.tdPad:focus-visible');
+    const choose=padOver?+padOver.dataset.do.split('-')[1]:slot;
+    const selected=g.slots[choose]||hover>=0&&baseTower(hover,0);
+    if(sector(choose)===n&&selected&&selected.kind!==5&&unlocked(choose)<=state.day){
+      const [x,y]=map(pad(choose)),r=radius(selected),color=towers[selected.kind][3];
       c.save();c.translate(x,y);if(wide)c.scale(1,.71);
       disc(0,0,r,color+'19');c.setLineDash([6,6]);disc(0,0,r,color+'cc',1.75);c.restore()
     }
-    for(let k=n*10;k<n*10+10;k++){
+    for(const k of area(n)){
       const t=g.slots[k];
       if(t?.kind===4)g.slots.forEach((v,j)=>{if(v&&!support(v)&&sector(j)===n&&dist(pad(k),pad(j))<=radius(t)){
         c.save();c.setLineDash([3,5]);c.lineDashOffset=-time*9;line([map(pad(k)),map(pad(j))],towers[4][3],2);c.restore()
       }})
     }
     endpoints(n,hp,units);
-    for(let k=n*10;k<n*10+10;k++)platform(k,...map(pad(k)));
+    for(const k of area(n))platform(k,...map(pad(k)));
     if(w)flashes(n);
     // Keep a boss legible even when lesser packets bunch up on the same bend.
     if(boss)units.push(units.splice(units.indexOf(boss),1)[0]);
@@ -606,6 +964,7 @@ function draw(canvas,now){
       text(companies[n].boss+' · '+Math.ceil(100*f)+'%',bx,26,'#ffe9fa',wide?16:14);
       box(bx-124,32,248,4,'#573155',2);box(bx-124,32,248*f,4,'#ff76aa',2)
     }
+    if(padOver&&valid(choose)&&sector(choose)===n)platform(choose,...map(pad(choose)));
     if(hp<=35){c.strokeStyle='#ff5a78';c.lineWidth=7;c.strokeRect(0,0,width,height)}
     c.restore()
   }
@@ -616,12 +975,12 @@ const mapX=x=>x+94,mapY=y=>Math.round(y*.71)+13;
 const tones=['#ac9aff','#65efcd','#ffaf62'];
 const targetClass=i=>moving<0?'':i===moving?' sourcePad':!d().slots[i]&&state.day>=unlocked(i)?' openPad':'';
 function campusView(w){
-  const sections=visibleZones(),h=310*sections.length;
+  const sections=visibleZones(),city=metro(),h=city?mh:310*sections.length,a=city?mw:1040;
   const tabs=button('zoom-9','Вся сеть',zoom<0?'chosen':'')+companies.slice(0,countSites()).map((c,z)=>button('zoom-'+z,c.tag+' · '+health(z)+'%',zoom===z?'chosen':'')).join('');
-  return '<div class="mapTabs">'+tabs+'</div><div class="cityScroll '+(zoom<0?'':'focused')+'"><div class="tdField cityField" style="aspect-ratio:1040/'+h+'"><canvas id="perimeter" width="1040" height="'+h+'" aria-label="Общий периметр и серверы компаний"></canvas>'+
-    sections.map((z,row)=>pads.map(([x,y],j)=>{
-      const i=z*10+j,t=d().slots[i];
-      return '<button class="tdPad'+targetClass(i)+'" aria-label="'+companies[z].tag+' · площадка '+(i+1)+' · '+(t?towers[t.kind][0]:'свободна')+'" aria-pressed="'+(slot===i)+'" style="left:'+mapX(x)/10.4+'%;top:'+(mapY(y)+310*row)*100/h+'%" data-do="td:pad-'+i+'"></button>'
+  return '<div class="mapTabs">'+tabs+'</div><div class="cityScroll '+(zoom<0?'':'focused')+'"><div class="tdField cityField'+(city?' metro':'')+'" style="aspect-ratio:'+a+'/'+h+'"><canvas id="perimeter" width="'+a+'" height="'+h+'" aria-label="Общий периметр и серверы компаний"></canvas>'+
+    sections.map((z,row)=>area(z).map(i=>{
+      const [x,y]=pad(i),t=d().slots[i],[u,v]=city?iso(z,[x,y]):[mapX(x),mapY(y)+310*row];
+      return '<button class="tdPad'+targetClass(i)+'" aria-label="'+companies[z].tag+' · площадка '+(i+1)+' · '+(t?towers[t.kind][0]:'свободна')+'" aria-pressed="'+(slot===i)+'" style="left:'+u*100/a+'%;top:'+v*100/h+'%" data-do="td:pad-'+i+'"></button>'
     }).join('')).join('')+(drone(w)?'<div class="courier">'+button('drop',droneArt,'tdDrone')+'</div>':'')+'</div></div>'
 }
 function animation(){
@@ -706,7 +1065,7 @@ function pointAtEnemy(){
   if(!cursor||!cursor.canvas.isConnected||dlg.open){cursor=null;if(showing?.id==='perimeter')hideIntel();return}
   const {canvas,x,y}=cursor,rect=canvas.getBoundingClientRect();
   const wide=countSites()>1;
-  const px=(x-rect.left)*(wide?1040:768)/rect.width,py=(y-rect.top)*(wide?310*visibleZones().length:400)/rect.height;
+  const px=(x-rect.left)*(metro()?mw:wide?1040:768)/rect.width,py=(y-rect.top)*(metro()?mh:wide?310*visibleZones().length:400)/rect.height;
   const hit=drawnEnemies.findLast(m=>Math.hypot(m.x-px,m.y-py)<=(m.enemy.kind===4?36:20));
   if(!hit){if(showing===canvas)hideIntel();return}
   const e=hit.enemy,key=e.id+'-'+e.hp;
@@ -761,7 +1120,7 @@ function moveView(){
     '<div class="tdTower">'+icons[t.kind]+'<h3>'+towers[t.kind][0]+'</h3></div><b>'+from+' · №'+two(moving+1)+' · ур. '+t.level+'</b>'+
     '<p>Выбери компанию и свободный «+» на карте или номер площадки ниже. Перенос стоит 150 ₽. Все улучшения сохранятся.</p>'+
     companies.slice(0,countSites()).map((c,n)=>{
-      const free=pads.map((_,j)=>10*n+j).filter(k=>!d().slots[k]&&state.day>=unlocked(k));
+      const free=area(n).filter(k=>!d().slots[k]&&state.day>=unlocked(k));
       return '<div class="destinations">'+button('zoom-'+n,c.tag+' · '+health(n)+'% '+ic('arrow',15),'transferSite'+(zoom===n?' selected':''))+
         '<div>'+(free.map(k=>button('pad-'+k,two(k+1),'targetSlot',available()<150)).join('')||'<small>Свободных мест нет</small>')+'</div></div>'
     }).join('')+
@@ -770,7 +1129,7 @@ function moveView(){
 }
 function relocate(from,to){
   const g=d(),t=g.slots[from],other=g.slots[to];
-  if(!t||from===to||!Number.isInteger(to)||to<0||to>=g.slots.length||state.day<unlocked(to))return;
+  if(!t||from===to||!valid(to)||state.day<unlocked(to))return;
   if(!debit(150))return tell('На перенос нужно 150 ₽');
   g.slots[to]=t;g.slots[from]=other;
   if(g.wave?.pad===from)g.wave.pad=to;else if(g.wave?.pad===to)g.wave.pad=from;
@@ -832,17 +1191,19 @@ function view(){
   guide()+'<div class="tdGrid"><div><div class="frame tdBoard"><div class="tdHead"><div><b>'+headline+'</b><small>'+info+'</small></div><span class="'+(w?'tdAlert':'')+'">'+status+'</span>'+action+'</div>'+
   (countSites()>1?campusView(w):'<div class="routes"><b>Нагрузка '+(w?.level||loadLevel())+'/25</b>'+[0,1].map(l=>'<span>'+(l?'Юг':'Север')+' · '+(w?w.units.filter(e=>e.lane===l).length:waiting?plan(n).filter((_,i)=>laneFor(n,i)===l).length:0)+'</span>').join('')+'</div>'+
   '<div class="tdField"><canvas width="768" height="400" id="perimeter" aria-label="Маршрут пакетов от интернета к серверам"></canvas>'+
-  pads.map(([x,y],i)=>'<button class="tdPad'+targetClass(i)+'" aria-label="Площадка '+(i+1)+' · '+(g.slots[i]?towers[g.slots[i].kind][0]:unlocked(i)>state.day?'закрыта':'свободна')+'" aria-pressed="'+(slot===i)+'" style="left:'+x/7.68+'%;top:'+y/4+'%" data-do="td:pad-'+i+'"></button>').join('')+
+  area(0).map(i=>'<button class="tdPad'+targetClass(i)+'" aria-label="Площадка '+(i+1)+' · '+(g.slots[i]?towers[g.slots[i].kind][0]:unlocked(i)>state.day?'закрыта':'свободна')+'" aria-pressed="'+(slot===i)+'" style="left:'+pad(i)[0]/7.68+'%;top:'+pad(i)[1]/4+'%" data-do="td:pad-'+i+'"></button>').join('')+
   (drone(w)?button('drop',droneArt,'tdDrone'):'')+
   '</div>')+'<div class="tdTools">'+tactics+mode+'</div></div><div class="tdNews">'+ic('log',17)+'<span>'+g.note+'</span></div></div>'+
   '<aside class="frame tdSide">'+buildView()+'</aside></div>'+
+  '<div class="tdLink">'+ic('server',17)+'<span><b>'+companies[sector(slot)].tag+'</b>'+(dc.extraPads(sector(slot))||dc.slow(sector(slot))?[dc.extraPads(sector(slot))?'+2 доп. площадки':'',dc.slow(sector(slot))?'−25% · замедление на полосах':''].filter(Boolean).join(' · '):'Серверная даёт ещё две площадки и замедление на участке дороги.')+'</span>'+button('racks',ic('server',16)+'Серверная','dcBtn')+'</div>'+
   '<div class="frame tdBottom"><div><b>Смена '+state.day+' · отражено '+g.wins+'/5</b><small>Пакетов уничтожено · '+g.kills+' · прорывов '+g.leaks+' · доходы +'+money(g.income)+' · расходы −'+money(g.spent)+'</small></div>'+
   button('factory',g.factory?'Автоулучшение · '+(g.autoBuild?'вкл.':'выкл.'):'Автоулучшение · 1 500 ₽','improve'+(g.autoBuild?' enabled':''),!g.factory&&available()<1500)+'</div></section>'
 }
 function help(){
   modal('Кибероборона','<p>Пять волн за смену. Каждая пятая с боссом. Оборона идёт по игровым часам даже на других вкладках. Нажми «Вызвать волну», чтобы начать раньше. На паузе можно строить.</p>'+
     '<h3>Выбери площадку «+»</h3><p>Башни стреляют сами. На третьем уровне выбери специализацию. Зоны анализаторов не складываются. При продаже возвращается 90% цены покупки и оплаченных улучшений. Перенос и бесплатные уровни в сумму не входят. Наведи курсор на защиту или угрозу для подсказки. На телефоне нажми тип угрозы или название установленной башни. Первый Firewall бесплатный. Во второй и третий дни откроются ещё по две площадки.</p>'+
-    '<h3>Группа компаний</h3><p>У каждой сети свои серверы и десять площадок. Выбери район для увеличения. Башни работают в своём секторе, общие способности доступны раз за волну. За 150 ₽ перенеси башню в любой район. Если выбрать занятую площадку, можно обменять башни. Для личной премии к концу смены у каждого сервера должно остаться больше 80% здоровья, а доля закрытых заявок должна быть выше 80%. Урон и последствия прорыва получит конкретная компания. Новые районы вступают в бой со следующей волны.</p>'+
+    '<h3>ЦОД</h3><p>Когда подключены все три компании, районы защищают общий ЦОД. У каждой секции свой запас здоровья.</p><p>В серверной можно открыть две дополнительные площадки и замедлять цели на 25% на участке обеих дорог. Эффект применяется к оставшейся после фильтра скорости.</p>'+
+    '<h3>Группа компаний</h3><p>У каждой сети свои серверы и десять базовых площадок. Выбери район для увеличения. Башни работают в своём секторе, общие способности доступны раз за волну. За 150 ₽ перенеси башню в любой район. Если выбрать занятую площадку, можно обменять башни. Для личной премии к концу смены у каждого сервера должно остаться больше 80% здоровья, а доля закрытых заявок должна быть выше 80%. Урон и последствия прорыва получит конкретная компания. Новые районы вступают в бой со следующей волны.</p>'+
     '<h3>Два маршрута</h3><p>Север и юг сходятся у серверов. Счётчики показывают оставшиеся цели с учётом подкрепления. Урон и число противников зависят от уровня админа до 25-го включительно. Уровень фиксируется в начале волны.</p>'+
     '<p>Выбери башню и переключи приоритет цели. Раз в волну на 6 минут можно разогнать одну башню. Радиус +42, урон +65%, у поддержки усиливается эффект. Клик по дрону в центре карты даёт чип для лаборатории.</p>'+
     '<h3>Противники</h3><p>Красные DDoS идут толпой. Фиолетовые вирусы живучие, жёлтый спам быстрый, оранжевые боты идут группами. Розовый босс снимает 40% защиты. Обычный прорыв снимает 10%. При нуле защита перезапускается, стресс растёт на 10.</p>'+
@@ -854,6 +1215,13 @@ function help(){
 function action(arg){
   const [cmd,num]=arg.split('-'),k=+num,g=d(),t=g.slots[slot];
   hideIntel();
+  if(cmd==='racks'){
+    switchSite(sector(slot));mode='main';tab='room';dc.action('racks');window.scrollTo(0,0);return
+  }
+  if(cmd==='sector'){
+    slot=dc.extraPads(site())?30+2*site():site()*10;
+    moving=hover=zoom=inspect=-1;tab='security';mode='main';update();window.scrollTo(0,0);return
+  }
   if(cmd==='help'){help();return}
   if(state.min>=540)return;
   if(cmd==='lab'){lab();return}
@@ -880,7 +1248,7 @@ function action(arg){
     if(moving>=0){slot=moving;moving=-1;if(zoom>=0)zoom=sector(slot)}
     else if(t){moving=slot;zoom=-1}
   }
-  if(cmd==='pad'&&Number.isInteger(k)&&k>=0&&k<g.slots.length){
+  if(cmd==='pad'&&valid(k)){
     if(moving>=0){
       if(k===moving)return tell('Выбери другую площадку или отмени перенос.');
       if(state.day<unlocked(k))return tell('Эта площадка пока закрыта.');
@@ -893,7 +1261,7 @@ function action(arg){
   }
   if(cmd==='swap'&&moving>=0&&dlg.open&&g.slots[k]){dlg.close();relocate(moving,k)}
   if(moving>=0&&['sell','build','confirm'].includes(cmd))return tell('Сначала заверши перенос');
-  if(cmd==='build'&&!t&&unlocked(slot)<=state.day&&towers[k]&&debit(towers[k][1])){
+  if(cmd==='build'&&!t&&valid(slot)&&unlocked(slot)<=state.day&&towers[k]&&debit(towers[k][1])){
     g.slots[slot]=baseTower(k,towers[k][1]);hover=-1;
     event(towers[k][0]+' · площадка '+two(slot+1)+' · −'+money(towers[k][1]))
   }

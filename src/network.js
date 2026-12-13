@@ -105,14 +105,14 @@ return html
 }
 function led(status){return '<span class="led '+status+'"></span>'}
 function mapNode(key,icon,title,sub,status){
-return btn('node:'+key,'<span>'+ic(icon,17)+'</span><b>'+title+'</b><small>'+sub+'</small>','unit'+(focus===key?' picked':''))
+return btn('node:'+key,'<span>'+motion.model(key)+'</span><b>'+title+'</b><small>'+sub+'</small>','unit'+(focus===key?' picked':''))
 }
 function networkView(){
 let type=focus[0],n=+focus.slice(1);
 let inspect=type==='p'?pcPanel(n):type==='d'?deptPanel(n):servicePanel(n);
-return '<div class="mapdesk"><section class="frame topology"><div class="listCap"><h2>Карта сети</h2><span>'+firm().domain+' · '+firm().size+' ПК</span></div>'+
+return '<div class="mapdesk"><section class="frame topology"><div class="netTraces" aria-hidden="true"></div><div class="listCap"><h2>Карта сети</h2><span>'+firm().domain+' · '+firm().size+' ПК</span></div>'+
 '<div class="sub">Выбери узел для осмотра, пинга и чтения логов.</div>' +
-'<div class="rootnode">'+btn('node:s0',ic('network',18)+'CORE · Ядро сети','rootbtn')+'</div>'+
+'<div class="rootnode">'+btn('node:s0',motion.model('s0')+'CORE · Ядро сети','rootbtn')+'</div>'+
 '<div class="busrow servers">'+[1,2,9,3,4,5,6,7].map(j=>mapNode('s'+j,'server',nodes[j][0],'')).join('')+'</div>'+
 (site()?'<div class="devHead">Сервисы · '+firm().tag+'</div><div class="siteRow">'+specialKeys().map(j=>mapNode('s'+j,'server',nodes[j][0],nodes[j][1])).join('')+'</div>':'')+
 '<div class="devHead">Коммутаторы отделов</div><div class="busrow switches">'+siteDepts[site()].map((d,k)=>mapNode('d'+k,'network',sw(k),d)).join('')+'</div>'+
@@ -125,7 +125,7 @@ if(state.job)return tell('Сначала заверши текущую рабо�
 const q=fault(id,i),[name,on,off]=controls[id],act=q?on:off;
 if(!act)return;
 const host=scope(id,i),node=host[0]==='p'?pc(i):host[0]==='d'?sw(deptOf(i)):nodes[cases[id].sys][0];
-modal(node+' · '+name,'<p>'+act+' · '+jobMinutes(duration(id),q)+' мин</p><p class="sub">Изменение вступит в силу после завершения работы.</p>'+btn('apply:'+id+'-'+i,ic('tool',17)+act,'action primary')+btn('close','Отмена','action'))
+modal(node+' · '+name,(['lan','keys','mouse','usb'].includes(id)?motion.cable(id!=='usb'&&!!q,id):'')+'<p>'+act+' · '+jobMinutes(duration(id),q)+' мин</p><p class="sub">Изменение вступит в силу после завершения работы.</p>'+btn('apply:'+id+'-'+i,ic('tool',17)+act,'action primary')+btn('close','Отмена','action'))
 }
 function networkAction(a,arg){
 if(a==='node')locate(arg);
@@ -145,7 +145,7 @@ if(q)requestWire(arg,q.who);else tell('Нет подходящих объект�
 if(a==='empty')tell('Порт свободен');
 if(a==='cable'){
 let [n,j]=arg.split('-').map(Number),q=state.queue.find(x=>x.n===n);
-if(q&&q.ports.includes(j)){if(state.job)return tell('Сначала заверши работу');modal(sw(deptOf(q.who))+' · P'+two(j),'<p>Сосед — этот же коммутатор, P'+two(q.ports.find(z=>z!==j))+'.</p>'+btn('apply:loop-'+q.who,'Снять кабель · '+jobMinutes(duration('loop'),q)+' мин','action primary')+btn('close','Назад','action'))}
+if(q&&q.ports.includes(j)){if(state.job)return tell('Сначала заверши работу');modal(sw(deptOf(q.who))+' · P'+two(j),motion.cable(false)+'<p>Сосед — этот же коммутатор, P'+two(q.ports.find(z=>z!==j))+'.</p>'+btn('apply:loop-'+q.who,'Снять кабель · '+jobMinutes(duration('loop'),q)+' мин','action primary')+btn('close','Назад','action'))}
 }
 if(a==='probe'){
 if(state.job)return tell('Сначала заверши текущую работу');

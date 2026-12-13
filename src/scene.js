@@ -215,6 +215,29 @@ function drawMovie(t,b,go){
   c.restore();
   hardware(t,b);
   if(go<1)person(t,b,go);
+  // One runaway Escape key bounces past the employee as the caption changes.
+  if(b>=.08){
+    const flight=Math.min(1.38,b);
+    const y=59-113*flight+102*flight**2;
+    const ground=(113+Math.sqrt(113**2+4*102*38))/204;
+    const bounce=Math.max(0,b-ground);
+    const altitude=b<ground?y:97+(bounce<.42?102*bounce*(bounce-.42):0);
+    at(86+68*flight,altitude,Math.PI*2*flight/1.38-.12,()=>{
+      rect(-6,-4,12,8,'#6a558a',1,ink,.8);
+      rect(-6,-5,12,7,'#fff3d4',1,ink,.77);
+      c.font='bold 4.5px Rubik, sans-serif';c.fillStyle=ink;c.textAlign='center';c.fillText('Esc',0,.12)
+    })
+  }
+  if(b>0){
+    // Residual smoke escapes the now-open computer.
+    for(let i=0;i<6;i++){
+      const progress=(b*.54+i/6)%1;
+      at(38+Math.sin(i+progress*4)*3-progress*4,63-progress*28,0,()=>{
+        c.globalAlpha=ease(b*1.6)*(1-progress)*.49;
+        oval(0,0,1.4+5*progress,1.3+4*progress,'#7c6482')
+      })
+    }
+  }
   c.restore()
 }
 
@@ -240,5 +263,5 @@ addTicket('wreck',who);log('Срыв · '+pc(who),name+' дома до след�
 if(previous&&previous.lock!=='1'){dlg.innerHTML=previous.html;dlg.dataset.locked=previous.lock;dlg.showModal()}
 else if(state.min===540)summary()
 };
-if(freezeArt)animate(start+5800);else req=requestAnimationFrame(animate)
+if(freezeArt||deskMotion.matches)animate(start+5800);else req=requestAnimationFrame(animate)
 }

@@ -35,6 +35,10 @@ recordHost(k,unit+'.service · active (running)');
 if(q)return false;
 log(j.label,'Служба активна. Перезапуск выполнен.');update();outcome('Служба активна',unit+'.service · active (running)',j.restored?'Проверочный запрос прошёл. Инцидент L3 закрыт.':'Проверь результат в журнале. Перезапуск сам по себе не исправляет конфигурацию.',true);return true
 }
+function pendingRestart(k){
+  const step=restartStep[k];
+  return step&&localQueue().some(q=>labs[q.id]?.steps[q.step]===step)?step:null
+}
 function serviceJob(k,action){
 if(noc.down(k))return 'Нет маршрута. Проверь конструктор.';
 if(dc.blocked(k))return 'Нет связи с хостом. Проверь серверную.';
@@ -43,8 +47,8 @@ if(!units[k])return 'На этом узле нет управляемых слу
 const down=stopped(k),id=unitFault(k),unit=units[k][0];
 if(action==='start'&&!down)return unit+' уже запущена.';
 if(action==='stop'&&down)return unit+' уже остановлена.';
-const step={s2:'workers',s4:'requeue',s6:'bind'}[k];
-if(!down&&step&&action==='restart'&&localQueue().some(q=>labs[q.id]?.steps[q.step]===step)){
+const step=pendingRestart(k);
+if(!down&&step&&action==='restart'){
 runOp(step,k);return busyText()
 }
 startJob({kind:'daemon',host:k,id,action,n:localQueue().find(q=>q.id===id)?.n||0,who:firm().start,label:stationName(k)+' · '+action+' '+unit},duration('dns'));return busyText()
@@ -53,7 +57,7 @@ function jobPanel(k){
 if(!units[k]||k==='s1')return '';
 const [u,n]=units[k],off=stopped(k);
 if(state.job?.host===k&&state.job.kind==='daemon')return '<div class="device"><div><b>'+n+' · '+u+'</b><small id="unitTime">'+state.job.left+' мин</small></div>'+btn('waitUnit','Дождаться','switch')+'</div>';
-return '<div class="device"><div><b>'+n+' · '+u+'</b><small>'+(off?'inactive (dead)':'active (running)')+'</small></div>'+btn('unit:'+k,off?'Запустить':'Перезапустить','switch')+'</div>'
+return '<div class="device"><div><b>'+n+' · '+u+'</b><small>'+(off?'inactive (dead)':'active (running)')+'</small></div>'+btn('unit:'+k,(off?'Запустить':'Перезапустить')+' · '+(!off&&pendingRestart(k)?opMinutes(pendingRestart(k),k):jobMinutes(duration('dns'),localQueue().find(q=>q.id===unitFault(k)),k))+' мин','switch')+'</div>'
 }
 function busyText(){
 const j=state.job;

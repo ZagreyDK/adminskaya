@@ -2,3 +2,31 @@
 .ava{align-items:flex-end}
 .ava svg,.person .ava svg{width:100%;height:100%}
 #logo{display:flex;align-items:center}
+.ava .gasp{display:none}
+.ticket:is(.escalated,.blocked,:has(.tight),:has(.p2)) .grin{display:none}
+.ticket:is(.escalated,.blocked,:has(.tight),:has(.p2)) .gasp{display:block}
+.ticket:has(.tight) .browL{transform:translate(1px,-1px) rotate(13deg);transform-box:fill-box;transform-origin:center}
+.ticket:has(.tight) .browR{transform:translate(-1px,-1px) rotate(-13deg);transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:no-preference){
+  @keyframes deskBlink{0%,46%,49%,100%{transform:scaleY(1)}47%,48%{transform:scaleY(.13)}}
+  @keyframes deskNod{0%,100%{transform:rotate(0)}40%{transform:rotate(7deg)}75%{transform:rotate(-5deg)}}
+  body:not(.deskStill) :is(.ticket,.quote,.card:hover) .ava .blink{
+    transform-origin:center;transform-box:fill-box;
+    animation:deskBlink 5.3s ease-in-out infinite;
+    animation-delay:var(--blink,0s)
+  }
+  .av1{--blink:-1.3s}.av2{--blink:-3.9s}.av3{--blink:-1.9s}.av4{--blink:-4.4s}
+  body:not(.deskStill) .ticket:hover .ava svg,body:not(.deskStill) .card:hover .ava svg{
+    animation:deskNod .55s ease-in-out;transform-origin:50% 80%
+  }
+}
+.typingPreview{width:93px;height:41px;border-radius:7px;margin:-8px 0 -8px auto;pointer-events:none}
+@media(max-width:759px){.typingPreview{display:none}}
+.goodnight{width:100%;height:auto;max-height:93px;display:block;object-fit:cover;border-radius:10px;margin-bottom:12px}
+.mishap{width:66px;float:right;pointer-events:none;margin:-6px -4px 2px 6px}
+.result:has(.mishap){display:flow-root}
+
+
+.typingPreview,.goodnight,.mishap{position:static;inset:auto;image-rendering:auto}
+.mishap{height:auto}
+.cliBar .typingPreview+button{margin-left:0}

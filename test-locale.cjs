@@ -17,7 +17,7 @@ async function test(channel){
   await click('settings');await click('lang:en');await clean();
   assert.equal(await ev('document.documentElement.lang'),'en');
   assert.equal(await ev("localText('Вт · 900 Вт')"),'Tue · 900 W');
-  assert.match(await p.title(),/Admin Desk v1\.4/);
+  assert.match(await p.title(),/Admin Desk v1\.5/);
   await click('close');
   assert.match(await p.locator('#workspace').innerText(),/Need yesterday's estimate/);
   await click('hint');await clean();await click('close');

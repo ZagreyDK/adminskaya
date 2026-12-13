@@ -52,7 +52,7 @@ function opTicket(id,host){
 function opContext(id,host){
   return opTicket(id,host)||(open()&&here(open())?open():null)
 }
-function opMinutes(id,host){return jobMinutes(opTime(id),opContext(id,host))}
+function opMinutes(id,host){return jobMinutes(opTime(id),opContext(id,host),host)}
 function runOp(id,host=focus){
 if(host==='s6'&&stopped(host))return tell(mailWait);
 if(state.job)return tell('Сначала заверши текущую работу');

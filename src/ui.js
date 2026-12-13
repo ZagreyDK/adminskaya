@@ -163,7 +163,7 @@ $('#workspace').innerHTML=localHTML(picker()+h);
 if(tab==='group')drawCards();
 if(tab==='security')defense.animation();
 if(tab==='terminal')mountShell();
-restoreUI(view)
+restoreUI(view);motion.refresh()
 }
 function musicLabel(){$('#music').innerHTML=localHTML(ic('music')+'<span>'+(playing?songs[track].title:'Музыка')+'</span>'+(playing?'<i>♫</i>':''))}
 function hud(){
@@ -204,7 +204,7 @@ dlg.dataset.locked=lock?'1':'0';if(!dlg.open)dlg.showModal()
 }
 function outcome(title,body,extra,ok){
 mode='main';if(tab==='terminal'){writeLine(clock(state.min)+'  '+title+'\n'+body+'\n'+extra,ok?'echo':'warnout');render();focusInput();if(state.min===540)summary();return}render();
-modal(title,'<div class="result '+(ok?'win':'oops')+'">'+body+'</div><p>'+extra.replaceAll(' ★','<br>★')+'</p>'+btn('close',state.min===540?'Итоги дня':tab==='network'?'К карте':tab==='diag'?'К диагностике':ok?'К очереди':'Попробовать ещё','action primary')+(state.min<540?btn('afterskip',ic('jump',16)+nextLabel(),'action') :''))
+modal(title,'<div class="result '+(ok?'win':'oops')+'">'+body+'</div><p>'+extra.replaceAll(' ★','<br>★').replace(/\+\d+ XP/g,'<b class="earnedXP">$&</b>')+'</p>'+btn('close',state.min===540?'Итоги дня':tab==='network'?'К карте':tab==='diag'?'К диагностике':ok?'К очереди':'Попробовать ещё','action primary')+(state.min<540?btn('afterskip',ic('jump',16)+nextLabel(),'action') :''))
 }
 function summary(){
 speed=0;hud();const s=state;
@@ -213,11 +213,11 @@ modal('Смена '+s.day+' · '+calendar().full,receipt()+'<div class="result w
 function help(){
 modal('Как играть','<p>Начни с офиса на 30 человек. На уровнях 7 и 14 проверь письма в «Группе». Можно подписать контракт сразу или отложить его до найма команды. Выбери заявку, чтобы открыть соответствующую сеть. При смене сети учебная сессия SSH завершается. Смена идёт с 09:00 до 18:00. Постарайся разобрать очередь до вечера.</p><h3>Время</h3><p>Нажми ▶ или пробел. На обычной скорости минута идёт две секунды. После выбора решения начнётся работа. Нажми «Дальше» или N, чтобы перейти к ближайшей заявке, напоминанию, завершению работы или концу дня. Кнопка снова поставит время на паузу. Опрос, проверка и кофе тратят время сразу. При открытом диалоге часы стоят.</p><h3>Карта сети</h3><p>Открой ПК из заявки или выбери коммутатор отдела и нужный компьютер на карте. Проверь устройства и порты. Действия меняют состояние сети. Отключишь исправное устройство — получишь новую заявку. Физические действия, например подключение кабеля, доступны на карте.</p><h3>Серверная</h3><p>Серверная компании работает в фоне со следующей смены или сразу после первого посещения. Следи за питанием и температурой стоек.</p><h3>Терминал</h3><p>Команда hosts показывает игровые адреса. Открой SSH по имени или IP. Службы доступны через systemctl, журналы через journalctl. Набери ops для операций текущего узла. wait завершит работу, hint подскажет следующий шаг. Все команды исполняет сама игра.</p><h3>Расследования</h3><p>Карта не показывает аварии. В «Диагностике» сравни пинг по IP и имени, прочитай логи нескольких узлов. На карте открой «Обслуживание» на нужном сервере или ПК. После каждой операции перечитывай логи. Подсказка в карточке содержит план ремонта. Дополнительные сценарии доступны через «＋ Учебная заявка».</p><h3>Заявки</h3><p>Уточни детали, проверь сервис и выбери решение. Иногда у разных проблем общая причина. Ошибки могут вызвать новые сбои. Подсказка всегда бесплатна.</p><h3>Карьера</h3><p>Общий ремонт закрывает все готовые заявки на том же узле. Каждый уровень повышает оклад. В конце дня получишь зарплату и премию. В «Карьере» прокачивай навыки, обустраивай стол и нанимай помощников. Найм идёт с личного счёта. Премии за их работу и расходы на зарплаты учитываются в бюджете отдела. <h3>Команда</h3>В «Карьера → Команда» настрой автоподбор для каждого помощника. Нажми «Поручить» в заявке, чтобы выбрать исполнителя. Занятый помощник выполнит поручение после текущей работы. «Взять себе» защищает заявку от автоподбора. При смене исполнителя текущий этап начинается заново. Готовые этапы сохраняются.</p><h3>Безопасность</h3><p>За смену проходит пять волн. Пока идут часы, защита работает и на других вкладках. Построй башни на свободных площадках и следи за бюджетом в «Безопасности».</p><h3>Стресс</h3><p>Нагрузка растёт с уровнем до 25-го. Срочные заявки и прорывы ускоряют рост стресса. Подробности в «Карьере». Напоминания от заждавшихся коллег ускоряют рост. При 75% ремонт займёт на 5 минут дольше. С ростом уровня закрытие заявки снимает меньше стресса, ошибка добавляет 7. При стрессе 95–99% каждую игровую минуту есть 12% риска срыва. При 100% срыв неизбежен. Кофе без улучшений снимает 16 за 10 минут, очередь в это время растёт как обычно.</p>'+btn('close','Понятно','action primary'))
 }
-function settings(){modal('Настройки',languagePicker()+'<p>'+(canSave?'Версия 1.4. Игра автоматически сохраняется в этом браузере. При переносе файла сохранение может остаться на старом месте.':'Браузер запретил автосохранение. Игра доступна до закрытия страницы.')+'</p><p>Все данные вымышлены. Игра работает без подключения к сети.</p>'+btn('art',freezeArt?'Включить анимацию':'Выключить анимацию','action')+btn('demo','Посмотреть сцену срыва','action')+btn('reset','Начать заново','action'))}
+function settings(){modal('Настройки',languagePicker()+'<p>'+(canSave?'Версия 1.5. Игра автоматически сохраняется в этом браузере. При переносе файла сохранение может остаться на старом месте.':'Браузер запретил автосохранение. Игра доступна до закрытия страницы.')+'</p><p>Все данные вымышлены. Игра работает без подключения к сети.</p>'+btn('art',freezeArt?'Включить анимацию':'Выключить анимацию','action')+btn('demo','Посмотреть сцену срыва','action')+btn('reset','Начать заново','action'))}
 function closeDialog(){dlg.close();if(state.min>=540&&!state.prep)summary()}
 dlg.oncancel=e=>{e.preventDefault();if(dlg.dataset.locked!=='1')closeDialog()};
 dlg.onclick=e=>{if(e.target===dlg&&dlg.dataset.locked!=='1'){let R=dlg.getBoundingClientRect();if(e.clientX<R.left||e.clientX>R.right||e.clientY<R.top||e.clientY>R.bottom)closeDialog()}};
-document.onchange=e=>{if(e.target.id==='source')src=e.target.value;if(e.target.id==='dest'){dst=e.target.value;render()}if(e.target.id==='host'&&e.target.value)locate(e.target.value);if(e.target.id==='filter'){filter=e.target.value;render()}};
+document.onchange=e=>{if(e.target.id==='source'){src=e.target.value;render()}if(e.target.id==='dest'){dst=e.target.value;render()}if(e.target.id==='host'&&e.target.value)locate(e.target.value);if(e.target.id==='filter'){filter=e.target.value;render()}};
 document.oninput=e=>{if(e.target.id==='volume')loud(e.target.value)};
 document.onkeydown=e=>{if(e.target.id==='cmdline')return;if(e.code==='KeyN'&&!e.repeat&&!dlg.open&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.target.tagName!=='SELECT'){e.preventDefault();jump();return}if(e.code==='Space'&&!e.repeat&&!dlg.open&&!['INPUT','SELECT'].includes(e.target.tagName)&&!(e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))){e.preventDefault();changeSpeed(speed?0:1)}};
 document.onclick=e=>{
@@ -245,7 +245,7 @@ if(a==='choose'||a==='back'){mode=a==='choose'?'fix':'main';render()}
 if(['ask','test','fix'].includes(a))act(a,n);
 if(a==='hint'&&open())showHint(open());
 if(a==='help')help();if(a==='settings')settings();
-if(a==='art'){freezeArt=!freezeArt;settings()}
+if(a==='art'){freezeArt=!freezeArt;motion.settings();settings()}
 if(a==='rest')rest();
 if(a==='music')musicPanel();
 

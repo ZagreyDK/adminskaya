@@ -115,13 +115,18 @@ if(labs[q.id]||manualIds.includes(q.id)||q.wrong.includes(index))return;
 startJob({kind:'choice',id:q.id,who:q.who,n:q.n,index,label:choices(q)[index][0]},duration('choice'))
 }
 function duration(id){return Math.max(1,(({keys:2,mouse:2,lan:3,usb:4,loop:6,quiet:3,monitor:3,dns:5,wifi:4,time:4,printer:5})[id]||10)-(id==='choice'?2*skill(1):gear(3)?1:0))+(state.stress>=75?5:0)}
-function jobMinutes(base,q){
-  return base+(q&&!q.connected&&!q.step&&!noc.major(q)?[0,10,8][tenant(q)]:0)
+function repairHost(q,step=q?.step){
+  if(!q||!cases[q.id]||q.id==='cycle')return '';
+  return labs[q.id]&&labs[q.id].steps[step]?labTarget(q,step):scope(q.id,q.who)
+}
+function jobMinutes(base,q,host){
+  const node=q?.id==='cycle'?'':host??repairHost(q);
+  return dc.timeFor(base,node,q?tenant(q):site())+(q&&!q.connected&&!q.step&&!noc.major(q)?[0,10,8][tenant(q)]:0)
 }
 function startJob(j,len){
 if(state.job||state.min>=540)return;
 const q=ticketByNo(j.n);
-len=jobMinutes(len,q||j.connection);
+len=jobMinutes(len,q||j.connection,j.host);
 if(q||j.connection)(q||j.connection).connected=true;
 delete j.connection;
 if(countSites()>1)j.label=firm().tag+' · '+j.label;

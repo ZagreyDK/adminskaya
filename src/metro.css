@@ -1,0 +1,15 @@
+.td .tdField.metro{border:none;overflow:hidden}
+.td.campus .metro .tdDrone{top:18%;left:50%}
+.td .metro .tdPad{width:4.15%;transform:translate(-50%,-66%);border-radius:45%}
+.td .metro .tdPad:hover{outline-offset:1px}
+.td .tdLink{display:flex;align-items:center;gap:6px;padding:8px 0;font-size:13px;color:#554b79}
+.td .tdLink svg{flex-shrink:0}
+.td .tdLink b{margin-right:5px}
+.td .tdLink .dcBtn{margin-left:auto;white-space:nowrap;flex-shrink:0}
+@media(max-width:550px){.td .tdLink{flex-wrap:wrap}.td .tdLink .dcBtn{margin-left:0}}
+@media(min-width:1170px){.td.campus .tdBoard{display:grid}}
+@media(max-width:1000px){
+  .td .cityScroll{overflow-x:auto}
+  .td .cityScroll .tdField.metro{min-width:860px}
+}
+@media(prefers-reduced-motion:no-preference){.td .mapTabs button{transition:background .18s ease,border-color .18s ease}}

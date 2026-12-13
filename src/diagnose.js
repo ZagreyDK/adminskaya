@@ -86,7 +86,8 @@ s9:'SQL · '+(has('walfull',3)?'только чтение':has('tx',2)?'ожид
 };
 return [stopped(k)&&k!=='s1'?units[k][0]+' · inactive (dead)':data[k]||units[k]?.[1]&&units[k][0]+' · active (running)'||(k[0]==='d'?'Коммутатор · '+(site()?16:12)+' портов · '+(dropping(k)?'99%':'12%'):'Рабочая станция · '+(disconnected(k)?'отключена':'доступна')), ...evidence(k)].join('\n')
 }
-function probe(a,b,how){
+function networkPath(a,b){return a===b?[a]:[...new Set([a,deptKey(a),deptKey(a)&&deptKey(a)===deptKey(b)?'':'s0',deptKey(b),b].filter(Boolean))]}
+function probe(a,b,how,trace){
 const title=stationName(b),ip=addr(b),resolved=lookup(b);
 if(how==='logs')return hostLog(b);
 if(how==='services')return serviceReport(b);
@@ -95,20 +96,22 @@ if(how==='dns')return 'DNS · DC-01 · '+addr('s1')+'\n'+title+'.'+firm().domain
 if(how==='name'&&!resolved)return 'Не удалось определить адрес '+title+'.'+firm().domain+'. ICMP не отправлялся.';
 const bad=a!==b&&disconnected(b),loss=a!==b&&(dropping(a)||dropping(b)),wrong=how==='name'&&resolved!==ip;
 if(how==='path'){
-const stations=[...new Set([a,deptKey(a),deptKey(a)&&deptKey(a)===deptKey(b)?'':'s0',deptKey(b),b].filter(Boolean))];
-return 'Физический путь · инвентаризация\n'+(a===b?[a]:stations).map((k,i)=>two(i+1)+'   '+stationName(k)+'   '+(disconnected(k)?'линк отсутствует':dropping(k)?'нестабильно':'линк есть')).join('\n')+noc.route(b)
+const stations=networkPath(a,b),flags=stations.map(k=>disconnected(k)?'fail':dropping(k)?'loss':'ok');
+if(trace)Object.assign(trace,{chain:stations,flags});
+return 'Физический путь · инвентаризация\n'+stations.map((k,i)=>two(i+1)+'   '+stationName(k)+'   '+(flags[i]==='fail'?'линк отсутствует':flags[i]==='loss'?'нестабильно':'линк есть')).join('\n')+noc.route(b)
 }
+if(trace)Object.assign(trace,{chain:[a,wrong?null:b],oldAddress:wrong?resolved:'',acks:[]});
 let miss=0,rows=[];
-for(let i=0;i<4;i++){const out=bad||loss&&(i===1||i===3);if(out)miss++;
+for(let i=0;i<4;i++){const out=bad||loss&&(i===1||i===3);if(out)miss++;if(trace)trace.acks.push(!out);
 rows.push('  '+(i+1)+'   '+(out?'Превышено время ожидания':(wrong?'старый FS-01':(has('ipdup',1,b)?'другой MAC':title))+'   '+(a===b?0:loss?136+17*i:1+i%2)+' мс'))}
 return 'ICMP · '+(how==='name'?resolved:ip)+' · 32 байта\n'+rows.join('\n')+'\nОтветов '+(4-miss)+'/4 · потери '+(miss*25)+'%'
 }
 function options(k){return hostsHere().map(z=>'<option value="'+z+'" '+(z===k?'selected':'')+'>'+stationName(z)+' · '+addr(z)+(z[0]==='p'?' · '+people[+z.slice(1)].name:'')+'</option>').join('')}
 function diagView(){
-return '<div class="lab frame"><div class="listCap"><h2>Диагностика сети</h2>'+btn('node:'+dst,ic('network',17)+'К узлу '+stationName(dst),'hint')+'</div><div class="endpoints"><label>Откуда<select id="source">'+options(src)+'</select></label>'+btn('reverse','⇄','square','Поменять местами')+'<label>Куда<select id="dest">'+options(dst)+'</select></label></div><div class="checks">'+Object.keys(tests).map(k=>btn('testnet:'+k,tests[k],k===tool?'chosen':'')).join('')+'</div><div class="term"><div class="terminalBar">IT / '+firm().domain+' '+btn('clearlog','Очистить','plain')+'</div><div id="resultset">'+(results.map(x=>'<div class="run"><b>'+x.name+'</b><pre>'+x.body+'</pre></div>').join('')||'<p>Выбери проверку. Пинги по имени используют DNS. Путь показывает физические соединения. Логи и службы читаются локально на выбранном узле.</p>')+'</div></div><div class="sub">Снимки на момент проверки · последние 12 результатов. Все запросы выполняются внутри игры.</div></div>'
+return '<div class="lab frame"><div class="listCap"><h2>Диагностика сети</h2>'+btn('node:'+dst,ic('network',17)+'К узлу '+stationName(dst),'hint')+'</div><div class="endpoints"><label>Откуда<select id="source">'+options(src)+'</select></label>'+btn('reverse','⇄','square','Поменять местами')+'<label>Куда<select id="dest">'+options(dst)+'</select></label></div><div class="checks">'+Object.keys(tests).map(k=>btn('testnet:'+k,tests[k],k===tool?'chosen':'')).join('')+'</div><div class="term"><div class="terminalBar">IT / '+firm().domain+' '+btn('clearlog','Очистить','plain')+'</div>'+motion.strip(results[0]?.trace)+'<div id="resultset">'+(results.map(x=>'<div class="run"><b>'+x.name+'</b><pre>'+x.body+'</pre></div>').join('')||'<p>Выбери проверку. Пинги по имени используют DNS. Путь показывает физические соединения. Логи и службы читаются локально на выбранном узле.</p>')+'</div></div><div class="sub">Снимки на момент проверки · последние 12 результатов. Все запросы выполняются внутри игры.</div></div>'
 }
 function runProbe(how){
-tool=how;results.unshift({name:'Д'+state.day+' '+clock(state.min)+'  /  '+tests[how]+'  /  '+(['logs','services'].includes(how)?'':stationName(src)+' → ')+stationName(dst),body:probe(src,dst,how)});results.length=Math.min(12,results.length);tab='diag';render()
+tool=how;const trace={src,dst},body=probe(src,dst,how,trace);results.unshift({name:'Д'+state.day+' '+clock(state.min)+'  /  '+tests[how]+'  /  '+(['logs','services'].includes(how)?'':stationName(src)+' → ')+stationName(dst),body,trace});results.length=Math.min(12,results.length);tab='diag';render()
 }
 function diagnosticActions(a,arg){
 if(a==='reverse'){[src,dst]=[dst,src];render()}

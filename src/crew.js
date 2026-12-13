@@ -24,7 +24,7 @@ function requiredLevel(id){
 function stepMinutes(q,i,step=q.step){
   const tier=requiredLevel(q.id),cmd=labs[q.id]?.steps[step];
   const base=cmd?(roleOf(i)?5:6)+(['archive','restore','install','spare','consistency'].includes(cmd)?5:0):(roleOf(i)?9:12)+(tier-1)*3;
-  const total=base+(step===0&&tenant(q)?state.career.staff[i].zone===tenant(q)?1:4:0);
+  const total=dc.timeFor(base,repairHost(q,step),tenant(q))+(step===0&&tenant(q)?state.career.staff[i].zone===tenant(q)?1:4:0);
   return state.career.staff[i].role===specialty(q)?Math.max(1,Math.round(total*.65)):total
 }
 function remainingMinutes(q,i){
