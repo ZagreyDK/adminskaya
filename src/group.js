@@ -136,7 +136,7 @@ function labelSite(n){
   return '<span class="firmTag f'+n+'">'+companies[n].tag+'</span>'
 }
 function picker(){
-  if(countSites()===1||!['tickets','network','users','diag','terminal'].includes(tab))return '';
+  if(countSites()===1||!['tickets','network','users','room','diag','terminal'].includes(tab))return '';
   const all=tab==='tickets',sel=all?state.filterSite:site();
   return '<div class="picker">'+(all?btn('pickSite:-1','Все · '+state.queue.length,sel===-1?'primary':''):'')+companies.slice(0,countSites()).map((c,n)=>btn('pickSite:'+n,c.tag+' · '+(all?state.queue.filter(q=>tenant(q)===n).length:tab==='users'?c.size:c.domain),sel===n?'primary':'')).join('')+'</div>'
 }

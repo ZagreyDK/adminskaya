@@ -25,7 +25,7 @@ async function test(channel){
   await check("countSites()===2&&people.length===75&&state.defense.slots.length===20&&!state.letters[2]");
   await ev("state.career.level=14;checkMail();update()");
   await click('letter:2');await click('sign:2');
-  await check("people.length===150&&new Set(people.map(x=>x.name)).size===150&&state.defense.slots.length===30&&state.career.fund===16000&&Object.keys(cases).length===55");
+  await check("people.length===150&&new Set(people.map(x=>x.name)).size===150&&state.defense.slots.length===30&&state.career.fund===16000&&regularCases().length===55");
   await check("Object.keys(cases).every(id=>messages[id]?.ar&&messages[id]?.en&&messages[id]?.emoji)&&people.filter(x=>x.lang).length===8");
   await click('desk:1');await check("site()===1&&document.querySelectorAll('.ticket').length===3&&!!document.querySelector('[lang=en]')&&!!document.querySelector('.rebus')");
   await click('pickSite:2');await check("site()===2&&!!document.querySelector('.intl [lang=ar][dir=rtl]')");

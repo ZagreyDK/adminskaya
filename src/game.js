@@ -1,4 +1,4 @@
-const key='adminskaya-v10';
+const key='adminskaya-v11';
 let state,tab='tickets',speed=0,frame=0,canSave=true,noticeTimer;
 const init=()=>({contracts:[contract()],site:0,filterSite:-1,letters:{},career:newCareer(),events:[],away:[],burst:null,awards:[],day:1,min:0,stress:18,solved:0,total:0,miss:0,rests:0,job:null,scripted:true,next:12,queue:[],history:[],sel:1,num:0,deck:[],cool:0,lastWho:6});
 const pick=xs=>xs[Math.floor(Math.random()*xs.length)];
@@ -16,15 +16,16 @@ function fresh(){
 state=init();initGroup();defense.init();careerPane='skills';cli=newCli();results=[];src='s0';dst='s2';log('Первая смена','Ты один за весь ИТ-отдел. Разбери очередь до 18:00. Время можно поставить на паузу.');
 addTicket('usb',3);addTicket('dns',0);addTicket('share',2);focus='s0';branch=0;state.sel=1;tab='tickets';save()
 }
-function addTicket(id,i){
-if(i!==undefined&&companyOf(i)!==site())return atSite(companyOf(i),()=>addTicket(id,i));
-if(!allowed(id)||localQueue().some(q=>q.id===id&&(i===undefined||same(q,id,i))))return false;
+function addTicket(id,i,node){
+if(i!==undefined&&companyOf(i)!==site())return atSite(companyOf(i),()=>addTicket(id,i,node));
+if(!allowed(id)||localQueue().some(q=>q.id===id&&(id==='rack'?q.node===node:i===undefined||same(q,id,i))))return false;
 if(i===undefined){
 const ids=idsHere().filter(x=>!state.away.includes(x)&&!state.queue.some(q=>q.who===x));
 i=pick(ids.filter(x=>x!==state.lastWho))??pick(ids)??pick(idsHere());state.lastWho=i;
 }
 const n=++state.num;
 const q={id,n,step:0,who:i,age:0,asked:false,checked:false,wrong:[],slot:Math.floor(Math.random()*3),day:state.day,time:clock(state.min)};
+if(id==='rack')q.node=node;
 if(id==='loop')q.ports=site()?[13,14]:pick([[9,10],[9,11],[10,11]]);
 q.limit=deadline(q);writeStory(q);state.queue.push(q);if(!open())state.sel=n;
 log('№'+n+' · '+ticketTitle(q),people[i].name+' — '+messageOf(q),'new');
@@ -33,7 +34,7 @@ return true
 function generate(){
 if(state.scripted){state.scripted=false;addTicket('loop',4);tell('Новая заявка · '+cases.loop.title);return}
 if(moreReports())return;
-const pool=Object.keys(cases).filter(id=>allowed(id)&&!['share','dns','wreck'].includes(id));
+const pool=regularCases().filter(id=>allowed(id)&&!['share','dns','wreck'].includes(id));
 const free=id=>!mailBlocked(id)&&!localQueue().some(q=>q.id===id)&&!(state.job?.site===site()&&state.job.id===id);
 let ids=pool.filter(x=>free(x)&&!state.deck.includes(x));
 if(!ids.length){state.deck=[];ids=pool.filter(free)}
@@ -68,6 +69,7 @@ q.reminder=msg;tell(p.name+' · '+msg);log('№'+q.n+' · '+p.name,msg);changed=
 if(workMinute())changed=true;
 if(state.job)state.job.left--;if(staffMinute())changed=true;
 if(defense.minute())changed=true;
+if(dc.minute())changed=true;
 if(state.min>=state.next&&state.min<=500){arrival();changed=true;state.next=state.min+groupInterval(pick([39,43,48,53]))}
 if(state.stress>=95&&Math.random()<0.12)triggerBurst();if(state.burst)break;
 }
@@ -88,6 +90,7 @@ return ' ★ Достижение «'+prizes[i][0]+'»'
 }
 function act(cmd,index){
 const q=open(),s=state;if(s.job)return tell('Сначала заверши текущую работу');if(!q||s.min>=540)return;
+if(dc.unavailable(q))return tell('Сначала восстанови доступ к хосту.');
 if(mailBlocked(q.id))return tell(mailWait);
 const item=cases[q.id],name=people[q.who].name;
 if(cmd==='ask'||cmd==='test'){
@@ -112,6 +115,7 @@ function finishJob(){
 if(state.job.site!=null&&state.job.site!==site())switchSite(state.job.site);
 const s=state,j=s.job;s.job=null;if(j.cmd==='reboot'&&j.host===cli.remote){writeLine('Соединение с '+hostTitle()+' закрыто при перезапуске. Подключись заново.','dim');cli.remote='';cli.follow=null;cli.cwd='/root'}
 const base=s.queue.find(x=>x.n===j.n);
+if(dc.blocked(j.host)||dc.unavailable(base)){log(j.label,'Хост отключён','bad');tell('Работа прервана. Проверь серверную.');update();if(s.min===540)summary();return}
 if(j.kind==='daemon'&&j.action==='stop'){resolveDaemon(j);return}
 if((j.kind==='daemon'||j.kind==='op')&&processBatch(j,base))return;
 if(j.kind==='daemon'){resolveDaemon(j);return}
@@ -143,7 +147,7 @@ const msg=pick(['Кот занял кресло. Теперь у тебя сто
 log('Перерыв',msg);tell(msg+(state.rests===3?prize(3):''));update();if(state.min===540)summary()
 }
 function nextDay(){
-const s=state;nextPayroll();s.day++;s.away=[];s.min=0;s.next=groupInterval(38);
+const s=state;nextPayroll();s.day++;s.away=[];s.min=0;dc.newDay();s.next=groupInterval(38);
 s.setup=0;s.prep=false;s.filterSite=-1;
 for(const x of s.contracts)Object.assign(x,{solved:0,late:0,leaks:0,from:0});
 switchSite(0);s.late=0;s.cool=s.solved=s.miss=s.rests=0;defense.init();changeStress(-35);
@@ -162,7 +166,7 @@ if(!q.overdue&&deadline(q)>q.age)candidates.push([s.min+deadline(q),'Срок �
 if(state.away.includes(q.who))continue;const left=people[q.who].patience-q.age;
 if(left>0)candidates.push([s.min+left,'Напоминание №'+q.n])
 }
-defense.addEvent(candidates);staffEvent(candidates);return candidates.sort((a,b)=>a[0]-b[0])[0]
+dc.next(candidates);defense.addEvent(candidates);staffEvent(candidates);return candidates.sort((a,b)=>a[0]-b[0])[0]
 }
 function jump(){
 if(state.min>=540)return;
@@ -172,7 +176,7 @@ if(state.job?.left===0){finishJob();return}
 update();if(state.min===540)summary()
 }
 function tick(){
-if(!speed||document.hidden||$('#modal').open||state.min>=540)return;
+if(!speed||dc.drag()||document.hidden||$('#modal').open||state.min>=540)return;
 frame+=speed;
 if(frame>=8){frame-=8;let changed=advance(1);if(state.job?.left===0){finishJob();return}if(state.min===540){speed=0;summary()}save();hud();if(changed){followEvents();render()};queueBurst()}
 }

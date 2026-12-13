@@ -96,8 +96,8 @@ if(c.paid===state.day)return c.slip;
 const base=basePay(),bill=staffBill(),weekend=daysOff(),net=base+c.bonus+weekend;
 const report=defense.settle(),contracts=settleGroup();
 const fund=available();
-c.slip={weekend,contracts,setup:state.setup||0,trust:trustScore(),day:state.day,base,bill,bonus:c.bonus,net,team:c.delegated,xp:c.daily,groups:c.groups,
- opening:c.fund-c.topUp-(state.setup||0)-contracts.reduce((sum,r)=>sum+r.paid,0)-(report?.income||0)+(report?.spent||0),defense:report,topUp:c.topUp,teamBonus:c.teamBonus,fund,
+c.slip={equipment:state.equipment||0,prevented:state.prevented||0,weekend,contracts,setup:state.setup||0,trust:trustScore(),day:state.day,base,bill,bonus:c.bonus,net,team:c.delegated,xp:c.daily,groups:c.groups,
+ opening:c.fund+(state.equipment||0)-(state.prevented||0)-c.topUp-(state.setup||0)-contracts.reduce((sum,r)=>sum+r.paid,0)-(report?.income||0)+(report?.spent||0),defense:report,topUp:c.topUp,teamBonus:c.teamBonus,fund,
  helpers:c.staff.map(w=>({xp:w.todayXP,level:crewLevel(w),closed:w.closed}))};
 c.paid=state.day;c.cash+=net;c.fund=fund;
 log('Выплата за день '+state.day+' · +'+money(net),'Оклад '+money(base)+' · личная премия '+money(c.bonus)+(weekend?' · выходные +'+money(weekend):''),'ok');
@@ -107,7 +107,7 @@ function receipt(){
 let x=payroll();
 if(x.fund!=null)return '<div class="payslip"><b>Тебе начислено +'+money(x.net)+'</b><small>Оклад '+money(x.base)+' · личная премия +'+money(x.bonus)+'</small>'+(x.weekend?'<small>Сб и Вс · 2 × '+money(x.base)+' = +'+money(x.weekend)+'</small>':'')+'<small>Опыт +'+x.xp+' XP · общих ремонтов '+x.groups+'</small></div>'+
 '<div class="payslip teamSlip"><b>Бюджет отдела · '+money(x.fund)+'</b><small>На начало дня '+money(x.opening)+(x.topUp?' · пополнение +'+money(x.topUp):'')+'</small><small>Команда закрыла заявок · '+x.team+' · премии +'+money(x.teamBonus)+' · зарплаты −'+money(x.bill)+'</small>'+
-defense.receipt(x)+(x.setup?'<small>На подключение +'+money(x.setup)+'</small>':'')+groupReceipt(x.contracts)+(x.trust?'<small>Доверие · '+x.trust.old+'% → '+x.trust.value+'% · просрочено '+x.trust.late+' · утром '+money(workGrant())+'</small>':'')+(x.helpers?.length?'<details class="teamReport"><summary>Отчёт команды · '+x.helpers.length+'</summary>'+x.helpers.map((w,i)=>'<small><b>'+firstName(i)+' · ур. '+w.level+'</b> · +'+w.xp+' XP · закрыто '+w.closed+'</small>').join('')+'</details>':'')+'</div>';
+defense.receipt(x)+(x.equipment||x.prevented?'<small>Серверная · профилактика +'+money(x.prevented)+' · оборудование −'+money(x.equipment)+'</small>':'')+(x.setup?'<small>На подключение +'+money(x.setup)+'</small>':'')+groupReceipt(x.contracts)+(x.trust?'<small>Доверие · '+x.trust.old+'% → '+x.trust.value+'% · просрочено '+x.trust.late+' · утром '+money(workGrant())+'</small>':'')+(x.helpers?.length?'<details class="teamReport"><summary>Отчёт команды · '+x.helpers.length+'</summary>'+x.helpers.map((w,i)=>'<small><b>'+firstName(i)+' · ур. '+w.level+'</b> · +'+w.xp+' XP · закрыто '+w.closed+'</small>').join('')+'</details>':'')+'</div>';
 return '<div class="payslip"><b>На счёт поступило +'+money(x.net)+'</b><small>Оклад '+money(x.base)+' · премия '+money(x.bonus)+' · команда '+(x.bill?'−':'')+money(x.bill)+'</small><small>Опыт +'+x.xp+' XP · общих ремонтов '+x.groups+' · делегировано '+x.team+'</small></div>'
 }
 function nextPayroll(){
@@ -142,7 +142,7 @@ function budgetView(){
 const c=state.career,free=available(),sum=refillAmount();
 const low=c.staff.some((x,i)=>x.on&&!canWork(x,i));
 const security=(state.defense?.income||0)-(state.defense?.spent||0);
-const rows=state.prep?[['На утро',money(workGrant())],['Ставки команды',money(c.staff.reduce((s,w,i)=>s+(w.on?staffAt(i)[4]:0),0))]]:[['На начало дня',money(c.fund-c.topUp-security-(state.setup||0))],...(state.setup?[['Подключение',money(state.setup)]]:[]),['Оборона и гранты',money(security)],['Пополнения','+'+money(c.topUp)],['За заявки','+'+money(c.teamBonus)],['На зарплаты','−'+money(staffBill())]];
+const rows=state.prep?[['На утро',money(workGrant())],['Ставки команды',money(c.staff.reduce((s,w,i)=>s+(w.on?staffAt(i)[4]:0),0))]]:[['На начало дня',money(c.fund-c.topUp-security-(state.setup||0)+(state.equipment||0)-(state.prevented||0))],...(state.equipment||state.prevented?[['Оборудование','−'+money(state.equipment||0)],['Профилактика','+'+money(state.prevented||0)]]:[]),...(state.setup?[['Подключение',money(state.setup)]]:[]),['Оборона и гранты',money(security)],['Пополнения','+'+money(c.topUp)],['За заявки','+'+money(c.teamBonus)],['На зарплаты','−'+money(staffBill())]];
 return '<section class="frame fund">'+
 '<div class="ledger"><div class="balance"><small>Бюджет отдела</small><h2>'+money(free)+'</h2><small>Свободно</small></div>'+
 rows.map(([t,v])=>'<div><small>'+t+'</small><b>'+v+'</b></div>').join('')+'</div>'+

@@ -37,6 +37,7 @@ const assigned=n=>state.career.staff.findIndex(x=>x.job?.n===n);
 const sameRepair=(a,b)=>a&&b&&same(a,b.id,b.who);
 function clearOwner(q){delete q.owner;delete q.order}
 function reserved(q){
+  if(dc.unavailable(q))return true;
   if(mailBlocked(q.id,tenant(q)))return true;
   const j=state.job;
   if(!j||tenant(q)!==(j.site??0))return false;

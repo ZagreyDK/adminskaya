@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Админская v1.0 · Симулятор ИТ-отдела</title><!-- Rubik
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Админская v1.1 · Симулятор ИТ-отдела</title><!-- Rubik
 Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik) Rubik-Italic[wght].ttf: Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -613,6 +613,104 @@ nav .newMail{background:#ffd878;color:#6b3627}
 .teamReport summary{cursor:pointer;font-size:13px;font-weight:600;margin-top:8px}.intl [lang=ar],.quote [dir=auto]{unicode-bidi:isolate}dialog:has(.shiftChoice){max-height:92dvh}.prep .prepare .primary{font-weight:550}.subject .firmTag{display:inline-block}
 
 @media(min-width:1000px){.holdHead{margin-bottom:20px}.campus .tdSide{top:84px}}
+
+/* Server room */
+.dcPage{font-size:14px;padding-bottom:24px}
+.dcLine,.dcTools,.dcTabs,.dcFoot>div,.dcRoof,.dcRoof b,.dcNotice,.dcServices,.dcModel b,.dcLegend,.dcLimits{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dcLine,.dcRoof,.dcFoot>div,.dcLegend,.dcLimits{justify-content:space-between}
+.dcLine h2,.dcLine>b:first-child,.dcTop .dcTabs{margin-right:auto}
+.dcLine h2{font-size:20px}
+.dcTop{gap:12px;margin:0 0 14px}
+.dcTabs{padding:4px;background:#e6e1f3;border:1px solid #c5bedb;border-radius:12px;gap:3px}
+.dcBtn{display:inline-flex;font-size:13px;font-weight:550;gap:6px;border:1px solid #b6a8de;color:#584491;background:#f6f3ff;padding:7px 10px}
+.dcBtn.primary{color:white;background:var(--pur);border:1px solid #493493;box-shadow:0 2px #372c66}
+.dcBtn.primary:hover{background:#5b3cc2}
+.dcTabs .dcBtn{font-size:14px;padding:8px 14px}
+.dcTabs .dcBtn:not(.primary){border-color:transparent;background:none}
+.dcNotice{background:#ece8ff;border:1px solid #c7b9ef;color:#51408c;padding:10px 14px;border-radius:10px;margin-bottom:12px;font-size:13px}
+.dcNotice span{margin-left:auto}.dcNotice.bad{background:#ffefd7;border-color:#efbb6c;color:#81491d}
+.dcGrid{display:grid;grid-template-columns:1.75fr 1fr;gap:18px;align-items:start}
+.dcPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.dcGrid>*{min-width:0}
+.dcCab,.dcScope{border:2px solid #1e1d34;box-shadow:3px 4px #1c1c32;border-radius:15px;color:#f6f7ff;background:#343452}
+.dcCab{padding:0 12px;--u:33px;box-shadow:inset 0 3px #57587c,3px 4px #1c1c32}
+.dcRoof{height:46px;padding:0 5px}
+.dcRoof b{font-size:17px}
+.dcRoof small,.dcScope small{color:#cbc9ea;font-size:12px}
+.dcFrame{position:relative;background:#191a2d;border:2px solid #161528;border-radius:6px;box-shadow:0 1px #636180;overflow:hidden}
+.dcSlot{height:var(--u);display:flex;align-items:stretch}
+.dcSlot small,.dcSlot:after{font:11px/var(--u) monospace;color:#d4d7f0;width:24px;text-align:center;background:#474967;border-bottom:1px solid #292943}
+.dcSlot:after{content:"";width:13px;background:radial-gradient(circle,#15162a 2px,#525370 3px) center/100% 11px}
+.dcBay{flex:1;background:repeating-linear-gradient(130deg,#25263d 0 2px,transparent 2px 6px);color:#747496;margin:2px 4px;border:1px dashed #464864;border-radius:4px}
+.dcBay:hover,.dcSlot.over .dcBay,.dcBay.can{color:#89f4d0;background:#23474a;border-color:#6bfdd9}
+.dcSlot.invalid .dcBay{background:#952d4a}
+.dcDevice{position:absolute;left:28px;right:17px;border-radius:5px;border:2px solid #101122;cursor:grab;background:linear-gradient(#686b88 0 6%,#474a67 7% 84%,#343650 86%);gap:8px;padding:0 8px;box-shadow:inset 0 0 0 1px #747896}
+.dcDevice:hover,.dcDevice.picked{background:#524d80;outline:2px solid #bba8ff;outline-offset:-2px;box-shadow:0 0 12px #775aff70}
+.dcDevice.offline{background:#4f404e}
+.dcDevice.ups{background:#494554}
+.dcDevice.fan{background:#3a525f}
+.dcDevice strong,.dcCell{font:600 12px monospace;background:#191f31;color:var(--light);border:1px solid #737993;padding:4px;border-radius:4px;white-space:nowrap}
+.dcModel{display:block;text-align:left;white-space:nowrap}
+.dcModel b{gap:6px;font:700 14px monospace}
+.dcModel b:before{content:"";width:7px;height:7px;background:var(--light);box-shadow:0 0 7px var(--light);border-radius:50%}
+.dcModel small{display:block;font:10px Rubik;margin-top:3px;color:#e3e3fb}
+.dcGrille{flex:1;background:radial-gradient(#0f1323 1px,#303448 1.6px) 0 0/4px 4px;height:62%;border:1px solid #191a31;border-radius:3px}
+.dcDisk{display:grid;grid-template-columns:repeat(2,1fr);gap:3px;width:30%;height:72%}
+.dcDisk i{background:linear-gradient(90deg,#6de1c1 10%,#212339 10% 70%,#50566f 70%);border:2px solid #17192a;border-radius:3px;box-shadow:0 1px #8389a1}
+.dcDisk i:nth-child(3n){filter:hue-rotate(70deg)}
+.offline .dcDisk i{filter:grayscale(1) brightness(.6)}
+.dcCell{height:22px;width:27%;padding:0;background:repeating-linear-gradient(90deg,#feca61 0 12%,#24243d 12% 15%);border:3px solid #252439}
+.dcFans{display:flex;flex:1;justify-content:space-around}
+.dcFans i{width:18px;height:18px;border:2px solid #18182a;border-radius:50%;background:repeating-conic-gradient(#4de5c4 0 24deg,#213243 24deg 60deg);animation:dcSpin 3s linear infinite}
+.fan strong{padding:1px 5px}
+@keyframes dcSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.dcFans i{animation:none}}
+.dcFoot{font-size:13px;padding:9px 5px;color:#dfdff7}
+.dcFoot>div{line-height:24px}.safe{color:#6af0ce}.risk{color:#ffc86d}
+.dcInspect,.dcTable{padding:17px}
+.dcSub,.dcVm small,.dcChoice small{font-size:13px;color:var(--muted);margin:10px 0 0;display:block}
+.dcInspect p{margin:12px 0}
+.dcBars,.dcTools,.dcLimits{margin:13px 0}
+.dcTools>*{flex:1;padding:7px 4px;font-size:12px}
+.dcBars{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:12px;color:#6b6783}
+.dcBars b,.dcLimits b{display:block;color:var(--ink);font-size:14px;margin:3px 0}
+.dcBars>div>div{height:7px;background:#e8e4f6;overflow:hidden;border-radius:3px}
+.dcBars i{display:block;height:100%;background:#7458de}
+.dcVm{border:1px solid #cfccdc;border-radius:10px;background:#f5f4fb;padding:8px 12px;margin-top:10px;overflow-wrap:anywhere}
+.dcVm .plain{background:none;padding:3px}
+.dcVm small,.dcChoice small{margin-top:3px;font-size:12px}
+.dcServices{margin-top:8px;font-size:12px;color:var(--muted)}
+.dcServices button{background:white;padding:5px 10px}
+.dcServices button:hover,.dcBtn:hover{background:#dfd6ff}
+.dcForm label{display:block;flex:1;min-width:0;font-size:13px}
+.dcFields{display:flex;gap:7px;margin:12px 0}
+.dcForm input{display:block;border:1px solid #aca6bf;border-radius:8px;font:15px Rubik;width:100%;padding:10px 7px;margin-top:4px;background:white;color:var(--ink)}
+.dcForm .dcChoice{justify-content:space-between;text-align:left;gap:4px;font-size:13px}
+.dcChoice.dim{opacity:.68}
+.dcError,.dcHigh{color:#b63049}
+.dcError:empty{display:none}
+.dcLocation{margin:8px 0;max-width:100%;overflow-wrap:anywhere}
+.dcScope{padding:18px 22px;background:#242541}
+.dcScope>svg{width:100%;margin-bottom:8px}
+.dcScope path{stroke:#444464;stroke-dasharray:3 3}
+.dcScope text{fill:#b8badb;font:13px monospace}
+.dcLegend{margin:18px 0 0;padding-right:15px;font-size:13px}
+.dcLegend b{display:block;font-size:23px}
+.dcScope .dcBtn{background:#414264;border-color:#777694;color:white}
+.dcTable{margin-top:16px;padding:10px}
+.dcRow{display:grid;grid-template-columns:repeat(6,1fr);font-size:14px;padding:9px 5px;text-align:center;width:100%;gap:0}
+.dcRow:first-child{font-size:12px;color:var(--muted)}
+.dcRow.active{background:#e8e1ff;color:#5634ab}
+.dcLimits{background:#f2effc;border-radius:10px;padding:12px 15px;font-size:12px}
+.dcLimits b{font-size:17px}
+.dcAlert{display:flex;align-items:start;gap:10px;margin:10px 0;border-top:1px solid #dedbe9;padding-top:10px;font-size:13px}
+.dcAlert b{color:#167465}.dcAlert.bad b{color:#ad5107}
+@media(min-width:760px){.tabrow #score{display:none}.tabrow nav button{font-size:13px;padding:8px 5px}}
+@media(min-width:760px) and (max-width:1120px){.tabrow nav{display:grid;grid-template-columns:repeat(5,1fr)}}
+@media(max-width:1090px){.dcGrid{grid-template-columns:1fr}.dcPair{gap:12px}.dcCab{--u:30px}}
+@media(max-width:759px){.tabrow nav{grid-template-columns:repeat(5,minmax(0,1fr))}.dcPair{grid-template-columns:1fr}.dcPage{font-size:13px}.dcTop{gap:6px}.dcTabs .dcBtn{font-size:13px;padding:6px 9px}.dcTop .dcTabs{margin:0}.dcCab{--u:29px;padding:0 8px}.dcTable,.dcScope,.dcInspect{padding:10px}.dcLegend b{font-size:17px}.dcLine h2{font-size:17px}.dcRow,.dcRow:first-child{font-size:10px;padding:8px 0}.dcScope small{font-size:10px}.dcFans i:nth-child(n+4){display:none}.dcDevice{gap:4px}.dcDisk{width:22%}.dcNotice span{margin-left:0}.dcFields{flex-wrap:wrap}.dcFields label{flex-basis:42%}}
+@media(max-width:600px){.tabrow nav{grid-template-columns:repeat(3,minmax(0,1fr))}.tabrow nav button[data-do="tab:room"]{grid-column:span 2}}
+@media(max-width:850px){.dcStress{display:none}}
 </style><body>
 <header><div class="wrap top">
 <div class="brand"><div id="logo"></div>Админская</div>
@@ -1068,8 +1166,18 @@ function writeStory(q){
   counts[q.id]=n+1;
   q.alt=!!stories[q.id]&&n%2===(deskIds.includes(q.id)?1:0);
 }
-const ticketTitle=q=>mailBlocked(q.id,tenant(q))?'Письмо осталось в исходящих':cases[q.id].title;
-const messageOf=q=>langOf(q)?foreign(q)[langOf(q)]:mailBlocked(q.id,tenant(q))?"Письмо зависло в исходящих, клиент не может подключиться к серверу.":q.alt?stories[q.id][0]:cases[q.id].msg;
+const ticketTitle=q=>q.id==='rack'?nodes[q.node][0]+' · нет связи':mailBlocked(q.id,tenant(q))?'Письмо осталось в исходящих':cases[q.id].title;
+function hostComplaint(q){
+  return ({
+    1:'В домен не пускает весь отдел. Пароль я уже вспомнил, осталось уговорить сервер.',
+    2:'У всех одновременно пропала 1С. Бухгалтерия уже расчехляет счёты.',
+    3:'Общая папка пропала у всего отдела. Теперь у нас общая паника.',
+    4:'Сервер печати не отвечает. Мы даже заявку на ремонт распечатать не можем.',
+    6:'Почта у всех недоступна. Я бы написал тебе об этом по почте…',
+    7:'Хранилище копий не отвечает. Скажи, что у бэкапа есть бэкап.'
+  })[q.node]||nodes[q.node][0]+' недоступен всему отделу. Уже перезагрузили чайник, пока без изменений.'
+}
+const messageOf=q=>langOf(q)?foreign(q)[langOf(q)]:q.id==='rack'?hostComplaint(q):mailBlocked(q.id,tenant(q))?"Письмо зависло в исходящих, клиент не может подключиться к серверу.":q.alt?stories[q.id][0]:cases[q.id].msg;
 const replyOf=q=>langOf(q)?localReply(q):q.alt?stories[q.id][1]:cases[q.id].reply;
 function followUp(q){
   const p=people[q.who];
@@ -1172,7 +1280,9 @@ return html+'<div class="devHead">Линии рабочих мест</div>'+ids.
 function serviceTickets(n){return localQueue().filter(q=>scope(q.id,q.who)==='s'+n)}
 function servicePanel(n){
 const [code,name,desc]=nodes[n];
-let html='<h2>'+code+' · '+name+'</h2><div class="netmeta">'+addr('s'+n)+' · '+desc+'</div>'+inspectBar()+jobPanel('s'+n)+opMenu('s'+n);
+let html='<h2>'+code+' · '+name+'</h2><div class="netmeta">'+addr('s'+n)+' · '+desc+'</div>'+dc.link(n)+inspectBar();
+if(dc.blocked('s'+n))return html+'<div class="report note">Хост отключён. Проверь серверную.</div>';
+html+=jobPanel('s'+n)+opMenu('s'+n);
 if(n===0)return html+'<div class="devHead">Линии до отделов</div>'+siteDepts[site()].map((dept,d)=>btn('node:d'+d,sw(d)+' · '+dept+ic('arrow',15),'uplink')).join('');
 if(n===1)html+=control('dns',firm().start,'Остановлена','Запущена');
 if(n===5)html+=control('wifi',firm().start+7,'Отключено','Включено');
@@ -1323,12 +1433,13 @@ function recordHost(host,text){
 state.events.unshift({site:site(),host,text,time:clock(state.min),day:state.day});if(state.events.length>200)state.events.pop()
 }
 function disconnected(k){
+if(dc.blocked(k))return true;
 if(k==='s5'&&has('wifi'))return true;
 return k[0]==='p'&&(fault('lan',+k.slice(1))||has('nic',2,k)||has('wreck',1,k))
 }
 function deptKey(k){return k[0]==='p'?'d'+deptOf(+k.slice(1)):k[0]==='d'?k:''}
 function dropping(k){const d=deptKey(k);return d&&loopIn(+d.slice(1))||has('ipdup',1,k)}
-function lookup(k){return (has('dns')||has('share'))?null:k==='s3'&&has('stale',2)?firm().net+'201':addr(k)}
+function lookup(k){return (dc.blocked('s1')||has('dns')||has('share'))?null:k==='s3'&&has('stale',2)?firm().net+'201':addr(k)}
 const logText={...deskLogs,cycle:'PRINT · L2 · нет отклика от панели · последнее задание не принято',
 dns:'DNS Server · служба остановлена · нет ответа на запросы зоны office.test',
 share:'DNS Client · FS-01 · время ожидания истекло',
@@ -1349,6 +1460,7 @@ lan:'Ethernet · link down',keys:'HID · USB 1 disconnected',mouse:'HID · USB 2
 function evidence(key){
 let rows=[];
 for(const q of localQueue()){
+if(q.id==='rack')continue;
 let t=q.changed||q.time;
 if(mailBlocked(q.id)){
   if(key==='p'+q.who)rows.push(clock(state.min)+'  Клиент · MAIL · соединение отклонено, письмо осталось в исходящих');
@@ -1375,10 +1487,12 @@ if(q.id==='wifi'&&key==='s0')rows.push(t+'  AP-01 · PoE off')
 return rows.map(line=>line.replaceAll('office.test',firm().domain).replaceAll('192.0.2.',firm().net))
 }
 function hostLog(k){
+if(dc.blocked(k))return 'Нет связи с узлом. Проверь серверную.';
 const journal=state.events.filter(r=>(r.site??0)===site()&&r.host===k).slice(0,8).map(r=>'Д'+r.day+' '+r.time+'  '+r.text);
 return ['СОБЫТИЯ · '+stationName(k),'08:44  Загрузка конфигурации OK','08:56  Системный журнал подключён',...journal.reverse(),'','ТЕКУЩИЕ ЗАПИСИ',...(evidence(k).length?evidence(k):['Новых ошибок нет'])].join('\n')
 }
 function serviceReport(k){
+if(dc.blocked(k))return 'Нет связи с узлом. Проверь серверную.';
 const data={
 s0:'Ядро · 7 коммутаторов · AP-01 '+(has('wifi')?'без питания':'PoE on'),
 s1:'Каталог · запущен / DNS · '+(lookup('s1')?'отвечает':'остановлен'),
@@ -1539,7 +1653,7 @@ if(freezeArt)animate(start+5800);else req=requestAnimationFrame(animate)
 }
 
 
-const key='adminskaya-v10';
+const key='adminskaya-v11';
 let state,tab='tickets',speed=0,frame=0,canSave=true,noticeTimer;
 const init=()=>({contracts:[contract()],site:0,filterSite:-1,letters:{},career:newCareer(),events:[],away:[],burst:null,awards:[],day:1,min:0,stress:18,solved:0,total:0,miss:0,rests:0,job:null,scripted:true,next:12,queue:[],history:[],sel:1,num:0,deck:[],cool:0,lastWho:6});
 const pick=xs=>xs[Math.floor(Math.random()*xs.length)];
@@ -1557,15 +1671,16 @@ function fresh(){
 state=init();initGroup();defense.init();careerPane='skills';cli=newCli();results=[];src='s0';dst='s2';log('Первая смена','Ты один за весь ИТ-отдел. Разбери очередь до 18:00. Время можно поставить на паузу.');
 addTicket('usb',3);addTicket('dns',0);addTicket('share',2);focus='s0';branch=0;state.sel=1;tab='tickets';save()
 }
-function addTicket(id,i){
-if(i!==undefined&&companyOf(i)!==site())return atSite(companyOf(i),()=>addTicket(id,i));
-if(!allowed(id)||localQueue().some(q=>q.id===id&&(i===undefined||same(q,id,i))))return false;
+function addTicket(id,i,node){
+if(i!==undefined&&companyOf(i)!==site())return atSite(companyOf(i),()=>addTicket(id,i,node));
+if(!allowed(id)||localQueue().some(q=>q.id===id&&(id==='rack'?q.node===node:i===undefined||same(q,id,i))))return false;
 if(i===undefined){
 const ids=idsHere().filter(x=>!state.away.includes(x)&&!state.queue.some(q=>q.who===x));
 i=pick(ids.filter(x=>x!==state.lastWho))??pick(ids)??pick(idsHere());state.lastWho=i;
 }
 const n=++state.num;
 const q={id,n,step:0,who:i,age:0,asked:false,checked:false,wrong:[],slot:Math.floor(Math.random()*3),day:state.day,time:clock(state.min)};
+if(id==='rack')q.node=node;
 if(id==='loop')q.ports=site()?[13,14]:pick([[9,10],[9,11],[10,11]]);
 q.limit=deadline(q);writeStory(q);state.queue.push(q);if(!open())state.sel=n;
 log('№'+n+' · '+ticketTitle(q),people[i].name+' — '+messageOf(q),'new');
@@ -1574,7 +1689,7 @@ return true
 function generate(){
 if(state.scripted){state.scripted=false;addTicket('loop',4);tell('Новая заявка · '+cases.loop.title);return}
 if(moreReports())return;
-const pool=Object.keys(cases).filter(id=>allowed(id)&&!['share','dns','wreck'].includes(id));
+const pool=regularCases().filter(id=>allowed(id)&&!['share','dns','wreck'].includes(id));
 const free=id=>!mailBlocked(id)&&!localQueue().some(q=>q.id===id)&&!(state.job?.site===site()&&state.job.id===id);
 let ids=pool.filter(x=>free(x)&&!state.deck.includes(x));
 if(!ids.length){state.deck=[];ids=pool.filter(free)}
@@ -1609,6 +1724,7 @@ q.reminder=msg;tell(p.name+' · '+msg);log('№'+q.n+' · '+p.name,msg);changed=
 if(workMinute())changed=true;
 if(state.job)state.job.left--;if(staffMinute())changed=true;
 if(defense.minute())changed=true;
+if(dc.minute())changed=true;
 if(state.min>=state.next&&state.min<=500){arrival();changed=true;state.next=state.min+groupInterval(pick([39,43,48,53]))}
 if(state.stress>=95&&Math.random()<0.12)triggerBurst();if(state.burst)break;
 }
@@ -1629,6 +1745,7 @@ return ' ★ Достижение «'+prizes[i][0]+'»'
 }
 function act(cmd,index){
 const q=open(),s=state;if(s.job)return tell('Сначала заверши текущую работу');if(!q||s.min>=540)return;
+if(dc.unavailable(q))return tell('Сначала восстанови доступ к хосту.');
 if(mailBlocked(q.id))return tell(mailWait);
 const item=cases[q.id],name=people[q.who].name;
 if(cmd==='ask'||cmd==='test'){
@@ -1653,6 +1770,7 @@ function finishJob(){
 if(state.job.site!=null&&state.job.site!==site())switchSite(state.job.site);
 const s=state,j=s.job;s.job=null;if(j.cmd==='reboot'&&j.host===cli.remote){writeLine('Соединение с '+hostTitle()+' закрыто при перезапуске. Подключись заново.','dim');cli.remote='';cli.follow=null;cli.cwd='/root'}
 const base=s.queue.find(x=>x.n===j.n);
+if(dc.blocked(j.host)||dc.unavailable(base)){log(j.label,'Хост отключён','bad');tell('Работа прервана. Проверь серверную.');update();if(s.min===540)summary();return}
 if(j.kind==='daemon'&&j.action==='stop'){resolveDaemon(j);return}
 if((j.kind==='daemon'||j.kind==='op')&&processBatch(j,base))return;
 if(j.kind==='daemon'){resolveDaemon(j);return}
@@ -1684,7 +1802,7 @@ const msg=pick(['Кот занял кресло. Теперь у тебя сто
 log('Перерыв',msg);tell(msg+(state.rests===3?prize(3):''));update();if(state.min===540)summary()
 }
 function nextDay(){
-const s=state;nextPayroll();s.day++;s.away=[];s.min=0;s.next=groupInterval(38);
+const s=state;nextPayroll();s.day++;s.away=[];s.min=0;dc.newDay();s.next=groupInterval(38);
 s.setup=0;s.prep=false;s.filterSite=-1;
 for(const x of s.contracts)Object.assign(x,{solved:0,late:0,leaks:0,from:0});
 switchSite(0);s.late=0;s.cool=s.solved=s.miss=s.rests=0;defense.init();changeStress(-35);
@@ -1703,7 +1821,7 @@ if(!q.overdue&&deadline(q)>q.age)candidates.push([s.min+deadline(q),'Срок �
 if(state.away.includes(q.who))continue;const left=people[q.who].patience-q.age;
 if(left>0)candidates.push([s.min+left,'Напоминание №'+q.n])
 }
-defense.addEvent(candidates);staffEvent(candidates);return candidates.sort((a,b)=>a[0]-b[0])[0]
+dc.next(candidates);defense.addEvent(candidates);staffEvent(candidates);return candidates.sort((a,b)=>a[0]-b[0])[0]
 }
 function jump(){
 if(state.min>=540)return;
@@ -1713,7 +1831,7 @@ if(state.job?.left===0){finishJob();return}
 update();if(state.min===540)summary()
 }
 function tick(){
-if(!speed||document.hidden||$('#modal').open||state.min>=540)return;
+if(!speed||dc.drag()||document.hidden||$('#modal').open||state.min>=540)return;
 frame+=speed;
 if(frame>=8){frame-=8;let changed=advance(1);if(state.job?.left===0){finishJob();return}if(state.min===540){speed=0;summary()}save();hud();if(changed){followEvents();render()};queueBurst()}
 }
@@ -1872,8 +1990,8 @@ if(c.paid===state.day)return c.slip;
 const base=basePay(),bill=staffBill(),weekend=daysOff(),net=base+c.bonus+weekend;
 const report=defense.settle(),contracts=settleGroup();
 const fund=available();
-c.slip={weekend,contracts,setup:state.setup||0,trust:trustScore(),day:state.day,base,bill,bonus:c.bonus,net,team:c.delegated,xp:c.daily,groups:c.groups,
- opening:c.fund-c.topUp-(state.setup||0)-contracts.reduce((sum,r)=>sum+r.paid,0)-(report?.income||0)+(report?.spent||0),defense:report,topUp:c.topUp,teamBonus:c.teamBonus,fund,
+c.slip={equipment:state.equipment||0,prevented:state.prevented||0,weekend,contracts,setup:state.setup||0,trust:trustScore(),day:state.day,base,bill,bonus:c.bonus,net,team:c.delegated,xp:c.daily,groups:c.groups,
+ opening:c.fund+(state.equipment||0)-(state.prevented||0)-c.topUp-(state.setup||0)-contracts.reduce((sum,r)=>sum+r.paid,0)-(report?.income||0)+(report?.spent||0),defense:report,topUp:c.topUp,teamBonus:c.teamBonus,fund,
  helpers:c.staff.map(w=>({xp:w.todayXP,level:crewLevel(w),closed:w.closed}))};
 c.paid=state.day;c.cash+=net;c.fund=fund;
 log('Выплата за день '+state.day+' · +'+money(net),'Оклад '+money(base)+' · личная премия '+money(c.bonus)+(weekend?' · выходные +'+money(weekend):''),'ok');
@@ -1883,7 +2001,7 @@ function receipt(){
 let x=payroll();
 if(x.fund!=null)return '<div class="payslip"><b>Тебе начислено +'+money(x.net)+'</b><small>Оклад '+money(x.base)+' · личная премия +'+money(x.bonus)+'</small>'+(x.weekend?'<small>Сб и Вс · 2 × '+money(x.base)+' = +'+money(x.weekend)+'</small>':'')+'<small>Опыт +'+x.xp+' XP · общих ремонтов '+x.groups+'</small></div>'+
 '<div class="payslip teamSlip"><b>Бюджет отдела · '+money(x.fund)+'</b><small>На начало дня '+money(x.opening)+(x.topUp?' · пополнение +'+money(x.topUp):'')+'</small><small>Команда закрыла заявок · '+x.team+' · премии +'+money(x.teamBonus)+' · зарплаты −'+money(x.bill)+'</small>'+
-defense.receipt(x)+(x.setup?'<small>На подключение +'+money(x.setup)+'</small>':'')+groupReceipt(x.contracts)+(x.trust?'<small>Доверие · '+x.trust.old+'% → '+x.trust.value+'% · просрочено '+x.trust.late+' · утром '+money(workGrant())+'</small>':'')+(x.helpers?.length?'<details class="teamReport"><summary>Отчёт команды · '+x.helpers.length+'</summary>'+x.helpers.map((w,i)=>'<small><b>'+firstName(i)+' · ур. '+w.level+'</b> · +'+w.xp+' XP · закрыто '+w.closed+'</small>').join('')+'</details>':'')+'</div>';
+defense.receipt(x)+(x.equipment||x.prevented?'<small>Серверная · профилактика +'+money(x.prevented)+' · оборудование −'+money(x.equipment)+'</small>':'')+(x.setup?'<small>На подключение +'+money(x.setup)+'</small>':'')+groupReceipt(x.contracts)+(x.trust?'<small>Доверие · '+x.trust.old+'% → '+x.trust.value+'% · просрочено '+x.trust.late+' · утром '+money(workGrant())+'</small>':'')+(x.helpers?.length?'<details class="teamReport"><summary>Отчёт команды · '+x.helpers.length+'</summary>'+x.helpers.map((w,i)=>'<small><b>'+firstName(i)+' · ур. '+w.level+'</b> · +'+w.xp+' XP · закрыто '+w.closed+'</small>').join('')+'</details>':'')+'</div>';
 return '<div class="payslip"><b>На счёт поступило +'+money(x.net)+'</b><small>Оклад '+money(x.base)+' · премия '+money(x.bonus)+' · команда '+(x.bill?'−':'')+money(x.bill)+'</small><small>Опыт +'+x.xp+' XP · общих ремонтов '+x.groups+' · делегировано '+x.team+'</small></div>'
 }
 function nextPayroll(){
@@ -1918,7 +2036,7 @@ function budgetView(){
 const c=state.career,free=available(),sum=refillAmount();
 const low=c.staff.some((x,i)=>x.on&&!canWork(x,i));
 const security=(state.defense?.income||0)-(state.defense?.spent||0);
-const rows=state.prep?[['На утро',money(workGrant())],['Ставки команды',money(c.staff.reduce((s,w,i)=>s+(w.on?staffAt(i)[4]:0),0))]]:[['На начало дня',money(c.fund-c.topUp-security-(state.setup||0))],...(state.setup?[['Подключение',money(state.setup)]]:[]),['Оборона и гранты',money(security)],['Пополнения','+'+money(c.topUp)],['За заявки','+'+money(c.teamBonus)],['На зарплаты','−'+money(staffBill())]];
+const rows=state.prep?[['На утро',money(workGrant())],['Ставки команды',money(c.staff.reduce((s,w,i)=>s+(w.on?staffAt(i)[4]:0),0))]]:[['На начало дня',money(c.fund-c.topUp-security-(state.setup||0)+(state.equipment||0)-(state.prevented||0))],...(state.equipment||state.prevented?[['Оборудование','−'+money(state.equipment||0)],['Профилактика','+'+money(state.prevented||0)]]:[]),...(state.setup?[['Подключение',money(state.setup)]]:[]),['Оборона и гранты',money(security)],['Пополнения','+'+money(c.topUp)],['За заявки','+'+money(c.teamBonus)],['На зарплаты','−'+money(staffBill())]];
 return '<section class="frame fund">'+
 '<div class="ledger"><div class="balance"><small>Бюджет отдела</small><h2>'+money(free)+'</h2><small>Свободно</small></div>'+
 rows.map(([t,v])=>'<div><small>'+t+'</small><b>'+v+'</b></div>').join('')+'</div>'+
@@ -1998,6 +2116,7 @@ const assigned=n=>state.career.staff.findIndex(x=>x.job?.n===n);
 const sameRepair=(a,b)=>a&&b&&same(a,b.id,b.who);
 function clearOwner(q){delete q.owner;delete q.order}
 function reserved(q){
+  if(dc.unavailable(q))return true;
   if(mailBlocked(q.id,tenant(q)))return true;
   const j=state.job;
   if(!j||tenant(q)!==(j.site??0))return false;
@@ -2302,7 +2421,7 @@ add(id,+k.slice(1),2,title,msg,'У соседей та же история. На
 manualIds.push(id);expertPool.push(id);
 logText[id]=unit+'.service · stopped · запуск после обслуживания не выполнен';
 }
-function stopped(k){return k==='s1'?!lookup(k):!!units[k]&&has(unitFault(k))}
+function stopped(k){if(dc.blocked(k))return true;return k==='s1'?!lookup(k):!!units[k]&&has(unitFault(k))}
 const mailWait='MAIL не принимает соединения. Повтори после запуска Postfix.';
 const mailBlocked=(id,n=site())=>(id==='mail'||id==='tls')&&atSite(n,()=>stopped('s6'));
 function unitMatch(k,s){
@@ -2322,6 +2441,7 @@ if(q)return false;
 log(j.label,'Служба активна. Перезапуск выполнен.');update();outcome('Служба активна',unit+'.service · active (running)','Проверь результат в журнале. Перезапуск сам по себе не исправляет конфигурацию.',true);return true
 }
 function serviceJob(k,action){
+if(dc.blocked(k))return 'Нет связи с хостом. Проверь серверную.';
 if(state.job)return busyText();
 if(!units[k])return 'На этом узле нет управляемых служб.';
 const down=stopped(k),id=unitFault(k),unit=units[k][0];
@@ -2453,6 +2573,7 @@ if(ssh||action==='list-units')return 'Для SSH доступен только �
 return serviceJob(k,action)
 }
 function clue(q){
+if(dc.unavailable(q))return cases.rack.hint;
 if(mailBlocked(q?.id))return mailWait;
 if(!q)return 'Заявка не найдена. Набери tickets.';
 const id=q.id,extra=labs[id];
@@ -2640,7 +2761,7 @@ inp.value=x;cli.draft=x;focusInput();inp.setSelectionRange(x.length,x.length);su
 function mountShell(){
 const log=$('#transcript'),inp=$('#cmdline');
 if(!inp)return;
-if(!cli.started){cli.started=true;writeLine('АДМИНСКАЯ  /  '+firm().domain+'  /  v1.0','echo');writeLine('Учебная консоль · все машины и данные вымышлены.\n\nНачни с hosts или выбери узел в шпаргалке.\nhelp ssh — как подключиться к серверу.\nhelp — список команд. Пароли здесь не нужны.','dim')}
+if(!cli.started){cli.started=true;writeLine('АДМИНСКАЯ  /  '+firm().domain+'  /  v1.1','echo');writeLine('Учебная консоль · все машины и данные вымышлены.\n\nНачни с hosts или выбери узел в шпаргалке.\nhelp ssh — как подключиться к серверу.\nhelp — список команд. Пароли здесь не нужны.','dim')}
 for(const line of cli.lines){const pre=document.createElement('pre');pre.textContent=line.text;pre.className=line.kind;log.appendChild(pre)}
 log.scrollTop=cli.scroll??log.scrollHeight;
 log.onscroll=()=>{if(log.isConnected)cli.scroll=log.scrollHeight-log.scrollTop-log.clientHeight<10?null:log.scrollTop};
@@ -2813,7 +2934,7 @@ function labelSite(n){
   return '<span class="firmTag f'+n+'">'+companies[n].tag+'</span>'
 }
 function picker(){
-  if(countSites()===1||!['tickets','network','users','diag','terminal'].includes(tab))return '';
+  if(countSites()===1||!['tickets','network','users','room','diag','terminal'].includes(tab))return '';
   const all=tab==='tickets',sel=all?state.filterSite:site();
   return '<div class="picker">'+(all?btn('pickSite:-1','Все · '+state.queue.length,sel===-1?'primary':''):'')+companies.slice(0,countSites()).map((c,n)=>btn('pickSite:'+n,c.tag+' · '+(all?state.queue.filter(q=>tenant(q)===n).length:tab==='users'?c.size:c.domain),sel===n?'primary':'')).join('')+'</div>'
 }
@@ -2940,6 +3061,7 @@ usb|💻 🔌 ❓|There’s a strange little drive sticking out of my PC. Is it 
 loop|👥 🌐 ✅ ❌ 🔁|The whole department keeps going offline and coming back.|ينقطع الاتصال في القسم كله ثم يعود كل بضع ثوانٍ.
 lan|💻 🌐 ❌ · 👥 ✅|Only my desk has lost the network. The next desk is fine.|انقطع الاتصال عن جهازي فقط. جهاز زميلي يعمل.
 keys|⌨️ ⛔ 🖱️ ✅|The mouse works but I can’t type a word.|الفأرة تعمل لكن لوحة المفاتيح لا تستجيب.
+rack|🖥️ 🔌 ❌|Our whole team lost access to this server.|تعذر على الفريق بأكمله الاتصال بالخادم.
 mouse|🖱️ 🧊 ⌨️ ✅|The pointer is frozen. I can still type.|تجمد مؤشر الفأرة وما زلت أستطيع الكتابة.
 cycle|🖨️ 📟 🧊|The printer screen won’t respond to any buttons.|شاشة الطابعة لا تستجيب لأي زر.
 driver|🏷️ → 🖨️ → ⬜|The label printer is churning out perfectly blank stickers.|طابعة الملصقات تخرج ملصقات بيضاء تمامًا.
@@ -3710,6 +3832,476 @@ document.addEventListener('pointerover',e=>{
 return {init,expand,minute,addEvent,settle,receipt,view,animation,active,danger,action}
 })();
 
+// The physical layer is local to each fictional company. Network node IDs stay stable.
+add('rack',8,2,'Нет доступа к сервису','У всего отдела пропала связь с сервером.','Другие сайты открываются.','Проверить размещение','Проверь серверную.','Восстановить питание и охлаждение','Восстановлена физическая инфраструктура.','На вкладке «Серверная» проверь питание, охлаждение и доступность хоста.');
+cases.rack.infrastructure=true;
+const regularCases=()=>Object.keys(cases).filter(id=>!cases[id].infrastructure);
+const dc=(()=>{
+  const types={
+    node:{size:2,price:1600,title:'Сервер S16',label:'HV',color:'#67d9ff',info:'16 ядер · 48 ГБ RAM · 1 200 ГБ SSD'},
+    pro:{size:3,price:3100,title:'Сервер X32',label:'HV',color:'#af99ff',info:'32 ядра · 96 ГБ RAM · 2 400 ГБ SSD'},
+    ups:{size:2,price:750,title:'ИБП 1,2 кВт',label:'UPS',color:'#ffbe63',info:'Резерв на 1 200 Вт для своей стойки'},
+    fan:{size:1,price:480,title:'Блок охлаждения',label:'FAN',color:'#53edc3',info:'Снижает температуру стойки на 16 °C'}
+  };
+  const costs=[[16,320,'+16 ГБ RAM'],[600,420,'+600 ГБ SSD']];
+  const keys=['CPU','RAM','SSD','Нагрев'],colors=['#8c7aff','#42e3c0','#ffba64','#fd87ad'];
+  const unit=i=>['A','B'][i];
+  const unitNum=x=>unit(x.r)+' · U'+two(x.u);
+  const isHost=x=>x.kind==='node'||x.kind==='pro';
+  const fit=(a,b)=>a.every((v,i)=>v<=b[i]);
+  const sum=rows=>rows.reduce((a,b)=>a.map((v,i)=>v+b[i]),[0,0,0]);
+  const stats=a=>a[0]+' vCPU · '+a[1]+' ГБ RAM · '+a[2]+' ГБ SSD';
+  const minus=(a,b)=>a.map((v,i)=>v-b[i]);
+  const cpu=x=>x.kind==='pro'?32:16;
+  const capacity=x=>[cpu(x),cpu(x)*3+x.ram,cpu(x)*75+x.ssd];
+  const needs=id=>({1:[1,2,40],2:[4,8,120],3:[2,4,320],4:[1,2,30],6:[2,4,100],7:[2,4,460],9:[4,12,240]}[id]||[2,4,100]);
+  const required=ids=>sum(ids.map(needs));
+  const equipment=(kind,r,u,id)=>({kind,r,u,id,ram:0,ssd:0,off:false,hot:0});
+  function create(n){
+    const room={items:[],vms:[],limit:[85,90,90,72],samples:[],alarms:[],active:false,seq:0,vmSeq:0,day:state.day};
+    const install=(k,r,u)=>room.items.push(equipment(k,r,u,++room.seq));
+    for(let i=0;i<4;i++)install('node',i>>1,i%2?6:9);
+    install('ups',0,1);install('fan',0,12);
+    const vm=(host,services,cap)=>room.vms.push({id:++room.vmSeq,name:'VM-'+two(room.vmSeq),host,services,cap});
+    vm(1,[1,4],[4,8,120]);vm(1,[2],[6,12,200]);vm(2,[9],[8,20,400]);vm(2,[6],[4,8,180]);
+    vm(3,[3],[6,12,480]);vm(4,[7],[4,8,600]);
+    const extra=extraGroups[n].map(i=>10+i);
+    extra.forEach((s,i)=>vm([3,4,1,2,3,4][i],[s],[3,6,140]));
+    return room
+  }
+  function room(n=site()){
+    state.rooms??=[];
+    return state.rooms[n]??=create(n)
+  }
+  const item=(r,id)=>r.items.find(x=>x.id===id);
+  const vmBy=(r,id)=>r.vms.find(x=>x.id===id);
+  const locationOf=(r,node)=>r.vms.find(v=>v.services.includes(node));
+  const guests=(r,x)=>r.vms.filter(v=>v.host===x.id);
+  const used=(r,x)=>sum(guests(r,x).map(v=>v.cap));
+  const free=(r,x)=>minus(capacity(x),used(r,x));
+  const name=x=>types[x.kind].label+'-'+two(x.id);
+  const hosts=r=>r.items.filter(isHost);
+  const height=x=>types[x.kind].size;
+  const fits=(r,x,s,u)=>[0,1].includes(s)&&Number.isInteger(u)&&u>=1&&u+height(x)<=13&&
+    !r.items.some(y=>y.id!==x.id&&y.r===s&&u<y.u+height(y)&&y.u<u+height(x));
+  const nodesOn=(r,x)=>guests(r,x).flatMap(v=>v.services);
+  const serviceName=id=>nodes[id][0];
+  const names=ids=>ids.map(serviceName).join(' · ');
+  function blocked(host,n=site()){
+    if(!host||host[0]!=='s')return false;
+    const r=state.rooms?.[n];
+    if(!r)return false;
+    const v=locationOf(r,+host.slice(1));
+    return !!(v&&item(r,v.host).off)
+  }
+  function unavailable(q){
+    if(!q)return false;
+    if(q.id==='rack')return true;
+    const k=labs[q.id]?labTarget(q):scope(q.id,q.who);
+    return blocked(k,tenant(q))
+  }
+  function location(host){
+    if(host[0]!=='s')return '';
+    const r=room(),v=locationOf(r,+host.slice(1));
+    if(!v)return '';
+    const x=item(r,v.host);
+    return unitNum(x)+' → '+name(x)+' → '+v.name
+  }
+  function link(id){
+    const where=location('s'+id);
+    return where?btn('dc:loc-'+id,ic('server',16)+where+ic('arrow',15),'link dcLocation'):''
+  }
+  function metrics(r,n){
+    const t=state.min,active=state.defense?.wave;
+    const queue=state.queue.filter(q=>tenant(q)===n&&q.id!=='rack');
+    const racks=[0,1].map(s=>({watts:0,ups:0,fan:0}));
+    const rows=hosts(r).map(x=>{
+      const vms=guests(r,x),services=vms.flatMap(v=>v.services),c=capacity(x),allocated=used(r,x);
+      const load=required(services),wave=(Math.sin(t*.14+x.id)+1)*.5;
+      const demand=queue.filter(q=>services.includes(cases[q.id].sys)).length;
+      const cores=services.reduce((a,k)=>a+needs(k)[0]*(.72+.31*Math.sin(t*.076+k*1.7)),0);
+      const backup=services.includes(7)&&t>=390&&t<465;
+      const utilization=Math.round(Math.min(100,5+cores/c[0]*110+wave*8+demand*7+(active?9:0)+(backup?22:0)+vms.length*2));
+      const ram=Math.min(100,Math.round(100*(load[1]*.6+allocated[1]*.35+demand+wave)/c[1]));
+      const disk=Math.round(100*allocated[2]/c[2]);
+      const watts=x.off?0:Math.round((x.kind==='pro'?123:83)+utilization*2.7+vms.length*6);
+      racks[x.r].watts+=watts;
+      return {id:x.id,watts,values:[x.off?0:utilization,x.off?0:ram,disk,0]}
+    });
+    for(const x of r.items){
+      if(x.kind==='fan'){racks[x.r].fan++;racks[x.r].watts+=28}
+      if(x.kind==='ups')racks[x.r].ups+=1200
+    }
+    for(const row of rows){
+      const x=item(r,row.id),zone=racks[x.r];
+      row.values[3]=x.off?25:Math.max(28,Math.round(35+row.values[0]*.25+zone.watts*.025-16*zone.fan+
+        (r.problem?.type==='heat'&&r.problem.r===x.r?36:0)-(r.mobile===x.r?36:0)))
+    }
+    return {rows,racks}
+  }
+  function startDay(r){
+    r.day=state.day;r.samples=[];r.alarms=[];r.problem=null;r.mobile=null;
+    for(const x of r.items)x.hot=0;
+    if(r.active)schedule(r)
+  }
+  function schedule(r){
+    const n=state.rooms.indexOf(r);
+    const at=Math.max(state.min+25,150+n*87);
+    if(at>520)return;
+    const alt=(state.day+n-1)%4;
+    r.plan={at,r:alt<2?1:0,type:alt%2?'heat':'power',manual:false}
+  }
+  function activate(){
+    const r=room();
+    if(!r.active){r.active=true;schedule(r)}
+    sample(r,site());save()
+  }
+  function alarm(r,n,text,bad=false){
+    r.alarms.unshift({at:clock(state.min),text,bad});r.alarms.length=Math.min(24,r.alarms.length);
+    log('Серверная · '+companies[n].tag,text,bad?'bad':'ok');tell(companies[n].tag+' · '+text)
+  }
+  function sample(r,n){
+    const {rows}=metrics(r,n);
+    const point={at:state.min,data:Object.fromEntries(rows.map(row=>[row.id,row.values]))};
+    if(r.samples.at(-1)?.at===state.min)r.samples.pop();
+    r.samples.push(point);if(r.samples.length>61)r.samples.shift()
+  }
+  function trip(r,n,x,why){
+    if(x.off)return;
+    x.off=why;x.hot=0;x.alert='';
+    if(r.problem?.r===x.r)r.problem.failed=true;
+    atSite(n,()=>{
+      for(const k of nodesOn(r,x)){
+        recordHost('s'+k,name(x)+' · '+why+' · узел недоступен');
+        const peopleHere=idsHere().filter(i=>!state.away.includes(i)&&!people[i].lang);
+        const who=peopleHere.find(i=>!state.queue.some(q=>q.who===i))??peopleHere[k%peopleHere.length]??firm().start;
+        addTicket('rack',who,k)
+      }
+    });
+    alarm(r,n,name(x)+' · '+why+'. Остановлено сервисов · '+nodesOn(r,x).length,true);
+    changeStress(4);releaseStaff()
+  }
+  function recover(r,n){
+    const fixed=state.queue.filter(q=>tenant(q)===n&&q.id==='rack'&&!blocked('s'+q.node,n));
+    if(!fixed.length)return;
+    state.queue=state.queue.filter(q=>!fixed.includes(q));
+    state.solved+=fixed.length;state.total+=fixed.length;state.contracts[n].solved+=fixed.length;
+    changeStress(-Math.min(5,fixed.length*2));releaseStaff();
+    if(!open())state.sel=state.queue[0]?.n||0;
+    atSite(n,()=>fixed.forEach(q=>recordHost('s'+q.node,'Хост доступен · №'+q.n+' закрыта')));
+    alarm(r,n,'Доступ восстановлен · '+numbers(fixed))
+  }
+  function eventTitle(e){return (e.type==='heat'?'Жара':'Отключение питания')+' · стойка '+unit(e.r)}
+  function fire(r,n){
+    const e=r.plan;r.plan=null;
+    const gauge=metrics(r,n),zone=gauge.racks[e.r];
+    const targets=hosts(r).filter(x=>x.r===e.r&&!x.off);
+    if(e.type==='power'&&zone.ups<zone.watts)for(const x of targets)trip(r,n,x,'Сбой питания');
+    const eligible=targets.some(x=>nodesOn(r,x).length);
+    if(e.type==='heat'){
+      r.problem={...e,end:state.min+12,eligible};
+      alarm(r,n,'Жара в стойке '+unit(e.r)+' на 12 минут. Проверь нагрев.',true);
+      return
+    }
+    if(!targets.some(x=>x.off))prevent(r,n,e,eligible)
+  }
+  function prevent(r,n,e,eligible){
+    const premium=!e.manual&&eligible?350:0;
+    state.career.fund+=premium;state.prevented=(state.prevented||0)+premium;
+    alarm(r,n,eventTitle(e)+' · без простоев'+(premium?' · отделу +350 ₽':''))
+  }
+  function minute(){
+    let changed=false;
+    for(const [n,r] of (state.rooms||[]).entries()){
+      if(!r||!r.active)continue;
+      if(r.day!==state.day)startDay(r);
+      const t=state.min;
+      if(r.plan&&t===r.plan.at-25){alarm(r,n,eventTitle(r.plan)+' через 25 мин',true);changed=true}
+      if(r.plan&&t>=r.plan.at){fire(r,n);changed=true}
+      if(r.problem&&t>=r.problem.end){
+        if(!r.problem.failed)prevent(r,n,r.problem,r.problem.eligible);
+        r.problem=null;changed=true
+      }
+      const {rows}=metrics(r,n);
+      for(const y of rows){
+        const x=item(r,y.id);
+        if(x.off)continue;
+        x.hot=y.values[3]>=80?x.hot+1:0;
+        if(x.hot===1){alarm(r,n,name(x)+' · 80 °C или выше. До отключения 5 мин',true);changed=true}
+        if(x.hot>=6){trip(r,n,x,'Перегрев');changed=true;continue}
+        const hit=y.values.map((v,i)=>v>=r.limit[i]?keys[i]:'').filter(Boolean).join(', ');
+        if(hit&&hit!==x.alert&&t>=(x.cooldown||0)){
+          alarm(r,n,name(x)+' · порог превышен · '+hit,true);changed=true;x.cooldown=t+15
+        }
+        x.alert=hit
+      }
+      sample(r,n);
+    }
+    return changed||tab==='room'&&!dragging&&!dlg.open
+  }
+  function next(events){
+    for(const r of state.rooms||[]){
+      if(!r?.active)continue;
+      const e=r.plan;
+      if(e)events.push([state.min<e.at-25?e.at-25:e.at,eventTitle(e)]);
+      if(r.problem){
+        events.push([r.problem.end,'Конец жары']);
+        if(r.problem.manual&&r.problem.end===state.min+12)events.push([state.min+1,'Проверка температуры'])
+      }
+      for(const h of hosts(r))if(h.hot)events.push([state.min+6-h.hot,'Нагрев · '+name(h)]);
+    }
+    if(tab==='room'&&panel==='monitor')events.push([state.min+5,'Мониторинг · 5 мин'])
+  }
+  function newDay(){
+    state.prevented=state.equipment=0;
+    for(const r of state.rooms||[])if(r){r.plan=null;for(const x of r.items){x.alert='';x.cooldown=0}startDay(r)}
+  }
+  function warn(){
+    return (state.rooms||[]).some(r=>r?.active&&(r.items.some(x=>x.off||x.hot||x.alert)||r.plan&&r.plan.at-state.min<=25))
+  }
+  let panel='racks',chosen=1,placing=null,dragging=false,current=null;
+  const command=(a,t,c='dcBtn',hint='')=>btn('dc:'+a,t,c,hint);
+  const close=()=>btn('close','Отмена','action');
+  const dialog=(title,body)=>modal(title,'<div class="dcForm">'+body+'<p class="dcError" role="alert"></p></div>');
+  const reject=text=>{if(dlg.open&&$('.dcError'))$('.dcError').textContent=text;else tell(text)};
+  const value=id=>Number($('#dc'+id).value);
+  const fields=(labels,values)=>'<div class="dcFields">'+labels.map((k,i)=>'<label>'+k+'<input type="number" id="dc'+i+'" min="1" value="'+values[i]+'"></label>').join('')+'</div>';
+  function selectRoom(){
+    const r=room();
+    if(current!==r){chosen=r.items[0]?.id;placing=null;current=r}
+    if(!r.active)activate();
+    return r
+  }
+  function purchase(cost){
+    if(available()<cost){reject('Не хватает '+money(cost-available())+' с учётом зарплат. Пополни бюджет в «Карьере».');return false}
+    state.career.fund-=cost;state.equipment=(state.equipment||0)+cost;return true
+  }
+  function showSelection(){
+    if(innerWidth<=1090)document.querySelector('.dcInspect')?.scrollIntoView({block:'nearest'})
+  }
+  function finish(r,msg){
+    if(dlg.open)dlg.close();
+    placing=null;
+    if(msg)alarm(r,site(),msg)
+    sample(r,site());update()
+  }
+  function shop(r,s,u){
+    const fixed=Number.isInteger(s);
+    dialog(fixed?'Установка · '+unit(s)+' / U'+two(u):'Оборудование',
+      '<p>Доступно отделу <b>'+money(available())+'</b>. Оборудование занимает место вверх от выбранного юнита.</p>'+
+      Object.entries(types).map(([k,t])=>{
+        const ok=fixed?fits(r,{kind:k},s,u):[0,1].some(a=>Array.from({length:12},(_,i)=>fits(r,{kind:k},a,i+1)).some(Boolean));
+        return command('buy-'+k+(fixed?'-'+s+'-'+u:''),'<span>'+t.title+' · '+t.size+'U<small>'+t.info+'</small></span><b>'+(!ok?'Нет места':money(t.price))+'</b>','action dcChoice'+(ok?'':' dim'))
+      }).join('')+close())
+  }
+  function place(r,x,s,u){
+    const t=types[x.kind];
+    if(!fits(r,x,s,u))return reject('Нужно '+t.size+'U подряд вверх от выбранной позиции. Попробуй другой юнит.');
+    if(!x.id){
+      if(!purchase(t.price))return;
+      x=equipment(x.kind,s,u,++r.seq);r.items.push(x)
+    }
+    x.r=s;x.u=u;chosen=x.id;
+    finish(r,name(x)+' установлен в '+unitNum(x));showSelection()
+  }
+  function vmForm(r,x,v){
+    const max=v?sum([free(r,x),v.cap]):free(r,x);
+    const cap=v?.cap||[4,8,200].map((n,i)=>Math.min(max[i],n));
+    dialog((v?'Настроить ВМ':'Создать ВМ')+' · '+name(x),
+      '<p>Доступно для ВМ<br><b>'+stats(max)+'</b></p><label>Имя машины<input id="dcName" maxlength="18" value="'+(v?.name||'VM-'+two(r.vmSeq+1))+'"></label>'+
+      fields(['vCPU','RAM, ГБ','SSD, ГБ'],cap)+'<p>'+(v?.services.length?'Минимум для сервисов · '+stats(required(v.services)):'Можно перенести сервис после создания ВМ.')+'</p>'+
+      command('savevm-'+x.id+'-'+(v?.id||0),v?'Сохранить':'Создать ВМ','action primary')+(v&&!v.services.length?command('removevm-'+v.id,'Удалить пустую ВМ','action'):'')+close())
+  }
+  function moveForm(r,v,id){
+    const whole=!id,cost=whole?v.cap:needs(id);
+    dialog(whole?'Миграция · '+v.name:'Перенос · '+serviceName(id),
+      '<p>Нужно <b>'+stats(cost)+'</b>. Имя и адрес сервиса сохранятся. Ниже указаны свободные ресурсы.</p>'+
+      (whole?hosts(r).filter(x=>x.id!==v.host):r.vms.filter(y=>y!==v)).map(y=>{
+        const x=whole?y:item(r,y.host),space=whole?free(r,x):minus(y.cap,required(y.services));
+        const why=x.off?'Выключен':!fit(cost,space)?'Мало ресурсов':'Выбрать';
+        return command(whole?'migrate-'+v.id+'-'+x.id:'transfer-'+id+'-'+y.id,
+          '<span>'+(whole?unitNum(x)+' · '+name(x):y.name+' · '+name(x))+'<small>'+stats(space)+'</small></span><b>'+why+'</b>','action dcChoice'+(why==='Выбрать'?'':' dim'))
+      }).join('')+close())
+  }
+  function action(arg){
+    const r=selectRoom(),[a,b,c,d]=arg.split('-'),i=+b,j=+c,x=item(r,i),v=vmBy(r,i);
+    if(a==='loc'){
+      const vm=locationOf(r,i);if(!vm)return;
+      panel='racks';tab='room';chosen=vm.host;placing=null;update();window.scrollTo(0,0);showSelection();return
+    }
+    if(a==='racks'||a==='monitor'){panel=a;placing=null}
+    if(a==='cancel')placing=null;
+    if(a==='show'&&x){chosen=i;panel='racks';placing=null}
+    if(a==='pick'&&x){chosen=i;placing=null}
+    if(a==='move'&&x)placing=x;
+    if(a==='shop')return shop(r);
+    if(a==='buy'&&types[b]){
+      if(d)return place(r,{kind:b},j,+d);
+      if(available()<types[b].price)return reject('Недостаточно денег в бюджете отдела.');
+      if(![0,1].some(s=>Array.from({length:12},(_,i)=>fits(r,{kind:b},s,i+1)).some(Boolean)))return reject('Нет места. Сначала освободи нужное число юнитов.');
+      panel='racks';placing={kind:b};dlg.close()
+    }
+    if(a==='slot')return placing?place(r,placing,i,j):shop(r,i,j);
+    if(a==='upgrade'){
+      const [size,price,label]=costs[j];
+      if(!purchase(price))return;
+      x[j?'ssd':'ram']+=size;return finish(r,name(x)+' · '+label+' · −'+money(price))
+    }
+    if(a==='new')return vmForm(r,x);
+    if(a==='edit')return vmForm(r,item(r,v.host),v);
+    if(a==='savevm'){
+      const vm=vmBy(r,j),label=$('#dcName').value.trim(),cap=[0,1,2].map(value);
+      if(!/^[A-Za-zА-Яа-яЁё0-9_-]{1,18}$/u.test(label))return reject('Введи от 1 до 18 букв, цифр, тире или подчёркиваний.');
+      if(r.vms.some(y=>y!==vm&&y.name.toLowerCase()===label.toLowerCase()))return reject('ВМ с таким именем уже есть.');
+      if(cap.some(n=>!Number.isInteger(n)||n<1)||!fit(cap,sum([free(r,x),vm?.cap||[0,0,0]])))return reject('Укажи целые положительные значения в пределах свободных ресурсов.');
+      if(vm&&!fit(required(vm.services),cap))return reject('Сервисам этой ВМ нужно больше ресурсов.');
+      if(vm)Object.assign(vm,{name:label,cap});
+      else r.vms.push({id:++r.vmSeq,name:label,cap,host:i,services:[]});
+      return finish(r,label+' · '+name(x)+' · '+stats(cap))
+    }
+    if(a==='removevm'&&!v.services.length){r.vms=r.vms.filter(y=>y!==v);return finish(r,v.name+' удалена')}
+    if(a==='vm')return moveForm(r,v);
+    if(a==='service')return moveForm(r,locationOf(r,i),i);
+    if(a==='transfer'||a==='migrate'){
+      const whole=a==='migrate',from=whole?v:locationOf(r,i),to=vmBy(r,j),dest=item(r,whole?j:to.host);
+      if(dest.off||item(r,from.host).off)return reject('Сначала запусти оба хоста.');
+      if(whole?!fit(v.cap,free(r,dest)):!fit(needs(i),minus(to.cap,required(to.services))))return reject('Недостаточно ресурсов. Увеличь выделенные ресурсы или выбери другую цель.');
+      if(whole)from.host=j;
+      else{from.services=from.services.filter(k=>k!==i);to.services.push(i)}
+      for(const k of whole?from.services:[i])recordHost('s'+k,'Перенос · '+location('s'+k));
+      chosen=dest.id;
+      return finish(r,(whole?from.name:serviceName(i))+' → '+(whole?'':to.name+' · ')+name(dest))
+    }
+    if(a==='remove'&&!guests(r,x).length)return dialog('Списать '+name(x)+'?','<p>Оборудование исчезнет без возврата денег.</p>'+command('discard-'+i,'Списать','action')+close());
+    if(a==='discard'&&!guests(r,x).length){r.items=r.items.filter(y=>y!==x);chosen=r.items[0]?.id;return finish(r,name(x)+' списан')}
+    if(a==='stop')return dialog('Отключить '+name(x)+'?','<p>Станут недоступны · '+(names(nodesOn(r,x))||'нет сервисов')+'. Сотрудники пришлют заявки.</p>'+command('off-'+i,'Отключить хост','action')+close());
+    if(a==='off'){trip(r,site(),x,'Отключён вручную');return finish(r)}
+    if(a==='start'&&x.off){
+      x.off=false;x.hot=0;recover(r,site());return finish(r,name(x)+' запущен')
+    }
+    if(a==='cool'){r.mobile=i;return finish(r,'Передвижной кондиционер до конца смены · '+unit(i))}
+    if(a==='drill')return dialog('Учения в серверной','<p>Проверка пройдёт прямо сейчас. Сбои и заявки сохранятся. За учения премий нет.</p><p>ИБП должен покрывать всю нагрузку стойки. При нагреве от 80 °C у тебя 5 минут на охлаждение.</p>'+
+      [0,1].map(s=>['power','heat'].map(t=>command('fire-'+s+'-'+t,eventTitle({type:t,r:s}),'action')).join('')).join('')+close());
+    if(a==='fire'){
+      if(c==='heat'&&r.plan?.type==='heat'&&r.plan.at<=state.min+12)return reject('Скоро начнётся плановое событие. Проведи учения после него.');
+      if(r.problem&&c==='heat')return reject('Дождись окончания текущей жары.');
+      const planned=r.plan;r.plan={type:c,r:i,manual:true};fire(r,site());r.plan=planned;
+      return finish(r)
+    }
+    if(a==='limits')return dialog('Пороги оповещений','<p>'+firm().tag+' · уведомления попадут в журнал смены. Защитное отключение при 80 °C действует независимо от порогов.</p>'+
+      fields(['CPU, %','RAM, %','SSD, %','Нагрев, °C'],r.limit)+command('apply','Сохранить пороги','action primary')+close());
+    if(a==='apply'){
+      const limits=[0,1,2,3].map(value);
+      if(limits.some(n=>!Number.isInteger(n)||n<1||n>100))return reject('Допустимы целые числа от 1 до 100.');
+      r.limit=limits;for(const h of hosts(r)){h.alert='';h.cooldown=0}
+      return finish(r,'Пороги сохранены')
+    }
+    if(a==='guide')return dialog('Серверная за минуту','<p>Выбери сервер. Внутри — виртуальные машины (ВМ). У каждой свой запас ядер, памяти и диска. Нажми на сервис для переноса или на «Миграция», чтобы перенести всю ВМ.</p><p>Перетаскивай оборудование или выбери «Переставить», затем нижний свободный юнит. Перестановка и перенос в игре мгновенные.</p><p>С первого посещения серверная этой компании работает в фоне. Следи за питанием и нагревом. За предотвращённый плановый простой отдел получит 350 ₽. При отказе запусти хост, чтобы закрыть связанные заявки.</p>'+btn('close','Всё понятно','action primary'));
+    update();
+    if(panel==='racks'&&['show','pick'].includes(a))showSelection();
+    if(placing&&innerWidth<=1090)document.querySelector('.dcPair')?.scrollIntoView({block:'start'})
+  }
+  function cabinet(r,s,g){
+    const rack=g.racks[s],items=r.items.filter(x=>x.r===s);
+    const cover=rack.ups>=rack.watts;
+    const slots=Array.from({length:12},(_,i)=>{
+      const u=12-i,can=placing&&fits(r,placing,s,u);
+      return '<div class="dcSlot" data-zone="'+s+'" data-u="'+u+'"><small>'+two(u)+'</small>'+
+      command('slot-'+s+'-'+u,can?'＋ Установить':'＋','dcBay'+(can?' can':''),'Стойка '+unit(s)+' · U'+two(u))+'</div>'
+    }).join('');
+    const devices=items.map(x=>{
+      const t=types[x.kind],y=g.rows.find(row=>row.id===x.id);
+      const lights=x.off?'#ff8088':t.color;
+      const face=y?'<span class="dcGrille"></span><span class="dcDisk">'+('<i></i>'.repeat(x.kind==='pro'?8:4))+'</span>':
+        x.kind==='fan'?'<span class="dcFans">'+('<i></i>'.repeat(5))+'</span>':'<span class="dcGrille"></span><span class="dcCell"></span>';
+      const label=y?(x.off?'OFF':y.values[3]+'°C'):x.kind==='fan'?'−16°':'1.2 kW';
+      return '<button draggable="true" data-id="'+x.id+'" data-do="dc:pick-'+x.id+'" class="dcDevice '+x.kind+
+        (x.id===chosen?' picked':'')+(x.off?' offline':'')+'" style="--light:'+lights+';top:calc('+ (13-x.u-t.size)+' * var(--u) + 2px);height:calc('+t.size+' * var(--u) - 4px)" title="'+t.title+' · '+unitNum(x)+'">'+
+        '<span class="dcModel"><b>'+name(x)+'</b>'+(y?'<small>'+guests(r,x).length+' ВМ · '+y.watts+' Вт</small>':'')+'</span>'+face+'<strong>'+label+'</strong></button>'
+    }).join('');
+    return '<section class="dcCab"><div class="dcRoof"><b>'+ic('server')+'Стойка '+unit(s)+'</b><small>'+items.reduce((a,x)=>a+height(x),0)+' / 12 U</small></div>'+
+      '<div class="dcFrame">'+slots+devices+'</div><div class="dcFoot"><div><b>⚡ '+rack.watts+' Вт</b><span class="'+(cover?'safe':'risk')+'">'+(rack.ups?'ИБП '+rack.ups+' Вт':'Без ИБП')+'</span></div>'+
+      '<div><span>Охлаждение</span><b>'+(rack.fan||r.mobile===s?'−'+(rack.fan*16+(r.mobile===s?36:0))+' °C':'Пассивное')+'</b></div></div></section>'
+  }
+  function inspector(r,x,g){
+    if(placing)return '<h2>'+types[placing.kind].title+'</h2><p>Выбери нижний юнит на стойке. Нужно '+height(placing)+'U. '+(!placing.id?'Стоимость · '+money(types[placing.kind].price):'')+'</p>'+command('cancel','Отмена','action');
+    if(!x)return '<h2>Пустые стойки</h2>'+command('shop','Купить оборудование','action');
+    let html='<div class="dcLine"><h2>'+name(x)+'</h2><small>'+unitNum(x)+' · '+height(x)+'U</small>'+command('move-'+x.id,'Переставить')+'</div>';
+    if(!isHost(x))return html+'<p>'+types[x.kind].info+'</p>'+command('remove-'+x.id,'Списать','dcBtn');
+    const y=g.rows.find(k=>k.id===x.id),vms=guests(r,x);
+    html+='<div class="dcSub">'+types[x.kind].title+' · '+y.watts+' Вт · '+(x.off?x.off:'CPU '+y.values[0]+'% · '+y.values[3]+' °C')+'</div>';
+    if(x.off)html+=command('start-'+x.id,'Запустить хост','action primary');
+    html+='<div class="dcBars">'+used(r,x).map((n,i)=>'<div>'+['vCPU','RAM, ГБ','SSD, ГБ'][i]+'<b>'+n+' / '+capacity(x)[i]+'</b><div><i style="width:'+100*n/capacity(x)[i]+'%"></i></div></div>').join('')+'</div>'+
+      '<div class="dcTools">'+costs.map((t,i)=>command('upgrade-'+x.id+'-'+i,t[2]+' · '+money(t[1]))).join('')+'</div>'+
+      '<div class="dcLine"><b>Виртуальные машины</b>'+(x.off?'':command('new-'+x.id,'＋ Создать ВМ','dcBtn primary'))+'</div>';
+    html+=vms.map(v=>'<div class="dcVm"><div class="dcLine"><b>'+v.name+'</b>'+(x.off?'':command('edit-'+v.id,ic('settings',15),'plain','Настроить '+v.name)+command('vm-'+v.id,'Миграция →','plain'))+'</div><small>'+stats(v.cap)+'</small><div class="dcServices">'+
+      (v.services.map(k=>x.off?serviceName(k):command('service-'+k,serviceName(k)+' ⇄','dcBtn','Перенести '+serviceName(k))).join(' ')||'Нет сервисов')+'</div></div>').join('');
+    return html+'<div class="dcSub">'+(x.off?'После запуска хоста можно переносить сервисы.':'Нажми на сервис для переноса в другую ВМ.')+'</div><div class="dcTools">'+
+      (x.off?'':command('stop-'+x.id,'Отключить хост','plain'))+(!vms.length?command('remove-'+x.id,'Списать','plain'):'')+command('monitor',ic('diag',16)+'Графики','plain')+'</div>'
+  }
+  const suffix=i=>i===3?' °C':'%';
+  function graph(r,x,y){
+    const points=r.samples.filter(p=>p.data[x.id]),t=state.min;
+    const X=time=>44+620*(time-Math.max(0,t-60))/60,Y=value=>228-2*value;
+    const series=keys.map((k,i)=>{
+      const line=points.map(p=>X(p.at).toFixed(1)+','+Y(p.data[x.id][i])).join(' ');
+      return '<polyline fill="none" stroke="'+colors[i]+'" stroke-linejoin="round" stroke-width="3" points="'+line+'"/><circle cx="'+X(t)+'" cy="'+Y(y.values[i])+'" r="4" fill="'+colors[i]+'"/>'
+    }).join('');
+    return '<div class="dcScope"><div class="dcLine"><h2>'+name(x)+' · '+unitNum(x)+'</h2><small>'+(x.off?'Отключён':y.watts+' Вт')+' · '+clock(t)+'</small></div>'+
+      '<div class="dcLegend">'+keys.map((k,i)=>'<span style="color:'+colors[i]+'">'+k+'<b>'+y.values[i]+suffix(i)+'</b></span>').join('')+'</div>'+
+      '<svg viewBox="0 0 680 264" role="img" aria-label="График показателей за час">'+
+      [0,25,50,75,100].map(v=>'<path d="M44 '+Y(v)+'H664"/><text x="5" y="'+(Y(v)+4)+'">'+v+'</text>').join('')+
+      [0,15,30,45,60].map(min=>{const time=Math.max(0,t-60)+min;return '<path d="M'+X(time)+' 28V228"/><text text-anchor="middle" x="'+(X(time)-5)+'" y="252">'+clock(time)+'</text>'}).join('')+
+      series+'</svg><div class="dcLine"><small>Шаг 1 мин · CPU, RAM, SSD в % · Нагрев в °C</small>'+btn('skip','К событию · N','dcBtn')+'</div></div>'
+  }
+  function monitor(r,g){
+    let x=item(r,chosen);if(!x||!isHost(x))x=hosts(r)[0];
+    if(!x)return command('racks','Установи сервер в стойку');
+    chosen=x.id;
+    const table=g.rows.map(y=>{
+      const h=item(r,y.id);
+      return command('pick-'+h.id,'<b>'+name(h)+'</b>'+y.values.map((n,i)=>'<span class="'+(n>=r.limit[i]?'dcHigh':'')+'">'+(h.off?'—':n+suffix(i))+'</span>').join('')+'<b>'+(h.off?'OFF':y.watts+' Вт')+'</b>','dcRow'+(h===x?' active':''))
+    }).join('');
+    return '<div class="dcGrid"><div>'+graph(r,x,g.rows.find(y=>y.id===x.id))+'<section class="frame dcTable"><div class="dcRow"><b>Хост</b><span>CPU</span><span>RAM</span><span>SSD</span><span>Нагрев</span><span>Питание</span></div>'+table+'</section></div>'+
+      '<section class="frame dcInspect"><div class="dcLine"><h2>Пороги</h2>'+command('limits',ic('settings',16)+'Изменить')+'</div><div class="dcLimits">'+
+      keys.map((k,i)=>'<div>'+k+'<b>'+r.limit[i]+suffix(i)+'</b></div>').join('')+'</div>'+
+      '<div class="dcLine"><b>События смены</b><small>'+r.alarms.length+'</small></div>'+
+      (r.alarms.slice(0,7).map(e=>'<div class="dcAlert '+(e.bad?'bad':'')+'"><b>'+e.at+'</b><span>'+e.text+'</span></div>').join('')||'<p class="dcSub">Событий пока нет. Данные собираются каждую игровую минуту.</p>')+
+      command('racks','Открыть стойки','action')+'</section></div>'
+  }
+  function view(){
+    const r=selectRoom(),g=metrics(r,site()),x=item(r,chosen);
+    const e=r.plan,hot=hosts(r).filter(h=>h.hot).sort((a,b)=>b.hot-a.hot)[0],s=hot?.r??r.problem?.r;
+    const warnings=hosts(r).filter(h=>h.off);
+    return '<div class="dcPage"><div class="dcLine dcTop"><div class="dcTabs">'+
+      command('racks',ic('server')+'Стойки','dcBtn'+(panel==='racks'?' primary':''))+command('monitor',ic('diag')+'Мониторинг','dcBtn'+(panel==='monitor'?' primary':''))+'</div>'+
+      '<span class="dcStress">Стресс <b>'+Math.round(state.stress)+'%</b></span><span>Бюджет отдела <b>'+money(available())+'</b></span>'+command('guide',ic('help',17),'plain','Как играть')+command('drill','Учения')+command('shop','＋ Оборудование','dcBtn primary')+'</div>'+
+      (placing?'<div class="dcNotice">Выбери нижний юнит · '+types[placing.kind].title+' · '+height(placing)+'U'+command('cancel','Отмена')+'</div>':'')+
+      (warnings.length?'<div class="dcNotice bad">Отключены '+warnings.map(h=>command('show-'+h.id,name(h))).join('')+'</div>':'')+
+      (s!=null?'<div class="dcNotice bad">Нагрев · стойка '+unit(s)+(hot?' · до отключения '+(6-hot.hot)+' мин':'')+(r.mobile===s?' · работает кондиционер':command('cool-'+s,'Подкатить кондиционер'))+'</div>':'')+
+      (e?'<div class="dcNotice'+(e.at-state.min<=25?' bad':'')+'">'+ic('clock',16)+'<b>'+clock(e.at)+'</b> '+eventTitle(e)+'<span>'+(e.type==='heat'?'Проверь охлаждение':'Проверь резерв ИБП')+' · за профилактику +350 ₽</span></div>':'')+
+      (panel==='racks'?'<div class="dcGrid"><div><div class="dcPair">'+cabinet(r,0,g)+cabinet(r,1,g)+'</div><div class="dcSub">Перетащи устройство или нажми «Переставить». Для покупки выбери свободный юнит.</div></div><section class="frame dcInspect">'+inspector(r,x,g)+'</section></div>':monitor(r,g))+'</div>'
+  }
+  document.addEventListener('dragstart',e=>{
+    const el=e.target.closest('.dcDevice');if(!el)return;
+    dragging=item(room(),+el.dataset.id);e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',el.dataset.id)
+  });
+  const clean=()=>document.querySelectorAll('.dcSlot.over,.dcSlot.invalid').forEach(el=>el.classList.remove('over','invalid'));
+  document.addEventListener('dragover',e=>{
+    if(!dragging)return;
+    e.preventDefault();clean();const el=e.target.closest('.dcSlot');
+    if(el)el.classList.add(fits(room(),dragging,+el.dataset.zone,+el.dataset.u)?'over':'invalid')
+  });
+  document.addEventListener('drop',e=>{
+    if(!dragging)return;
+    e.preventDefault();clean();
+    const el=e.target.closest('.dcSlot'),x=dragging;dragging=false;
+    if(el)place(room(),x,+el.dataset.zone,+el.dataset.u)
+  });
+  document.addEventListener('dragend',()=>{dragging=false;clean()});
+  return {minute,next,newDay,blocked,unavailable,location,link,warn,view,action,drag:()=>!!dragging}
+})();
+
 const paths={shield:'M12 2 3 6v6q0 6 9 10 9-4 9-10V6ZM8 12l3 3 5-6',career:'M8 3h8v4a4 4 0 0 1-8 0V3zM8 5H4v2q0 4 5 4M16 5h4v2q0 4-5 4M12 12v6M7 21h10l-2-3H9z',terminal:'M3 4h18v16H3zM7 9l3 3-3 3m6 0h4',diag:'M2 12h5l3-9 4 18 3-9h5',
 pc:'M2 4h20v13H2zM12 17v4m-5 0h10',
 jump:'M5 5v14l10-7zM19 5v14',
@@ -3734,9 +4326,10 @@ function ic(x,z=19){return '<svg class="icon '+x+'" width="'+z+'" height="'+z+'"
 const btn=(a,t,cl='',title='')=>'<button class="'+cl+'" data-do="'+a+'" '+(title?'title="'+title+'" aria-label="'+title+'"':'')+'>'+t+'</button>';
 const ava=i=>'<span class="ava av'+i%5+'">'+face(i)+'</span>';
 const mins=n=>'<small>'+ic('clock',14)+n+' мин</small>';
+paths.room=paths.server;
 paths.security=paths.shield;
 paths.mailbox=paths.group='M2 5h20v14H2z M2 5l10 8L22 5';
-const labels={tickets:'Заявки',users:'Сотрудники',network:'Карта сети',diag:'Диагностика',terminal:'Терминал',log:'Журнал',career:'Карьера',security:'Безопасность',group:'Группа'};
+const labels={tickets:'Заявки',users:'Сотрудники',network:'Карта сети',room:'Серверная',diag:'Диагностика',terminal:'Терминал',log:'Журнал',career:'Карьера',security:'Безопасность',group:'Группа'};
 const badge=q=>crewBadge(q)|| (state.job?.n===q.n?'<span class="badge p0">В работе</span>':'<span class="badge p'+cases[q.id].prio+'">'+['Низкий','Средний','Срочно'][cases[q.id].prio]+'</span>');
 const printer=()=>state.queue.filter(q=>state.filterSite<0||tenant(q)===state.filterSite).map(q=>{
 let p=people[q.who],a=cases[q.id];
@@ -3749,6 +4342,7 @@ const a=cases[q.id],p=people[q.who],slow=state.stress>=75;
 let s='<div class="detailTitle"><h2><span>№'+String(q.n).padStart(3,'0')+'</span> '+ ticketTitle(q)+'</h2>'+btn('hint',ic('bulb',17)+'Подсказка','hint')+'</div>'+
 '<div class="quote"><div class="person">'+ava(q.who)+'<div><b dir="auto">'+p.name+'</b><small>'+p.role+' · '+p.dept+'</small></div></div>'+complaint(q)+'</div>';
 s+=deadlineText(q)+(countSites()>1?labelSite(tenant(q)):'')+(tenant(q)?'<small class="remote">Подключение · к каждой личной операции +'+remoteCost()+' мин</small>':'');if(q.id==='restorefile')s+='<div class="report note">FS-01 · Смета.xlsx · восстановить отдельно, сохранить текущий файл</div>';if(q.wave)s+='<div class="report warn">'+ic('shield')+'Прорыв · волна '+q.wave+'</div>';if(state.away.includes(q.who))s+='<div class="report">Сотрудник дома до завтра</div>';if(q.reminder)s+='<div class="report warn">'+q.reminder+'</div>';
+if(dc.unavailable(q)){const k=q.id==='rack'?q.node:labs[q.id]?+labTarget(q).slice(1):a.sys;return s+'<div class="report note">'+nodes[k][0]+' · хост недоступен. Проверь питание и охлаждение.</div>'+btn('dc:loc-'+k,ic('server')+'В серверную · '+dc.location('s'+k),'action primary')}
 if(mailBlocked(q.id))return s+'<div class="report note">Клиент не может подключиться к MAIL. Статус доставки пока неизвестен.</div>'+btn('node:s6','Проверить MAIL','action primary');
 if(q.asked)s+='<div class="report">'+ic('chat',17)+'<span dir="auto">'+replyOf(q)+'</span></div>';
 if(q.checked)s+='<div class="report note">'+ic('glass',17)+'<span>'+a.obs+'</span></div>';
@@ -3769,8 +4363,8 @@ else s+=btn('choose',ic('tool')+'Выбрать решение'+ic('arrow',17),'
 return s
 }
 function render(){const chartScroll=$('.cityScroll')?.scrollLeft||0;selectQueue();document.body.classList.toggle('prep',!!state.prep);const hadInput=document.activeElement?.id==='cmdline';const caret=hadInput?document.activeElement.selectionStart:null;
-document.body.classList.toggle('onmap',['network','diag','terminal','security','group'].includes(tab));
-$('nav').innerHTML=Object.entries(labels).map(([k,v])=>btn('tab:'+k,ic(k)+v+(k==='group'&&state.letters?.[countSites()]?'<em class="newMail">✉</em>':k==='tickets'?'<em>'+state.queue.length+'</em>':k==='security'&&defense.active()?'<em class="tdPing">!</em>':k==='career'?'<em>Ур. '+state.career.level+(state.career.points?' ↑':'')+'</em>':''),tab===k?'chosen':'')).join('');
+document.body.classList.toggle('onmap',['room','network','diag','terminal','security','group'].includes(tab));
+$('nav').innerHTML=Object.entries(labels).map(([k,v])=>btn('tab:'+k,ic(k)+v+(k==='group'&&state.letters?.[countSites()]?'<em class="newMail">✉</em>':k==='tickets'?'<em>'+state.queue.length+'</em>':k==='room'&&dc.warn()?'<em class="tdPing">!</em>':k==='security'&&defense.active()?'<em class="tdPing">!</em>':k==='career'?'<em>Ур. '+state.career.level+(state.career.points?' ↑':'')+'</em>':''),tab===k?'chosen':'')).join('');
 let h='';const savedScroll=$('.list')?.scrollTop||0;
 if(tab==='tickets'){
 h='<div class="desk"><div class="list"><div class="listCap"><h2>'+(countSites()>1&&state.filterSite===-1?'Общий ящик':'Входящие')+'</h2>'+btn('catalog','＋ Учебная заявка','catalog')+'</div>'+(printer()||'<p class="muted">Новых заявок нет</p>')+'</div><article class="frame">'+details()+'</article></div>';
@@ -3783,7 +4377,7 @@ const q=state.queue.find(x=>x.who===i);
 return '<div class="card"><div class="person">'+ava(i)+'<div><b>'+p.name+'</b><small>'+p.role+' · '+p.dept+'</small></div></div><div class="sub">'+(state.away.includes(i)?'Ушёл домой':p.trait)+' · ИТ '+p.level+'/5</div>'+btn('node:p'+i,ic('pc',15)+pc(i),'link')+(q?btn('sel:'+q.n,'№'+q.n+' · '+ticketTitle(q),'link'):'')+'</div>'
 }).join('')+'</div></section>'
 }
-if(tab==='group')h=groupView();if(tab==='security')h=defense.view();if(tab==='career')h=careerView();if(tab==='terminal')h=consoleView();if(tab==='network')h=networkView();if(tab==='diag')h=diagView();
+if(tab==='group')h=groupView();if(tab==='security')h=defense.view();if(tab==='career')h=careerView();if(tab==='terminal')h=consoleView();if(tab==='room')h=dc.view();if(tab==='network')h=networkView();if(tab==='diag')h=diagView();
 if(tab==='log')h='<section class="frame sheet"><div class="listCap"><h2>Журнал смены</h2>'+btn('awards','★ Достижения · '+state.awards.length+'/'+prizes.length,'hint')+'</div>'+state.history.map(e=>'<div class="entry '+e.type+'"><small>День '+e.day+' · '+e.time+'</small><div><b>'+e.title+'</b><p>'+e.body+'</p></div></div>').join('')+'</section>';
 $('#workspace').innerHTML=picker()+h;if(tab==='group')drawCards();if(tab==='security'){defense.animation();if($('.cityScroll'))$('.cityScroll').scrollLeft=chartScroll}if(tab==='terminal'){mountShell();if(hadInput){focusInput();$('#cmdline').setSelectionRange(caret,caret)}}if($('.list'))$('.list').scrollTop=savedScroll;
 }
@@ -3814,7 +4408,7 @@ let wait=s.cool-s.min;
 $('#coffee').disabled=!!s.job||wait>0||s.stress<1||s.min>=540;
 $('#coffee').innerHTML=ic('coffee',18)+(wait>0?'Перерыв через '+wait+' мин':'Выпить кофе')+(wait>0?'':mins(Math.min(10,540-s.min)));
 $('#coffee').title='Снижает стресс на '+mugBenefit()+' пунктов за 10 минут. Пока ты отдыхаешь, очередь живёт своей жизнью.';
-$('#score').innerHTML=(['network','diag','terminal','security'].includes(tab)?ic('heart',17)+'Стресс <b>'+v+'%</b>':ic('check',17)+'Решено за день <b>'+s.solved+'</b>');syncAudio();
+$('#score').innerHTML=(['room','network','diag','terminal','security'].includes(tab)?ic('heart',17)+'Стресс <b>'+v+'%</b>':ic('check',17)+'Решено за день <b>'+s.solved+'</b>');syncAudio();
 }
 const dlg=$('#modal');
 function modal(title,html,lock=false){
@@ -3832,7 +4426,7 @@ modal('Смена '+s.day+' · '+calendar().full,receipt()+'<div class="result w
 function help(){
 modal('Как играть','<p>Начни с офиса на 30 человек. На уровнях 7 и 14 проверь письма в «Группе». Можно подписать контракт сразу или отложить его до найма команды. Выбери заявку, чтобы открыть соответствующую сеть. При смене сети учебная сессия SSH завершается. Смена идёт с 09:00 до 18:00. Постарайся разобрать очередь до вечера.</p><h3>Время</h3><p>Нажми ▶ или пробел. На обычной скорости минута идёт две секунды. После выбора решения начнётся работа. Нажми «Дальше» или N, чтобы перейти к ближайшей заявке, напоминанию, завершению работы или концу дня. Кнопка снова поставит время на паузу. Опрос, проверка и кофе тратят время сразу. При открытом диалоге часы стоят.</p><h3>Карта сети</h3><p>Открой ПК из заявки или выбери коммутатор отдела и нужный компьютер на карте. Проверь устройства и порты. Действия меняют состояние сети. Отключишь исправное устройство — получишь новую заявку. Физические действия, например подключение кабеля, доступны на карте.</p><h3>Терминал</h3><p>Команда hosts показывает игровые адреса. Открой SSH по имени или IP. Службы доступны через systemctl, журналы через journalctl. Набери ops для операций текущего узла. wait завершит работу, hint подскажет следующий шаг. Все команды исполняет сама игра.</p><h3>Расследования</h3><p>Карта не показывает аварии. В «Диагностике» сравни пинг по IP и имени, прочитай логи нескольких узлов. На карте открой «Обслуживание» на нужном сервере или ПК. После каждой операции перечитывай логи. Подсказка в карточке содержит план ремонта. Дополнительные сценарии доступны через «＋ Учебная заявка».</p><h3>Заявки</h3><p>Уточни детали, проверь сервис и выбери решение. Иногда у разных проблем общая причина. Ошибки могут вызвать новые сбои. Подсказка всегда бесплатна.</p><h3>Карьера</h3><p>Общий ремонт закрывает все готовые заявки на том же узле. Каждый уровень повышает оклад. В конце дня получишь зарплату и премию. В «Карьере» прокачивай навыки, обустраивай стол и нанимай помощников. Найм идёт с личного счёта. Премии за их работу и расходы на зарплаты учитываются в бюджете отдела. <h3>Команда</h3>В «Карьера → Команда» настрой автоподбор для каждого помощника. Нажми «Поручить» в заявке, чтобы выбрать исполнителя. Занятый помощник выполнит поручение после текущей работы. «Взять себе» защищает заявку от автоподбора. При смене исполнителя текущий этап начинается заново. Готовые этапы сохраняются.</p><h3>Безопасность</h3><p>За смену проходит пять волн. Пока идут часы, защита работает и на других вкладках. Построй башни на свободных площадках и следи за бюджетом в «Безопасности».</p><h3>Стресс</h3><p>Нагрузка растёт с уровнем до 25-го. Срочные заявки и прорывы ускоряют рост стресса. Подробности в «Карьере». Напоминания от заждавшихся коллег ускоряют рост. При 75% ремонт займёт на 5 минут дольше. С ростом уровня закрытие заявки снимает меньше стресса, ошибка добавляет 7. При стрессе 95–99% каждую игровую минуту есть 12% риска срыва. При 100% срыв неизбежен. Кофе без улучшений снимает 16 за 10 минут, очередь в это время растёт как обычно.</p>'+btn('close','Понятно','action primary'))
 }
-function settings(){modal('Настройки','<p>'+(canSave?'Версия 1.0. Игра автоматически сохраняется в этом браузере. При переносе файла сохранение может остаться на старом месте.':'Браузер запретил автосохранение. Игра доступна до закрытия страницы.')+'</p><p>Все данные вымышлены. Игра работает без подключения к сети.</p>'+btn('art',freezeArt?'Включить анимацию':'Выключить анимацию','action')+btn('demo','Посмотреть сцену срыва','action')+btn('reset','Начать заново','action'))}
+function settings(){modal('Настройки','<p>'+(canSave?'Версия 1.1. Игра автоматически сохраняется в этом браузере. При переносе файла сохранение может остаться на старом месте.':'Браузер запретил автосохранение. Игра доступна до закрытия страницы.')+'</p><p>Все данные вымышлены. Игра работает без подключения к сети.</p>'+btn('art',freezeArt?'Включить анимацию':'Выключить анимацию','action')+btn('demo','Посмотреть сцену срыва','action')+btn('reset','Начать заново','action'))}
 function closeDialog(){dlg.close();if(state.min>=540&&!state.prep)summary()}
 dlg.oncancel=e=>{e.preventDefault();if(dlg.dataset.locked!=='1')closeDialog()};
 dlg.onclick=e=>{if(e.target===dlg&&dlg.dataset.locked!=='1'){let R=dlg.getBoundingClientRect();if(e.clientX<R.left||e.clientX>R.right||e.clientY<R.top||e.clientY>R.bottom)closeDialog()}};
@@ -3843,6 +4437,7 @@ document.onclick=e=>{
 let b=e.target.closest('[data-do]');if(!b||b.disabled)return;
 let [a,arg]=b.dataset.do.split(':'),n=+arg;
 if(groupAction(a,arg))return;
+if(a==='dc'){dc.action(arg);return}
 if(a==='endmovie'){sceneEnded();return}if(a==='demo'){runScene(3,true);return}if(a==='close')closeDialog();
 if(a==='skip')jump();if(a==='afterskip'){dlg.close();jump()}
 if(a==='workinfo'){workInfo();return}
@@ -3854,12 +4449,12 @@ if(a==='speed')changeSpeed(n);
 if(a==='tab'||a==='sel'){
 if(a==='tab'&&arg==='tickets'||a==='sel'&&(tab!=='tickets'||state.filterSite!==tenant(ticketByNo(n))))state.filterSite=-1;
 tab=a==='sel'?'tickets':arg;mode='main';hud();
-if(a==='sel'){state.sel=n;selectQueue();save()}render();if(['network','diag','terminal','career','security'].includes(tab))window.scrollTo(0,0);if(tab==='terminal')focusInput();
+if(a==='sel'){state.sel=n;selectQueue();save()}render();if(['room','network','diag','terminal','career','security'].includes(tab))window.scrollTo(0,0);if(tab==='terminal')focusInput();
 if(a==='sel'&&innerWidth>=760)$('.ticket.active')?.scrollIntoView({block:'nearest'});if(a==='sel'&&innerWidth<760)$('article').scrollIntoView({block:'start'})
 }
 if(a==='choose'||a==='back'){mode=a==='choose'?'fix':'main';render()}
 if(['ask','test','fix'].includes(a))act(a,n);
-if(a==='hint')modal('Подсказка','<p>'+(mailBlocked(open().id)?mailWait:cases[open().id].hint)+'</p>'+btn('close','Вернуться к заявке','action primary'));
+if(a==='hint')modal('Подсказка','<p>'+(dc.unavailable(open())?cases.rack.hint:mailBlocked(open().id)?mailWait:cases[open().id].hint)+'</p>'+btn('close','Вернуться к заявке','action primary'));
 if(a==='help')help();if(a==='settings')settings();
 if(a==='art'){freezeArt=!freezeArt;settings()}
 if(a==='rest')rest();
@@ -3870,7 +4465,7 @@ if(a==='reset')modal('Начать заново?','<p>Текущая смена 
 if(a==='fresh'){dlg.close();speed=0;mode='main';fresh();update()}
 };
 for(let x of ['help','settings'])$('[data-do='+x+']').innerHTML=ic(x,21);
-try{state=JSON.parse(localStorage.getItem(key)??localStorage.getItem('adminskaya-v09')??localStorage.getItem('adminskaya-v08')??localStorage.getItem('adminskaya-v07')??localStorage.getItem("adminskaya-v06")??localStorage.getItem("adminskaya-v05"))}catch{}
+try{state=JSON.parse(localStorage.getItem(key)??localStorage.getItem('adminskaya-v10')??localStorage.getItem('adminskaya-v09')??localStorage.getItem('adminskaya-v08')??localStorage.getItem('adminskaya-v07')??localStorage.getItem("adminskaya-v06")??localStorage.getItem("adminskaya-v05"))}catch{}
 if(!state||!Array.isArray(state.queue))fresh();for(const q of state.queue)q.limit??=q.age+deadline(q);state.awards??=[];migrateBudget();initCrew();initGroup();defense.init();
 if(location.hash==='#terminal')tab='terminal';state.filterSite=-1;if(state.prep){tab='career';careerPane='staff'}musicLabel();update();if(tab==='terminal')focusInput();if(state.min===540&&!state.prep)summary();
 let anim=0;paint(0,state.min,state.stress);

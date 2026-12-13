@@ -185,8 +185,18 @@ function writeStory(q){
   counts[q.id]=n+1;
   q.alt=!!stories[q.id]&&n%2===(deskIds.includes(q.id)?1:0);
 }
-const ticketTitle=q=>mailBlocked(q.id,tenant(q))?'Письмо осталось в исходящих':cases[q.id].title;
-const messageOf=q=>langOf(q)?foreign(q)[langOf(q)]:mailBlocked(q.id,tenant(q))?"Письмо зависло в исходящих, клиент не может подключиться к серверу.":q.alt?stories[q.id][0]:cases[q.id].msg;
+const ticketTitle=q=>q.id==='rack'?nodes[q.node][0]+' · нет связи':mailBlocked(q.id,tenant(q))?'Письмо осталось в исходящих':cases[q.id].title;
+function hostComplaint(q){
+  return ({
+    1:'В домен не пускает весь отдел. Пароль я уже вспомнил, осталось уговорить сервер.',
+    2:'У всех одновременно пропала 1С. Бухгалтерия уже расчехляет счёты.',
+    3:'Общая папка пропала у всего отдела. Теперь у нас общая паника.',
+    4:'Сервер печати не отвечает. Мы даже заявку на ремонт распечатать не можем.',
+    6:'Почта у всех недоступна. Я бы написал тебе об этом по почте…',
+    7:'Хранилище копий не отвечает. Скажи, что у бэкапа есть бэкап.'
+  })[q.node]||nodes[q.node][0]+' недоступен всему отделу. Уже перезагрузили чайник, пока без изменений.'
+}
+const messageOf=q=>langOf(q)?foreign(q)[langOf(q)]:q.id==='rack'?hostComplaint(q):mailBlocked(q.id,tenant(q))?"Письмо зависло в исходящих, клиент не может подключиться к серверу.":q.alt?stories[q.id][0]:cases[q.id].msg;
 const replyOf=q=>langOf(q)?localReply(q):q.alt?stories[q.id][1]:cases[q.id].reply;
 function followUp(q){
   const p=people[q.who];

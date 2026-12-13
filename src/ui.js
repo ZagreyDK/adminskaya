@@ -22,9 +22,10 @@ function ic(x,z=19){return '<svg class="icon '+x+'" width="'+z+'" height="'+z+'"
 const btn=(a,t,cl='',title='')=>'<button class="'+cl+'" data-do="'+a+'" '+(title?'title="'+title+'" aria-label="'+title+'"':'')+'>'+t+'</button>';
 const ava=i=>'<span class="ava av'+i%5+'">'+face(i)+'</span>';
 const mins=n=>'<small>'+ic('clock',14)+n+' мин</small>';
+paths.room=paths.server;
 paths.security=paths.shield;
 paths.mailbox=paths.group='M2 5h20v14H2z M2 5l10 8L22 5';
-const labels={tickets:'Заявки',users:'Сотрудники',network:'Карта сети',diag:'Диагностика',terminal:'Терминал',log:'Журнал',career:'Карьера',security:'Безопасность',group:'Группа'};
+const labels={tickets:'Заявки',users:'Сотрудники',network:'Карта сети',room:'Серверная',diag:'Диагностика',terminal:'Терминал',log:'Журнал',career:'Карьера',security:'Безопасность',group:'Группа'};
 const badge=q=>crewBadge(q)|| (state.job?.n===q.n?'<span class="badge p0">В работе</span>':'<span class="badge p'+cases[q.id].prio+'">'+['Низкий','Средний','Срочно'][cases[q.id].prio]+'</span>');
 const printer=()=>state.queue.filter(q=>state.filterSite<0||tenant(q)===state.filterSite).map(q=>{
 let p=people[q.who],a=cases[q.id];
@@ -37,6 +38,7 @@ const a=cases[q.id],p=people[q.who],slow=state.stress>=75;
 let s='<div class="detailTitle"><h2><span>№'+String(q.n).padStart(3,'0')+'</span> '+ ticketTitle(q)+'</h2>'+btn('hint',ic('bulb',17)+'Подсказка','hint')+'</div>'+
 '<div class="quote"><div class="person">'+ava(q.who)+'<div><b dir="auto">'+p.name+'</b><small>'+p.role+' · '+p.dept+'</small></div></div>'+complaint(q)+'</div>';
 s+=deadlineText(q)+(countSites()>1?labelSite(tenant(q)):'')+(tenant(q)?'<small class="remote">Подключение · к каждой личной операции +'+remoteCost()+' мин</small>':'');if(q.id==='restorefile')s+='<div class="report note">FS-01 · Смета.xlsx · восстановить отдельно, сохранить текущий файл</div>';if(q.wave)s+='<div class="report warn">'+ic('shield')+'Прорыв · волна '+q.wave+'</div>';if(state.away.includes(q.who))s+='<div class="report">Сотрудник дома до завтра</div>';if(q.reminder)s+='<div class="report warn">'+q.reminder+'</div>';
+if(dc.unavailable(q)){const k=q.id==='rack'?q.node:labs[q.id]?+labTarget(q).slice(1):a.sys;return s+'<div class="report note">'+nodes[k][0]+' · хост недоступен. Проверь питание и охлаждение.</div>'+btn('dc:loc-'+k,ic('server')+'В серверную · '+dc.location('s'+k),'action primary')}
 if(mailBlocked(q.id))return s+'<div class="report note">Клиент не может подключиться к MAIL. Статус доставки пока неизвестен.</div>'+btn('node:s6','Проверить MAIL','action primary');
 if(q.asked)s+='<div class="report">'+ic('chat',17)+'<span dir="auto">'+replyOf(q)+'</span></div>';
 if(q.checked)s+='<div class="report note">'+ic('glass',17)+'<span>'+a.obs+'</span></div>';
@@ -57,8 +59,8 @@ else s+=btn('choose',ic('tool')+'Выбрать решение'+ic('arrow',17),'
 return s
 }
 function render(){const chartScroll=$('.cityScroll')?.scrollLeft||0;selectQueue();document.body.classList.toggle('prep',!!state.prep);const hadInput=document.activeElement?.id==='cmdline';const caret=hadInput?document.activeElement.selectionStart:null;
-document.body.classList.toggle('onmap',['network','diag','terminal','security','group'].includes(tab));
-$('nav').innerHTML=Object.entries(labels).map(([k,v])=>btn('tab:'+k,ic(k)+v+(k==='group'&&state.letters?.[countSites()]?'<em class="newMail">✉</em>':k==='tickets'?'<em>'+state.queue.length+'</em>':k==='security'&&defense.active()?'<em class="tdPing">!</em>':k==='career'?'<em>Ур. '+state.career.level+(state.career.points?' ↑':'')+'</em>':''),tab===k?'chosen':'')).join('');
+document.body.classList.toggle('onmap',['room','network','diag','terminal','security','group'].includes(tab));
+$('nav').innerHTML=Object.entries(labels).map(([k,v])=>btn('tab:'+k,ic(k)+v+(k==='group'&&state.letters?.[countSites()]?'<em class="newMail">✉</em>':k==='tickets'?'<em>'+state.queue.length+'</em>':k==='room'&&dc.warn()?'<em class="tdPing">!</em>':k==='security'&&defense.active()?'<em class="tdPing">!</em>':k==='career'?'<em>Ур. '+state.career.level+(state.career.points?' ↑':'')+'</em>':''),tab===k?'chosen':'')).join('');
 let h='';const savedScroll=$('.list')?.scrollTop||0;
 if(tab==='tickets'){
 h='<div class="desk"><div class="list"><div class="listCap"><h2>'+(countSites()>1&&state.filterSite===-1?'Общий ящик':'Входящие')+'</h2>'+btn('catalog','＋ Учебная заявка','catalog')+'</div>'+(printer()||'<p class="muted">Новых заявок нет</p>')+'</div><article class="frame">'+details()+'</article></div>';
@@ -71,7 +73,7 @@ const q=state.queue.find(x=>x.who===i);
 return '<div class="card"><div class="person">'+ava(i)+'<div><b>'+p.name+'</b><small>'+p.role+' · '+p.dept+'</small></div></div><div class="sub">'+(state.away.includes(i)?'Ушёл домой':p.trait)+' · ИТ '+p.level+'/5</div>'+btn('node:p'+i,ic('pc',15)+pc(i),'link')+(q?btn('sel:'+q.n,'№'+q.n+' · '+ticketTitle(q),'link'):'')+'</div>'
 }).join('')+'</div></section>'
 }
-if(tab==='group')h=groupView();if(tab==='security')h=defense.view();if(tab==='career')h=careerView();if(tab==='terminal')h=consoleView();if(tab==='network')h=networkView();if(tab==='diag')h=diagView();
+if(tab==='group')h=groupView();if(tab==='security')h=defense.view();if(tab==='career')h=careerView();if(tab==='terminal')h=consoleView();if(tab==='room')h=dc.view();if(tab==='network')h=networkView();if(tab==='diag')h=diagView();
 if(tab==='log')h='<section class="frame sheet"><div class="listCap"><h2>Журнал смены</h2>'+btn('awards','★ Достижения · '+state.awards.length+'/'+prizes.length,'hint')+'</div>'+state.history.map(e=>'<div class="entry '+e.type+'"><small>День '+e.day+' · '+e.time+'</small><div><b>'+e.title+'</b><p>'+e.body+'</p></div></div>').join('')+'</section>';
 $('#workspace').innerHTML=picker()+h;if(tab==='group')drawCards();if(tab==='security'){defense.animation();if($('.cityScroll'))$('.cityScroll').scrollLeft=chartScroll}if(tab==='terminal'){mountShell();if(hadInput){focusInput();$('#cmdline').setSelectionRange(caret,caret)}}if($('.list'))$('.list').scrollTop=savedScroll;
 }
@@ -102,7 +104,7 @@ let wait=s.cool-s.min;
 $('#coffee').disabled=!!s.job||wait>0||s.stress<1||s.min>=540;
 $('#coffee').innerHTML=ic('coffee',18)+(wait>0?'Перерыв через '+wait+' мин':'Выпить кофе')+(wait>0?'':mins(Math.min(10,540-s.min)));
 $('#coffee').title='Снижает стресс на '+mugBenefit()+' пунктов за 10 минут. Пока ты отдыхаешь, очередь живёт своей жизнью.';
-$('#score').innerHTML=(['network','diag','terminal','security'].includes(tab)?ic('heart',17)+'Стресс <b>'+v+'%</b>':ic('check',17)+'Решено за день <b>'+s.solved+'</b>');syncAudio();
+$('#score').innerHTML=(['room','network','diag','terminal','security'].includes(tab)?ic('heart',17)+'Стресс <b>'+v+'%</b>':ic('check',17)+'Решено за день <b>'+s.solved+'</b>');syncAudio();
 }
 const dlg=$('#modal');
 function modal(title,html,lock=false){
@@ -120,7 +122,7 @@ modal('Смена '+s.day+' · '+calendar().full,receipt()+'<div class="result w
 function help(){
 modal('Как играть','<p>Начни с офиса на 30 человек. На уровнях 7 и 14 проверь письма в «Группе». Можно подписать контракт сразу или отложить его до найма команды. Выбери заявку, чтобы открыть соответствующую сеть. При смене сети учебная сессия SSH завершается. Смена идёт с 09:00 до 18:00. Постарайся разобрать очередь до вечера.</p><h3>Время</h3><p>Нажми ▶ или пробел. На обычной скорости минута идёт две секунды. После выбора решения начнётся работа. Нажми «Дальше» или N, чтобы перейти к ближайшей заявке, напоминанию, завершению работы или концу дня. Кнопка снова поставит время на паузу. Опрос, проверка и кофе тратят время сразу. При открытом диалоге часы стоят.</p><h3>Карта сети</h3><p>Открой ПК из заявки или выбери коммутатор отдела и нужный компьютер на карте. Проверь устройства и порты. Действия меняют состояние сети. Отключишь исправное устройство — получишь новую заявку. Физические действия, например подключение кабеля, доступны на карте.</p><h3>Терминал</h3><p>Команда hosts показывает игровые адреса. Открой SSH по имени или IP. Службы доступны через systemctl, журналы через journalctl. Набери ops для операций текущего узла. wait завершит работу, hint подскажет следующий шаг. Все команды исполняет сама игра.</p><h3>Расследования</h3><p>Карта не показывает аварии. В «Диагностике» сравни пинг по IP и имени, прочитай логи нескольких узлов. На карте открой «Обслуживание» на нужном сервере или ПК. После каждой операции перечитывай логи. Подсказка в карточке содержит план ремонта. Дополнительные сценарии доступны через «＋ Учебная заявка».</p><h3>Заявки</h3><p>Уточни детали, проверь сервис и выбери решение. Иногда у разных проблем общая причина. Ошибки могут вызвать новые сбои. Подсказка всегда бесплатна.</p><h3>Карьера</h3><p>Общий ремонт закрывает все готовые заявки на том же узле. Каждый уровень повышает оклад. В конце дня получишь зарплату и премию. В «Карьере» прокачивай навыки, обустраивай стол и нанимай помощников. Найм идёт с личного счёта. Премии за их работу и расходы на зарплаты учитываются в бюджете отдела. <h3>Команда</h3>В «Карьера → Команда» настрой автоподбор для каждого помощника. Нажми «Поручить» в заявке, чтобы выбрать исполнителя. Занятый помощник выполнит поручение после текущей работы. «Взять себе» защищает заявку от автоподбора. При смене исполнителя текущий этап начинается заново. Готовые этапы сохраняются.</p><h3>Безопасность</h3><p>За смену проходит пять волн. Пока идут часы, защита работает и на других вкладках. Построй башни на свободных площадках и следи за бюджетом в «Безопасности».</p><h3>Стресс</h3><p>Нагрузка растёт с уровнем до 25-го. Срочные заявки и прорывы ускоряют рост стресса. Подробности в «Карьере». Напоминания от заждавшихся коллег ускоряют рост. При 75% ремонт займёт на 5 минут дольше. С ростом уровня закрытие заявки снимает меньше стресса, ошибка добавляет 7. При стрессе 95–99% каждую игровую минуту есть 12% риска срыва. При 100% срыв неизбежен. Кофе без улучшений снимает 16 за 10 минут, очередь в это время растёт как обычно.</p>'+btn('close','Понятно','action primary'))
 }
-function settings(){modal('Настройки','<p>'+(canSave?'Версия 1.0. Игра автоматически сохраняется в этом браузере. При переносе файла сохранение может остаться на старом месте.':'Браузер запретил автосохранение. Игра доступна до закрытия страницы.')+'</p><p>Все данные вымышлены. Игра работает без подключения к сети.</p>'+btn('art',freezeArt?'Включить анимацию':'Выключить анимацию','action')+btn('demo','Посмотреть сцену срыва','action')+btn('reset','Начать заново','action'))}
+function settings(){modal('Настройки','<p>'+(canSave?'Версия 1.1. Игра автоматически сохраняется в этом браузере. При переносе файла сохранение может остаться на старом месте.':'Браузер запретил автосохранение. Игра доступна до закрытия страницы.')+'</p><p>Все данные вымышлены. Игра работает без подключения к сети.</p>'+btn('art',freezeArt?'Включить анимацию':'Выключить анимацию','action')+btn('demo','Посмотреть сцену срыва','action')+btn('reset','Начать заново','action'))}
 function closeDialog(){dlg.close();if(state.min>=540&&!state.prep)summary()}
 dlg.oncancel=e=>{e.preventDefault();if(dlg.dataset.locked!=='1')closeDialog()};
 dlg.onclick=e=>{if(e.target===dlg&&dlg.dataset.locked!=='1'){let R=dlg.getBoundingClientRect();if(e.clientX<R.left||e.clientX>R.right||e.clientY<R.top||e.clientY>R.bottom)closeDialog()}};
@@ -131,6 +133,7 @@ document.onclick=e=>{
 let b=e.target.closest('[data-do]');if(!b||b.disabled)return;
 let [a,arg]=b.dataset.do.split(':'),n=+arg;
 if(groupAction(a,arg))return;
+if(a==='dc'){dc.action(arg);return}
 if(a==='endmovie'){sceneEnded();return}if(a==='demo'){runScene(3,true);return}if(a==='close')closeDialog();
 if(a==='skip')jump();if(a==='afterskip'){dlg.close();jump()}
 if(a==='workinfo'){workInfo();return}
@@ -142,12 +145,12 @@ if(a==='speed')changeSpeed(n);
 if(a==='tab'||a==='sel'){
 if(a==='tab'&&arg==='tickets'||a==='sel'&&(tab!=='tickets'||state.filterSite!==tenant(ticketByNo(n))))state.filterSite=-1;
 tab=a==='sel'?'tickets':arg;mode='main';hud();
-if(a==='sel'){state.sel=n;selectQueue();save()}render();if(['network','diag','terminal','career','security'].includes(tab))window.scrollTo(0,0);if(tab==='terminal')focusInput();
+if(a==='sel'){state.sel=n;selectQueue();save()}render();if(['room','network','diag','terminal','career','security'].includes(tab))window.scrollTo(0,0);if(tab==='terminal')focusInput();
 if(a==='sel'&&innerWidth>=760)$('.ticket.active')?.scrollIntoView({block:'nearest'});if(a==='sel'&&innerWidth<760)$('article').scrollIntoView({block:'start'})
 }
 if(a==='choose'||a==='back'){mode=a==='choose'?'fix':'main';render()}
 if(['ask','test','fix'].includes(a))act(a,n);
-if(a==='hint')modal('Подсказка','<p>'+(mailBlocked(open().id)?mailWait:cases[open().id].hint)+'</p>'+btn('close','Вернуться к заявке','action primary'));
+if(a==='hint')modal('Подсказка','<p>'+(dc.unavailable(open())?cases.rack.hint:mailBlocked(open().id)?mailWait:cases[open().id].hint)+'</p>'+btn('close','Вернуться к заявке','action primary'));
 if(a==='help')help();if(a==='settings')settings();
 if(a==='art'){freezeArt=!freezeArt;settings()}
 if(a==='rest')rest();
@@ -158,7 +161,7 @@ if(a==='reset')modal('Начать заново?','<p>Текущая смена 
 if(a==='fresh'){dlg.close();speed=0;mode='main';fresh();update()}
 };
 for(let x of ['help','settings'])$('[data-do='+x+']').innerHTML=ic(x,21);
-try{state=JSON.parse(localStorage.getItem(key)??localStorage.getItem('adminskaya-v09')??localStorage.getItem('adminskaya-v08')??localStorage.getItem('adminskaya-v07')??localStorage.getItem("adminskaya-v06")??localStorage.getItem("adminskaya-v05"))}catch{}
+try{state=JSON.parse(localStorage.getItem(key)??localStorage.getItem('adminskaya-v10')??localStorage.getItem('adminskaya-v09')??localStorage.getItem('adminskaya-v08')??localStorage.getItem('adminskaya-v07')??localStorage.getItem("adminskaya-v06")??localStorage.getItem("adminskaya-v05"))}catch{}
 if(!state||!Array.isArray(state.queue))fresh();for(const q of state.queue)q.limit??=q.age+deadline(q);state.awards??=[];migrateBudget();initCrew();initGroup();defense.init();
 if(location.hash==='#terminal')tab='terminal';state.filterSite=-1;if(state.prep){tab='career';careerPane='staff'}musicLabel();update();if(tab==='terminal')focusInput();if(state.min===540&&!state.prep)summary();
 let anim=0;paint(0,state.min,state.stress);

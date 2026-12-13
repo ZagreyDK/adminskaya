@@ -20,6 +20,7 @@ usb|💻 🔌 ❓|There’s a strange little drive sticking out of my PC. Is it 
 loop|👥 🌐 ✅ ❌ 🔁|The whole department keeps going offline and coming back.|ينقطع الاتصال في القسم كله ثم يعود كل بضع ثوانٍ.
 lan|💻 🌐 ❌ · 👥 ✅|Only my desk has lost the network. The next desk is fine.|انقطع الاتصال عن جهازي فقط. جهاز زميلي يعمل.
 keys|⌨️ ⛔ 🖱️ ✅|The mouse works but I can’t type a word.|الفأرة تعمل لكن لوحة المفاتيح لا تستجيب.
+rack|🖥️ 🔌 ❌|Our whole team lost access to this server.|تعذر على الفريق بأكمله الاتصال بالخادم.
 mouse|🖱️ 🧊 ⌨️ ✅|The pointer is frozen. I can still type.|تجمد مؤشر الفأرة وما زلت أستطيع الكتابة.
 cycle|🖨️ 📟 🧊|The printer screen won’t respond to any buttons.|شاشة الطابعة لا تستجيب لأي زر.
 driver|🏷️ → 🖨️ → ⬜|The label printer is churning out perfectly blank stickers.|طابعة الملصقات تخرج ملصقات بيضاء تمامًا.

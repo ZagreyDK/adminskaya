@@ -91,7 +91,9 @@ return html+'<div class="devHead">Линии рабочих мест</div>'+ids.
 function serviceTickets(n){return localQueue().filter(q=>scope(q.id,q.who)==='s'+n)}
 function servicePanel(n){
 const [code,name,desc]=nodes[n];
-let html='<h2>'+code+' · '+name+'</h2><div class="netmeta">'+addr('s'+n)+' · '+desc+'</div>'+inspectBar()+jobPanel('s'+n)+opMenu('s'+n);
+let html='<h2>'+code+' · '+name+'</h2><div class="netmeta">'+addr('s'+n)+' · '+desc+'</div>'+dc.link(n)+inspectBar();
+if(dc.blocked('s'+n))return html+'<div class="report note">Хост отключён. Проверь серверную.</div>';
+html+=jobPanel('s'+n)+opMenu('s'+n);
 if(n===0)return html+'<div class="devHead">Линии до отделов</div>'+siteDepts[site()].map((dept,d)=>btn('node:d'+d,sw(d)+' · '+dept+ic('arrow',15),'uplink')).join('');
 if(n===1)html+=control('dns',firm().start,'Остановлена','Запущена');
 if(n===5)html+=control('wifi',firm().start+7,'Отключено','Включено');

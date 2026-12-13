@@ -519,3 +519,101 @@ nav .newMail{background:#ffd878;color:#6b3627}
 .teamReport summary{cursor:pointer;font-size:13px;font-weight:600;margin-top:8px}.intl [lang=ar],.quote [dir=auto]{unicode-bidi:isolate}dialog:has(.shiftChoice){max-height:92dvh}.prep .prepare .primary{font-weight:550}.subject .firmTag{display:inline-block}
 
 @media(min-width:1000px){.holdHead{margin-bottom:20px}.campus .tdSide{top:84px}}
+
+/* Server room */
+.dcPage{font-size:14px;padding-bottom:24px}
+.dcLine,.dcTools,.dcTabs,.dcFoot>div,.dcRoof,.dcRoof b,.dcNotice,.dcServices,.dcModel b,.dcLegend,.dcLimits{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dcLine,.dcRoof,.dcFoot>div,.dcLegend,.dcLimits{justify-content:space-between}
+.dcLine h2,.dcLine>b:first-child,.dcTop .dcTabs{margin-right:auto}
+.dcLine h2{font-size:20px}
+.dcTop{gap:12px;margin:0 0 14px}
+.dcTabs{padding:4px;background:#e6e1f3;border:1px solid #c5bedb;border-radius:12px;gap:3px}
+.dcBtn{display:inline-flex;font-size:13px;font-weight:550;gap:6px;border:1px solid #b6a8de;color:#584491;background:#f6f3ff;padding:7px 10px}
+.dcBtn.primary{color:white;background:var(--pur);border:1px solid #493493;box-shadow:0 2px #372c66}
+.dcBtn.primary:hover{background:#5b3cc2}
+.dcTabs .dcBtn{font-size:14px;padding:8px 14px}
+.dcTabs .dcBtn:not(.primary){border-color:transparent;background:none}
+.dcNotice{background:#ece8ff;border:1px solid #c7b9ef;color:#51408c;padding:10px 14px;border-radius:10px;margin-bottom:12px;font-size:13px}
+.dcNotice span{margin-left:auto}.dcNotice.bad{background:#ffefd7;border-color:#efbb6c;color:#81491d}
+.dcGrid{display:grid;grid-template-columns:1.75fr 1fr;gap:18px;align-items:start}
+.dcPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.dcGrid>*{min-width:0}
+.dcCab,.dcScope{border:2px solid #1e1d34;box-shadow:3px 4px #1c1c32;border-radius:15px;color:#f6f7ff;background:#343452}
+.dcCab{padding:0 12px;--u:33px;box-shadow:inset 0 3px #57587c,3px 4px #1c1c32}
+.dcRoof{height:46px;padding:0 5px}
+.dcRoof b{font-size:17px}
+.dcRoof small,.dcScope small{color:#cbc9ea;font-size:12px}
+.dcFrame{position:relative;background:#191a2d;border:2px solid #161528;border-radius:6px;box-shadow:0 1px #636180;overflow:hidden}
+.dcSlot{height:var(--u);display:flex;align-items:stretch}
+.dcSlot small,.dcSlot:after{font:11px/var(--u) monospace;color:#d4d7f0;width:24px;text-align:center;background:#474967;border-bottom:1px solid #292943}
+.dcSlot:after{content:"";width:13px;background:radial-gradient(circle,#15162a 2px,#525370 3px) center/100% 11px}
+.dcBay{flex:1;background:repeating-linear-gradient(130deg,#25263d 0 2px,transparent 2px 6px);color:#747496;margin:2px 4px;border:1px dashed #464864;border-radius:4px}
+.dcBay:hover,.dcSlot.over .dcBay,.dcBay.can{color:#89f4d0;background:#23474a;border-color:#6bfdd9}
+.dcSlot.invalid .dcBay{background:#952d4a}
+.dcDevice{position:absolute;left:28px;right:17px;border-radius:5px;border:2px solid #101122;cursor:grab;background:linear-gradient(#686b88 0 6%,#474a67 7% 84%,#343650 86%);gap:8px;padding:0 8px;box-shadow:inset 0 0 0 1px #747896}
+.dcDevice:hover,.dcDevice.picked{background:#524d80;outline:2px solid #bba8ff;outline-offset:-2px;box-shadow:0 0 12px #775aff70}
+.dcDevice.offline{background:#4f404e}
+.dcDevice.ups{background:#494554}
+.dcDevice.fan{background:#3a525f}
+.dcDevice strong,.dcCell{font:600 12px monospace;background:#191f31;color:var(--light);border:1px solid #737993;padding:4px;border-radius:4px;white-space:nowrap}
+.dcModel{display:block;text-align:left;white-space:nowrap}
+.dcModel b{gap:6px;font:700 14px monospace}
+.dcModel b:before{content:"";width:7px;height:7px;background:var(--light);box-shadow:0 0 7px var(--light);border-radius:50%}
+.dcModel small{display:block;font:10px Rubik;margin-top:3px;color:#e3e3fb}
+.dcGrille{flex:1;background:radial-gradient(#0f1323 1px,#303448 1.6px) 0 0/4px 4px;height:62%;border:1px solid #191a31;border-radius:3px}
+.dcDisk{display:grid;grid-template-columns:repeat(2,1fr);gap:3px;width:30%;height:72%}
+.dcDisk i{background:linear-gradient(90deg,#6de1c1 10%,#212339 10% 70%,#50566f 70%);border:2px solid #17192a;border-radius:3px;box-shadow:0 1px #8389a1}
+.dcDisk i:nth-child(3n){filter:hue-rotate(70deg)}
+.offline .dcDisk i{filter:grayscale(1) brightness(.6)}
+.dcCell{height:22px;width:27%;padding:0;background:repeating-linear-gradient(90deg,#feca61 0 12%,#24243d 12% 15%);border:3px solid #252439}
+.dcFans{display:flex;flex:1;justify-content:space-around}
+.dcFans i{width:18px;height:18px;border:2px solid #18182a;border-radius:50%;background:repeating-conic-gradient(#4de5c4 0 24deg,#213243 24deg 60deg);animation:dcSpin 3s linear infinite}
+.fan strong{padding:1px 5px}
+@keyframes dcSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.dcFans i{animation:none}}
+.dcFoot{font-size:13px;padding:9px 5px;color:#dfdff7}
+.dcFoot>div{line-height:24px}.safe{color:#6af0ce}.risk{color:#ffc86d}
+.dcInspect,.dcTable{padding:17px}
+.dcSub,.dcVm small,.dcChoice small{font-size:13px;color:var(--muted);margin:10px 0 0;display:block}
+.dcInspect p{margin:12px 0}
+.dcBars,.dcTools,.dcLimits{margin:13px 0}
+.dcTools>*{flex:1;padding:7px 4px;font-size:12px}
+.dcBars{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:12px;color:#6b6783}
+.dcBars b,.dcLimits b{display:block;color:var(--ink);font-size:14px;margin:3px 0}
+.dcBars>div>div{height:7px;background:#e8e4f6;overflow:hidden;border-radius:3px}
+.dcBars i{display:block;height:100%;background:#7458de}
+.dcVm{border:1px solid #cfccdc;border-radius:10px;background:#f5f4fb;padding:8px 12px;margin-top:10px;overflow-wrap:anywhere}
+.dcVm .plain{background:none;padding:3px}
+.dcVm small,.dcChoice small{margin-top:3px;font-size:12px}
+.dcServices{margin-top:8px;font-size:12px;color:var(--muted)}
+.dcServices button{background:white;padding:5px 10px}
+.dcServices button:hover,.dcBtn:hover{background:#dfd6ff}
+.dcForm label{display:block;flex:1;min-width:0;font-size:13px}
+.dcFields{display:flex;gap:7px;margin:12px 0}
+.dcForm input{display:block;border:1px solid #aca6bf;border-radius:8px;font:15px Rubik;width:100%;padding:10px 7px;margin-top:4px;background:white;color:var(--ink)}
+.dcForm .dcChoice{justify-content:space-between;text-align:left;gap:4px;font-size:13px}
+.dcChoice.dim{opacity:.68}
+.dcError,.dcHigh{color:#b63049}
+.dcError:empty{display:none}
+.dcLocation{margin:8px 0;max-width:100%;overflow-wrap:anywhere}
+.dcScope{padding:18px 22px;background:#242541}
+.dcScope>svg{width:100%;margin-bottom:8px}
+.dcScope path{stroke:#444464;stroke-dasharray:3 3}
+.dcScope text{fill:#b8badb;font:13px monospace}
+.dcLegend{margin:18px 0 0;padding-right:15px;font-size:13px}
+.dcLegend b{display:block;font-size:23px}
+.dcScope .dcBtn{background:#414264;border-color:#777694;color:white}
+.dcTable{margin-top:16px;padding:10px}
+.dcRow{display:grid;grid-template-columns:repeat(6,1fr);font-size:14px;padding:9px 5px;text-align:center;width:100%;gap:0}
+.dcRow:first-child{font-size:12px;color:var(--muted)}
+.dcRow.active{background:#e8e1ff;color:#5634ab}
+.dcLimits{background:#f2effc;border-radius:10px;padding:12px 15px;font-size:12px}
+.dcLimits b{font-size:17px}
+.dcAlert{display:flex;align-items:start;gap:10px;margin:10px 0;border-top:1px solid #dedbe9;padding-top:10px;font-size:13px}
+.dcAlert b{color:#167465}.dcAlert.bad b{color:#ad5107}
+@media(min-width:760px){.tabrow #score{display:none}.tabrow nav button{font-size:13px;padding:8px 5px}}
+@media(min-width:760px) and (max-width:1120px){.tabrow nav{display:grid;grid-template-columns:repeat(5,1fr)}}
+@media(max-width:1090px){.dcGrid{grid-template-columns:1fr}.dcPair{gap:12px}.dcCab{--u:30px}}
+@media(max-width:759px){.tabrow nav{grid-template-columns:repeat(5,minmax(0,1fr))}.dcPair{grid-template-columns:1fr}.dcPage{font-size:13px}.dcTop{gap:6px}.dcTabs .dcBtn{font-size:13px;padding:6px 9px}.dcTop .dcTabs{margin:0}.dcCab{--u:29px;padding:0 8px}.dcTable,.dcScope,.dcInspect{padding:10px}.dcLegend b{font-size:17px}.dcLine h2{font-size:17px}.dcRow,.dcRow:first-child{font-size:10px;padding:8px 0}.dcScope small{font-size:10px}.dcFans i:nth-child(n+4){display:none}.dcDevice{gap:4px}.dcDisk{width:22%}.dcNotice span{margin-left:0}.dcFields{flex-wrap:wrap}.dcFields label{flex-basis:42%}}
+@media(max-width:600px){.tabrow nav{grid-template-columns:repeat(3,minmax(0,1fr))}.tabrow nav button[data-do="tab:room"]{grid-column:span 2}}
+@media(max-width:850px){.dcStress{display:none}}

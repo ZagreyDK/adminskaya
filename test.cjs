@@ -29,7 +29,7 @@ assert(await ev('!has("tx")'));console.log(channel,'interactive OK');
 await click('tab:diag');
 for(const width of [320,390,768,881,900,980,1024,1100,1280,1600]){
 await p.setViewportSize({width,height:800});assert(await ev('document.documentElement.scrollWidth<=innerWidth'),width+' overflow')}
-const n=await ev(`(()=>{for(let id in cases){
+const n=await ev(`(()=>{for(let id of regularCases()){
 state=init();state.scripted=false;state.next=550;addTicket(id,3);let q=open();q.checked=true;locate(scope(id,3));
 if(id.startsWith('offline')){
 if(!stopped(scope(id,3)))throw Error('not stopped');serviceJob(scope(id,3),'restart');jump();closeDialog();if(state.queue.length)throw Error('unresolved service');continue
@@ -43,7 +43,7 @@ let w=id==='loop'?document.querySelector('[data-do^="cable:"]'):document.querySe
 if(!w)throw Error('missing control '+id);w.click();document.querySelector('[data-do^="apply:"]').click();
 while(state.job)jump();if(!dlg.open||state.queue.some(t=>t.id===id))throw Error('not fixed '+id);closeDialog();
 if(!manualIds.includes(id)){state=init();state.scripted=false;addTicket(id,3);q=open();act('fix',(q.slot+1)%3);jump();if(state.miss!==1)throw Error(id+' no consequence');closeDialog();act('fix',q.slot);while(state.job)jump();closeDialog();if(state.queue.some(t=>t.id===id))throw Error(id)}
-}return Object.keys(cases).length})()`);
+}return regularCases().length})()`);
 console.log(channel,'resolved',n);
 const ver=await ev(`(()=>{state=init();state.scripted=false;addTicket('nic',2);if(!probe('s0','p2','ip').includes('0/4'))throw Error('NIC');
 addTicket('stale',4);if(!probe('s0','s3','name').includes('192.0.2.201'))throw Error('A');addTicket('loop',4);addTicket('usb',3);
@@ -134,7 +134,7 @@ reset();state.day=2;state.career.cash=1800;careerAction('hire',0);addTicket('cyc
 await ev(`(()=>{
 function check(test,label){if(!test)throw Error(label)}
 state=init();state.next=550;state.scripted=false;tab='tickets';
-for(const id of Object.keys(cases)){
+for(const id of regularCases()){
  const variants=new Set();
  for(let n=0;n<2;n++){
   addTicket(id,3);const q=open();const text=messageOf(q);

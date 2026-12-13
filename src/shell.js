@@ -16,7 +16,7 @@ add(id,+k.slice(1),2,title,msg,'У соседей та же история. На
 manualIds.push(id);expertPool.push(id);
 logText[id]=unit+'.service · stopped · запуск после обслуживания не выполнен';
 }
-function stopped(k){return k==='s1'?!lookup(k):!!units[k]&&has(unitFault(k))}
+function stopped(k){if(dc.blocked(k))return true;return k==='s1'?!lookup(k):!!units[k]&&has(unitFault(k))}
 const mailWait='MAIL не принимает соединения. Повтори после запуска Postfix.';
 const mailBlocked=(id,n=site())=>(id==='mail'||id==='tls')&&atSite(n,()=>stopped('s6'));
 function unitMatch(k,s){
@@ -36,6 +36,7 @@ if(q)return false;
 log(j.label,'Служба активна. Перезапуск выполнен.');update();outcome('Служба активна',unit+'.service · active (running)','Проверь результат в журнале. Перезапуск сам по себе не исправляет конфигурацию.',true);return true
 }
 function serviceJob(k,action){
+if(dc.blocked(k))return 'Нет связи с хостом. Проверь серверную.';
 if(state.job)return busyText();
 if(!units[k])return 'На этом узле нет управляемых служб.';
 const down=stopped(k),id=unitFault(k),unit=units[k][0];
@@ -167,6 +168,7 @@ if(ssh||action==='list-units')return 'Для SSH доступен только �
 return serviceJob(k,action)
 }
 function clue(q){
+if(dc.unavailable(q))return cases.rack.hint;
 if(mailBlocked(q?.id))return mailWait;
 if(!q)return 'Заявка не найдена. Набери tickets.';
 const id=q.id,extra=labs[id];

@@ -45,7 +45,7 @@ async function test(channel){
         return c
       }
       function check(ok,label){if(!ok)throw Error(label)}
-      for(const id of Object.keys(cases)){
+      for(const id of regularCases()){
         const c=reset(),w=c.staff[0];addTicket(id,3);
         const q=open(),minutes=remainingMinutes(q,0);
         check(assignTo(q,0),'assign '+id);
@@ -80,7 +80,7 @@ async function test(channel){
       c=reset();c.staff[0].xp=0;addTicket('linux',0);check(!assignTo(open(),0),'tier lock');
       c.staff[1].policy=1;advance(1);check(!staffBill(),'routine only');
       c.staff[1].policy=2;advance(1);check(assigned(1)===1,'auto by level');
-      return Object.keys(cases).length
+      return regularCases().length
     })()`);
     assert.deepEqual(errors,[]);console.log(channel,'crew PASS',result,'types');
   }finally{await browser.close()}
