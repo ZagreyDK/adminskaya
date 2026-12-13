@@ -2,11 +2,50 @@ function newCareer(){
 return {trust:70,level:1,xp:0,points:0,cash:0,fund:900,teamBonus:0,topUp:0,daily:0,bonus:0,paid:0,slip:null,skills:[0,0,0,0,0,0],items:[],staff:[],delegated:0,groups:0}
 }
 const money=n=>n.toLocaleString('ru-RU')+' ₽';
-const rank=n=>['Стажёр','Младший администратор','Системный администратор','Инженер инфраструктуры','Ведущий инженер','Архитектор ИТ'][[2,4,7,11,16,Infinity].findIndex(x=>n<x)];
+// The last band continues after the difficulty cap at level 25.
+const payBands=[
+  [1,'Стажёр',1500,100],[2,'Младший администратор',1900,150],
+  [4,'Системный администратор',2800,200],[7,'Инженер инфраструктуры',4200,250],
+  [11,'Ведущий инженер',6500,300],[16,'Архитектор ИТ',9500,500]
+];
+const band=n=>payBands.findLast(([lv])=>n>=lv);
+const rank=n=>band(n)[1];
+const basePay=(n=state.career.level)=>{
+  const [lv,,start,step]=band(n);
+  return start+(n-lv)*step
+};
+function bonusStatus(){
+  const solved=state.solved,total=solved+state.queue.length;
+  const hp=defense.healths(),healthy=hp.every(value=>value>80),done=solved*5>total*4;
+  const pool=state.career.bonus,share=Math.round(basePay()/4);
+  return {solved,total,hp,healthy,done,pool,share,amount:done&&healthy?pool+share:0}
+}
+function bonusView(b,final=false){
+  const percent=b.total?(100*b.solved/b.total).toLocaleString('ru-RU',{maximumFractionDigits:2})+'%':'нет заявок';
+  const badge=(ok,msg)=>'<span class="'+(ok?'met':'missed')+'">'+(ok?'✓ ':'✕ ')+msg+'</span>';
+  return '<div class="bonusBox"><b>Личная премия '+(final?(b.amount?'начислена':'не начислена'):'на конец смены')+' · '+money(b.amount)+'</b>'+
+    '<div>'+badge(b.done,'Закрыто '+b.solved+' из '+b.total+' · '+percent)+'</div><div>'+
+    b.hp.map((v,i)=>badge(v>80,companies[i].tag+' '+v+'%')).join('')+'</div>'+
+    '<small>Нужно закрыть больше 80% заявок и сохранить больше 80% здоровья у каждого сервера.</small>'+
+    '<small>25% оклада ('+money(b.share)+') + за личные заявки ('+money(b.pool)+')</small></div>'
+}
+function salaryInfo(){
+  const level=state.career.level;
+  modal('Оклады за смену','<p>При повышении новый оклад действует уже сегодня. В пятницу за выходные начисляются ещё два оклада.</p><div class="salaryBands">'+
+    payBands.map(([lv,title,start,step],i)=>'<div class="'+(rank(level)===title?'current':'')+'"><span>'+title+'<small>С уровня '+lv+(payBands[i+1]?.[0]===lv+1?'':' · +'+money(step)+' за уровень в должности')+'</small></span><b>'+money(start)+'</b></div>').join('')+
+    '</div><p>На уровне '+(level+1)+' · '+rank(level+1)+' · '+money(basePay(level+1))+'</p>'+btn('close','Закрыть','action primary'))
+}
+function payPreview(){
+  const c=state.career;
+  if(state.prep)return '';
+  return '<section class="frame payroll shiftPay"><div><b>Смена '+state.day+' · +'+c.daily+' XP</b> '+btn('salary','Оклады по должностям','improve')+'</div>'+
+    '<div>Оклад '+money(basePay())+(daysOff()?' · выходные +'+money(daysOff()):'')+' · отделу доступно '+money(available())+'</div>'+
+    bonusView(bonusStatus())+'<small>В расчёт идут все компании, вчерашний остаток и работа команды. За свою заявку ты получаешь 20 XP и добавляешь 100 ₽ к возможной премии, за многошаговую — от 40 XP и 200 ₽. До уровня 19 включительно получаешь по одному очку навыков. За свои ошибки нет опыта и доплаты.</small>'+
+    (c.slip?'<small>Последняя выплата · день '+c.slip.day+' · '+money(c.slip.net)+'</small>':'')+'</section>'
+}
 const need=n=>Math.min(220,20+20*n);
 const skill=i=>state.career.skills[i];
 const gear=i=>state.career.items.includes(i);
-const basePay=()=>1500+100*(state.career.level-1);
 // The fictional calendar begins on Monday 1 January 2029, independent of OS time.
 function calendar(day=state.day){
   const offset=day-1+2*Math.floor((day-1)/5);
@@ -93,19 +132,19 @@ return (xp?'+'+xp+' XP':'Без награды за исправление св�
 function payroll(){
 const c=state.career;
 if(c.paid===state.day)return c.slip;
-const base=basePay(),bill=staffBill(),weekend=daysOff(),net=base+c.bonus+weekend;
+const base=basePay(),bill=staffBill(),weekend=daysOff(),criteria=bonusStatus(),net=base+criteria.amount+weekend;
 const report=defense.settle(),contracts=settleGroup();
 const fund=available();
-c.slip={equipment:state.equipment||0,prevented:state.prevented||0,weekend,contracts,setup:state.setup||0,trust:trustScore(),day:state.day,base,bill,bonus:c.bonus,net,team:c.delegated,xp:c.daily,groups:c.groups,
+c.slip={equipment:state.equipment||0,prevented:state.prevented||0,weekend,contracts,setup:state.setup||0,trust:trustScore(),day:state.day,base,bill,criteria,bonus:criteria.amount,net,team:c.delegated,xp:c.daily,groups:c.groups,
  opening:c.fund+(state.equipment||0)-(state.prevented||0)-c.topUp-(state.setup||0)-contracts.reduce((sum,r)=>sum+r.paid,0)-(report?.income||0)+(report?.spent||0),defense:report,topUp:c.topUp,teamBonus:c.teamBonus,fund,
  helpers:c.staff.map(w=>({xp:w.todayXP,level:crewLevel(w),closed:w.closed}))};
 c.paid=state.day;c.cash+=net;c.fund=fund;
-log('Выплата за день '+state.day+' · +'+money(net),'Оклад '+money(base)+' · личная премия '+money(c.bonus)+(weekend?' · выходные +'+money(weekend):''),'ok');
+log('Выплата за день '+state.day+' · +'+money(net),'Оклад '+money(base)+' · личная премия '+money(criteria.amount)+(weekend?' · выходные +'+money(weekend):''),'ok');
 log('Бюджет отдела · '+money(fund),'Премии +'+money(c.teamBonus)+' · зарплаты −'+money(bill),'ok');save();return c.slip
 }
 function receipt(){
 let x=payroll();
-if(x.fund!=null)return '<div class="payslip"><b>Тебе начислено +'+money(x.net)+'</b><small>Оклад '+money(x.base)+' · личная премия +'+money(x.bonus)+'</small>'+(x.weekend?'<small>Сб и Вс · 2 × '+money(x.base)+' = +'+money(x.weekend)+'</small>':'')+'<small>Опыт +'+x.xp+' XP · общих ремонтов '+x.groups+'</small></div>'+
+if(x.fund!=null)return '<div class="payslip"><b>Тебе начислено +'+money(x.net)+'</b><small>Оклад '+money(x.base)+'</small>'+(x.criteria?bonusView(x.criteria,true):'<small>Личная премия +'+money(x.bonus)+'</small>')+(x.weekend?'<small>Сб и Вс · 2 × '+money(x.base)+' = +'+money(x.weekend)+'</small>':'')+'<small>Опыт +'+x.xp+' XP · общих ремонтов '+x.groups+'</small></div>'+
 '<div class="payslip teamSlip"><b>Бюджет отдела · '+money(x.fund)+'</b><small>На начало дня '+money(x.opening)+(x.topUp?' · пополнение +'+money(x.topUp):'')+'</small><small>Команда закрыла заявок · '+x.team+' · премии +'+money(x.teamBonus)+' · зарплаты −'+money(x.bill)+'</small>'+
 defense.receipt(x)+(x.equipment||x.prevented?'<small>Серверная · профилактика +'+money(x.prevented)+' · оборудование −'+money(x.equipment)+'</small>':'')+(x.setup?'<small>На подключение +'+money(x.setup)+'</small>':'')+groupReceipt(x.contracts)+(x.trust?'<small>Доверие · '+x.trust.old+'% → '+x.trust.value+'% · просрочено '+x.trust.late+' · утром '+money(workGrant())+'</small>':'')+(x.helpers?.length?'<details class="teamReport"><summary>Отчёт команды · '+x.helpers.length+'</summary>'+x.helpers.map((w,i)=>'<small><b>'+firstName(i)+' · ур. '+w.level+'</b> · +'+w.xp+' XP · закрыто '+w.closed+'</small>').join('')+'</details>':'')+'</div>';
 return '<div class="payslip"><b>На счёт поступило +'+money(x.net)+'</b><small>Оклад '+money(x.base)+' · премия '+money(x.bonus)+' · команда '+(x.bill?'−':'')+money(x.bill)+'</small><small>Опыт +'+x.xp+' XP · общих ремонтов '+x.groups+' · делегировано '+x.team+'</small></div>'
@@ -125,7 +164,7 @@ else x.job=null
 const careerIcon=()=>sprite(['....oooo....','..ooyyyyoo..','.oyywwwwyyo.','oywwyyyyyyyo','oywyyoooyyyo','oywyyoyoyyyo','oyyyyoooyyyo','oyyyyoyyyyyo','oyyyyoyyyyyo','.oyyyyyyyyo.','..ooyyyyoo..','....oooo....'],{o:ink,y:'#ffc844',w:'#ffed94'},2);
 function profile(){
 const c=state.career;
-return '<div class="careerTop frame"><div class="levelbox"><div class="lvl">'+c.level+'</div><div><h2>'+rank(c.level)+'</h2><div class="xp"><i style="width:'+100*c.xp/need(c.level)+'%"></i></div><small>'+c.xp+' / '+need(c.level)+' XP · очки навыков <b>'+c.points+'</b></small></div></div><div class="earn">'+careerIcon()+'<div><small>Личный счёт</small><h2>'+money(c.cash)+'</h2></div></div><div class="earn">'+ic('clock',24)+'<div><small>Твоя выплата</small><h2>+'+money(basePay()+c.bonus+daysOff())+'</h2></div></div></div>'
+return '<div class="careerTop frame"><div class="levelbox"><div class="lvl">'+c.level+'</div><div><h2>'+rank(c.level)+'</h2><div class="xp"><i style="width:'+100*c.xp/need(c.level)+'%"></i></div><small>'+c.xp+' / '+need(c.level)+' XP · очки навыков <b>'+c.points+'</b></small></div></div><div class="earn">'+careerIcon()+'<div><small>Личный счёт</small><h2>'+money(c.cash)+'</h2></div></div><div class="earn">'+ic('clock',24)+'<div><small>Прогноз за смену</small><h2>+'+money(basePay()+bonusStatus().amount+daysOff())+'</h2></div></div></div>'
 }
 function skillTiles(){
 const c=state.career;
@@ -162,11 +201,11 @@ dayForHire()<day||c.level<lv?'<small>Доступно с '+day+'-го дня · 
 }
 function careerView(){
 const c=state.career;
-return (state.prep?prepView():profile()+calendarCard()+trustUI())+'<div class="careerTabs">'+Object.entries({skills:'Навыки',shop:'Рабочее место',staff:'Команда'}).map(([k,t])=>btn('pane:'+k,t,careerPane===k?'primary':'')).join('')+'</div>'+
-(careerPane==='skills'?skillTiles():careerPane==='shop'?itemShelf():staffView())+
-'<section class="frame payroll"><b>Смена '+state.day+' · +'+c.daily+' XP</b><div>Оклад '+money(basePay())+' + личная премия '+money(c.bonus)+(daysOff()?' · выходные +'+money(daysOff()):'')+' · отделу доступно '+money(available())+'</div><small>За личную заявку полагается 20 XP и 100 ₽, за многошаговую — от 40 XP и 200 ₽. На каждой новой ступени оклад растёт на 100 ₽. До уровня 19 включительно получаешь по одному очку. За исправление собственных ошибок премия и опыт не начисляются.</small>'+(c.slip?'<small>Последняя выплата · день '+c.slip.day+' · '+money(c.slip.net)+'</small>':'')+'</section>'
+return (state.prep?prepView():profile()+payPreview()+calendarCard()+trustUI())+'<div class="careerTabs">'+Object.entries({skills:'Навыки',shop:'Рабочее место',staff:'Команда'}).map(([k,t])=>btn('pane:'+k,t,careerPane===k?'primary':'')).join('')+'</div>'+
+(careerPane==='skills'?skillTiles():careerPane==='shop'?itemShelf():staffView())
 }
 function careerAction(a,arg){
+if(a==='salary')return salaryInfo();
 let c=state.career,i=+arg;
 if(a==='pane'){careerPane=arg;render();return}
 if(a==='learn'&&c.points>0&&skill(i)<3&&(!(i%2)||skill(i-1))){

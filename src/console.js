@@ -51,7 +51,7 @@ inp.value=x;cli.draft=x;focusInput();inp.setSelectionRange(x.length,x.length);su
 function mountShell(){
 const log=$('#transcript'),inp=$('#cmdline');
 if(!inp)return;
-if(!cli.started){cli.started=true;writeLine('АДМИНСКАЯ  /  '+firm().domain+'  /  v1.1','echo');writeLine('Учебная консоль · все машины и данные вымышлены.\n\nНачни с hosts или выбери узел в шпаргалке.\nhelp ssh — как подключиться к серверу.\nhelp — список команд. Пароли здесь не нужны.','dim')}
+if(!cli.started){cli.started=true;writeLine('АДМИНСКАЯ  /  '+firm().domain+'  /  v1.2','echo');writeLine('Учебная консоль · все машины и данные вымышлены.\n\nНачни с hosts или выбери узел в шпаргалке.\nhelp ssh — как подключиться к серверу.\nhelp — список команд. Пароли здесь не нужны.','dim')}
 for(const line of cli.lines){const pre=document.createElement('pre');pre.textContent=line.text;pre.className=line.kind;log.appendChild(pre)}
 log.scrollTop=cli.scroll??log.scrollHeight;
 log.onscroll=()=>{if(log.isConnected)cli.scroll=log.scrollHeight-log.scrollTop-log.clientHeight<10?null:log.scrollTop};

@@ -1,4 +1,4 @@
-const key='adminskaya-v11';
+const key='adminskaya-v12';
 let state,tab='tickets',speed=0,frame=0,canSave=true,noticeTimer;
 const init=()=>({contracts:[contract()],site:0,filterSite:-1,letters:{},career:newCareer(),events:[],away:[],burst:null,awards:[],day:1,min:0,stress:18,solved:0,total:0,miss:0,rests:0,job:null,scripted:true,next:12,queue:[],history:[],sel:1,num:0,deck:[],cool:0,lastWho:6});
 const pick=xs=>xs[Math.floor(Math.random()*xs.length)];

@@ -107,16 +107,16 @@ await click('sel:2');await click('choose');await click('fix:'+await ev('open().s
 assert(await ev('state.career.level===2&&state.career.points===1&&state.career.daily===40'));
 await click('tab:career');await click('learn:0');assert(await ev('testTime()===4&&state.career.points===0'));
 await ev('state.min=540;summary()');
-assert.equal(await ev('state.career.cash'),1800);await p.reload();assert.equal(await ev('state.career.cash'),1800);
+assert.equal(await ev('state.career.cash'),1900);await p.reload();assert.equal(await ev('state.career.cash'),1900);
 await click('nextCareer');await click('pane:staff');await click('hire:0');
-assert(await ev('state.career.staff.length===1&&state.career.cash===400'));
+assert(await ev('state.career.staff.length===1&&state.career.cash===500'));
 await click('beginShift');await ev('state.queue=[];addTicket("queue",3);jump()');assert(await ev('assigned(open().n)===0&&staffBill()===350'));
 await p.reload();await click('skip');assert(await ev('state.career.delegated===1&&state.solved===1&&state.career.daily===8'));
-await ev('state.min=540;summary()');assert.equal(await ev('state.career.cash'),2000);
+await ev('state.min=540;summary()');assert.equal(await ev('state.career.cash'),2875);
 assert(await ev('state.career.fund===2650 && available()===2650 && state.career.slip.teamBonus===100'));
-await p.reload();assert(await ev('available()===2650&&state.career.cash===2000'));
-await click('nextCareer');await click('pane:shop');await click('buy:0');assert(await ev('gear(0)&&state.career.cash===1050'));
-await p.reload();assert(await ev('state.prep&&gear(0)&&testTime()===4&&state.career.cash===1050'));await click('beginShift');
+await p.reload();assert(await ev('available()===2650&&state.career.cash===2875'));
+await click('nextCareer');await click('pane:shop');await click('buy:0');assert(await ev('gear(0)&&state.career.cash===1925'));
+await p.reload();assert(await ev('state.prep&&gear(0)&&testTime()===4&&state.career.cash===1925'));await click('beginShift');
 const shared=await ev(`(()=>{
 function reset(){state=init();state.scripted=false;state.next=550;tab='tickets';update()}
 function check(pass,msg){if(!pass)throw Error(msg)}
@@ -153,10 +153,10 @@ check(c.cash===5200&&available()===900,'hire source');
 addTicket('mic',2);addTicket('pdf',3);advance(1);check(available()===0&&staffBill()===900,'reserve');
 advance(11);check(c.teamBonus===200&&c.bonus===0&&c.daily===16&&available()===200,'two helpers');
 grantXP([{id:'mouse'}]);check(c.bonus===100&&available()===200,'own bonus');
-payroll();payroll();check(c.cash===11000&&c.slip.weekend===3800&&c.fund===200,'pay once');
+payroll();payroll();check(c.cash===15050&&c.slip.weekend===6000&&c.fund===200,'pay once');
 nextPayroll();state.day++;addTicket('zoom',2);advance(1);
 check(staffBill()===0&&assigned(open().n)===-1&&nextEvent()[0]>state.min+1,'low funds');
-careerAction('refill',700);careerAction('refill',700);check(c.cash===10300&&available()===900,'transfer once');
+careerAction('refill',700);careerAction('refill',700);check(c.cash===14350&&available()===900,'transfer once');
 open().self=true;advance(12);check(!open()&&c.teamBonus===0&&c.daily===0&&available()===550,'no farming');
 check(payroll().fund===550&&c.slip.topUp===700,'carry');
 nextPayroll();state.day++;check(payroll().fund===550&&c.slip.bill===0,'idle');

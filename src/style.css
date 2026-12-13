@@ -617,3 +617,51 @@ nav .newMail{background:#ffd878;color:#6b3627}
 @media(max-width:759px){.tabrow nav{grid-template-columns:repeat(5,minmax(0,1fr))}.dcPair{grid-template-columns:1fr}.dcPage{font-size:13px}.dcTop{gap:6px}.dcTabs .dcBtn{font-size:13px;padding:6px 9px}.dcTop .dcTabs{margin:0}.dcCab{--u:29px;padding:0 8px}.dcTable,.dcScope,.dcInspect{padding:10px}.dcLegend b{font-size:17px}.dcLine h2{font-size:17px}.dcRow,.dcRow:first-child{font-size:10px;padding:8px 0}.dcScope small{font-size:10px}.dcFans i:nth-child(n+4){display:none}.dcDevice{gap:4px}.dcDisk{width:22%}.dcNotice span{margin-left:0}.dcFields{flex-wrap:wrap}.dcFields label{flex-basis:42%}}
 @media(max-width:600px){.tabrow nav{grid-template-columns:repeat(3,minmax(0,1fr))}.tabrow nav button[data-do="tab:room"]{grid-column:span 2}}
 @media(max-width:850px){.dcStress{display:none}}
+
+/* Defense guide, relocation and daily pay */
+.threatGuide{margin-bottom:16px;overflow:hidden}
+.threatList{display:grid;grid-template-columns:1.04fr repeat(4,1fr) 1.32fr;gap:7px;align-items:center;padding:11px 14px}
+.threatList>div>b,.threatFacts b{display:block;font-size:15px}
+.threatList small,.threatFacts small{display:block;color:#65617d;font-size:12px}
+.threatBtn{padding:10px 6px;font-size:13px;border:1px solid #c8c3d9;gap:7px;background:#faf9ff;min-width:0}
+.threatBtn b{font-size:12px;background:#e4defb;border-radius:6px;padding:3px 5px}
+.threatBtn.quiet b{background:#eeedf4;color:#686380}
+.threatBtn.selected{background:#343150;color:white;border-color:#1d1930;box-shadow:0 2px #15152c}
+.threatBtn.selected b{background:#585184;color:white}
+.threatHelp{display:flex;align-items:center;gap:22px;padding:11px 15px;background:#f1eefc;border-top:1px solid #d5cfed;font-size:13px}
+.threatHelp .threatFacts{min-width:260px}
+.counter>div,.counter b,.intelTitle{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.counter>div{gap:7px 15px;margin-bottom:3px}
+.counter svg{width:20px;height:20px}
+.counter b{font-size:13px}
+#tdTip{position:fixed;z-index:9999;max-width:min(310px,94vw);padding:14px 16px;pointer-events:none;background:#24223d;color:#fffefa;border:1px solid #9182da;border-radius:12px;box-shadow:0 5px 16px #211d3940;font-size:13px;line-height:1.45}
+#tdTip .intelTitle,#tdTip .threatFacts{margin-bottom:8px;font-size:15px}
+#tdTip small{color:#c7c2ef;display:block;margin-top:6px;font-size:12px}
+#tdTip .counter b{color:#98f1cf}
+.tdBox button.tdTower{justify-content:flex-start;font-size:17px;padding:2px 0}
+.tdTower svg:last-child:not(:first-child){color:#7457c2;margin-left:auto}
+.tdBox .moveNode,.transferSite.selected{background:#eee9ff;color:#523d9b;border-color:#a193d5}
+.tdPad.openPad{outline:2px dashed #79ffcb;outline-offset:0;background:#4bf5ba19}
+.tdPad.sourcePad{outline:3px solid #ffe26c}
+.destinations{border:1px solid #d2cfea;border-radius:10px;padding:6px}
+.transferSite{width:100%;justify-content:space-between;font-size:14px;padding:5px 8px}
+.destinations>div{display:flex;flex-wrap:wrap;gap:5px;padding:5px}
+.targetSlot{border:1px solid #83c7b5;background:#e3faf2;color:#176855;padding:5px 8px;font-size:13px}
+.targetSlot:hover{background:#b4f7dd}
+.shiftPay{margin:14px 0;display:grid;grid-template-columns:1fr 1.2fr;font-size:14px;align-items:center}
+.shiftPay>small{font-size:13px}
+.shiftPay .improve{margin-left:8px;font-size:12px}
+.bonusBox{background:#f3f0ff;border-radius:10px;padding:12px;margin:8px 0 0;font-size:14px}
+.shiftPay .bonusBox{grid-area:1/2/5/3;margin:0}
+.bonusBox span{display:inline-block;font-size:13px;font-weight:500;border-radius:6px;padding:3px 7px;margin:4px 5px 2px 0}
+.bonusBox span.met{background:#d4f4e7;color:#14654d}
+.bonusBox span.missed{background:#ffdfdc;color:#982f3f}
+.bonusBox small,.salaryBands small{display:block;font-size:12px;color:#5a5572;margin-top:4px}
+.salaryBands>div{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #edeaf5;padding:9px;font-size:14px}
+.salaryBands b{white-space:nowrap}
+.salaryBands .current{background:#ede9ff;border-radius:8px;color:#5943ab}
+@media(max-width:1150px){.threatList{grid-template-columns:repeat(4,1fr) 1.3fr}.threatList>div{grid-column:1/-1;display:flex;align-items:center;gap:12px}.threatBtn{font-size:12px;gap:4px}.threatList svg{width:20px}}
+@media(max-width:880px){.threatList{grid-template-columns:repeat(3,minmax(0,1fr))}.threatList>div{grid-column:auto;display:block}.threatHelp{gap:10px}.threatHelp .threatFacts{min-width:180px}.shiftPay{display:flex;flex-direction:column;align-items:stretch}}
+@media(max-width:620px){.threatList{padding:8px;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.threatList>div>b{font-size:13px}.threatList small{font-size:10px}.threatBtn{padding:7px 2px;font-size:11px}.threatBtn svg{width:16px;height:16px}.threatBtn b{font-size:10px;padding:2px}.threatHelp{display:block;font-size:12px;padding:9px}.threatHelp .threatFacts{margin-bottom:6px}.shiftPay .improve{margin:5px 0}.threatList span{overflow-wrap:anywhere}}
+.tdItem.suggested{background:#e2f7ef;border-left:3px solid #229b77;padding-left:4px}
+.tdItem.suggested:enabled:hover{background:#c9f3e5}

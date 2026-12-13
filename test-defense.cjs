@@ -16,20 +16,20 @@ async function test(channel){
   await td('pad-6');await check('document.querySelector(".tdBox").textContent.includes("закрыт")');
   await td('pad-0');await td('build-1');await check('available()===700');
   await td('sell');await click('close');await check('available()===700');
-  await td('sell');await td('confirm');await check('available()===1540');
+  await td('sell');await td('confirm');await check('available()===1780');
   await td('pad-3');await td('up');await td('up-1');
-  await check('state.defense.slots[3].branch===1&&available()===340');
+  await check('state.defense.slots[3].branch===1&&available()===580');
   await td('start');await click('speed:0');await td('skill-0');await td('skill-1');
   await check('state.defense.wave.freeze===24&&state.defense.wave.shield===3');
   await click('skip');await check('state.defense.wave.freeze===4');
-  await p.reload();await check('state.defense.wave.freeze===4&&available()===340&&state.defense.count===1');
+  await p.reload();await check('state.defense.wave.freeze===4&&available()===580&&state.defense.count===1');
   await click('tab:security');
   for(const width of [320,375,410,660,760,860,980,1100,1221,1280,1440]){
    await p.setViewportSize({width,height:810});
    assert(await ev('document.documentElement.scrollWidth<=innerWidth'),width+' overflow');
   }
   await click('tab:terminal');await ev('state.next=550;state.queue=[];advance(70);update()');
-  await check('!defense.active()&&state.defense.wins===1&&available()===490');
+  await check('!defense.active()&&state.defense.wins===1&&available()===730');
   await ev(`state=init();state.day=3;state.min=240;state.next=550;state.scripted=false;state.career.cash=5230;state.career.fund=1600;addTicket("restorefile",25);open().asked=true;localStorage.removeItem(key);localStorage.setItem("adminskaya-v07",JSON.stringify(state))`);
   await p.reload();await check('state.career.cash===5230&&available()===2600&&state.defense.dayWave===3&&open().asked');
   await click('tab:network');await click('node:s7');
