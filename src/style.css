@@ -291,3 +291,48 @@ nav button{padding:8px 11px}
 @media(max-width:375px){nav button{font-size:10px}.cliBar span{display:none}.cliFoot{font-size:9px}.cliTabs button{font-size:11px}}
 @media(min-width:950px){body:has(.workbar) .consoleBox,body:has(.workbar) .manual{height:clamp(355px,calc(100dvh - 302px),695px)}}
 @media(min-width:760px) and (max-width:900px){nav button{font-size:12px;padding:5px 3px}}
+.careerTop,.levelbox,.earn,.careerTabs,.pathhead,.perkTitle,.payroll,.ranks{display:flex;align-items:center}
+.careerTop{padding:16px 21px;gap:26px;justify-content:space-between}
+.levelbox,.earn{gap:14px}
+.lvl{width:50px;height:50px;background:#ffe5a7;border:var(--bold);box-shadow:2px 2px var(--ink);border-radius:13px;font-weight:700;font-size:26px;display:grid;place-items:center}
+.levelbox>div+div{min-width:215px}
+.xp{background:#e8e4f2;overflow:hidden;height:9px;border-radius:4px;margin:6px 0}
+.xp i{display:block;height:100%;background:#7455d7}
+.careerTop small,.payroll small,.product small,.perk small{color:#625e77;font-size:13px}
+.earn{padding-left:22px;border-left:1px solid #d4cedc}
+.careerTabs{gap:8px;margin:18px 0}
+.careerTabs button:not(.primary){border:1px solid #b7adcb}
+.branches,.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pathway,.product{overflow:hidden}
+.pathhead{gap:10px;padding:14px 18px;background:#dfeafa;border-bottom:1px solid var(--ink)}
+.pathhead h2{font-size:18px}
+.pathway:nth-child(2) .pathhead,.product:nth-child(2) .pathhead{background:#e4ddff}
+.pathway:last-child .pathhead,.product:nth-child(3) .pathhead{background:#cbf5df}
+.product:first-child .pathhead{background:#ffe5b1}
+.pathhead h3{margin:0}
+.perk{padding:15px 18px;min-height:145px}
+.perk+.perk{border-top:1px solid var(--line)}
+.perkTitle{justify-content:space-between}
+.perkTitle span{font-size:13px;color:#625b7b}
+.ranks{gap:4px;margin:8px 0}
+.ranks i{height:6px;border-radius:3px;background:#e8e4f2;flex:1}
+.ranks i.full{background:#8258df}
+.perk p,.product p,.payroll,.explain{font-size:14px}
+.perk p{margin-bottom:10px}
+.improve{background:var(--soft);border:1px solid #ad9fdb;color:#4f359d;padding:6px 12px;font-size:13px}
+.improve:hover{background:#dbd1ff}
+.product p,.product>button,.product>b,.product>small,.assignment{display:block;margin:14px 18px}
+.assignment{color:#34604e}
+.payroll{flex-wrap:wrap;justify-content:space-between;margin-top:18px;padding:16px 19px;gap:9px}
+.payroll small{width:100%}
+.payslip{background:#eee9ff;padding:12px 14px;border:1px solid #ccbfee;border-radius:10px;margin-bottom:12px}
+.payslip small{display:block;margin-top:4px}
+.explain{margin:18px 0}
+nav button{padding:8px 10px;gap:7px}
+nav button[data-do="tab:career"]:not(.chosen) em{background:#ffde9d;color:#574021}
+@media(max-width:1220px){#score{display:none}}
+@media(max-width:1040px){nav button{font-size:13px;gap:5px;padding:7px 6px}.careerTop{gap:10px}.earn{padding-left:10px}}
+@media(max-width:920px){nav button{font-size:12px;padding:7px 4px}nav button[data-do="tab:career"] em{display:none}.careerTop h2{font-size:17px}}
+@media(max-width:759px){nav{grid-template-columns:repeat(4,minmax(0,1fr))}nav button{font-size:11px;padding:6px 0;gap:3px}nav button svg{width:15px}.branches,.shelf{grid-template-columns:1fr}.careerTop{flex-wrap:wrap;padding:16px}.levelbox{width:100%}.levelbox>div+div{min-width:0;flex:1}.earn{border:none;padding:0;gap:6px}.earn small{font-size:11px}.careerTabs{gap:4px;justify-content:space-between}.careerTabs button{padding:7px;font-size:12px}.perk{min-height:0}}
+@media(max-width:465px){nav button{flex-direction:column;font-size:10px}nav button[data-do="tab:career"]{grid-column:span 2;flex-direction:row}nav button[data-do="tab:career"] em{display:inline-block}}

@@ -1,4 +1,4 @@
-const paths={terminal:'M3 4h18v16H3zM7 9l3 3-3 3m6 0h4',diag:'M2 12h5l3-9 4 18 3-9h5',
+const paths={career:'M8 3h8v4a4 4 0 0 1-8 0V3zM8 5H4v2q0 4 5 4M16 5h4v2q0 4-5 4M12 12v6M7 21h10l-2-3H9z',terminal:'M3 4h18v16H3zM7 9l3 3-3 3m6 0h4',diag:'M2 12h5l3-9 4 18 3-9h5',
 pc:'M2 4h20v13H2zM12 17v4m-5 0h10',
 jump:'M5 5v14l10-7zM19 5v14',
 sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
@@ -22,8 +22,8 @@ function ic(x,z=19){return '<svg class="icon '+x+'" width="'+z+'" height="'+z+'"
 const btn=(a,t,cl='',title='')=>'<button class="'+cl+'" data-do="'+a+'" '+(title?'title="'+title+'" aria-label="'+title+'"':'')+'>'+t+'</button>';
 const ava=i=>'<span class="ava av'+i%5+'">'+face(i)+'</span>';
 const mins=n=>'<small>'+ic('clock',14)+n+' мин</small>';
-const labels={tickets:'Заявки',users:'Сотрудники',network:'Карта сети',diag:'Диагностика',terminal:'Терминал',log:'Журнал'};
-const badge=q=>state.job?.n===q.n?'<span class="badge p0">В работе</span>':'<span class="badge p'+cases[q.id].prio+'">'+['Низкий','Средний','Срочно'][cases[q.id].prio]+'</span>';
+const labels={tickets:'Заявки',users:'Сотрудники',network:'Карта сети',diag:'Диагностика',terminal:'Терминал',log:'Журнал',career:'Карьера'};
+const badge=q=>assigned(q.n)>=0?'<span class="badge p0">'+staffList[assigned(q.n)][0].split(' ')[0]+'</span>':state.job?.n===q.n?'<span class="badge p0">В работе</span>':'<span class="badge p'+cases[q.id].prio+'">'+['Низкий','Средний','Срочно'][cases[q.id].prio]+'</span>';
 const printer=()=>state.queue.map(q=>{
 let p=people[q.who],a=cases[q.id];
 return btn('sel:'+q.n,ava(q.who)+'<span class="subject"><strong>'+a.title+'</strong><span>'+p.name+'</span></span><span class="end">'+badge(q)+'<small>'+(q.reminder?'! ':'')+(q.day===state.day?q.time:'День '+q.day)+'</small></span>','ticket'+(state.sel===q.n?' active':''))
@@ -39,15 +39,15 @@ if(q.asked)s+='<div class="report">'+ic('chat',17)+'<span>'+a.reply+'</span></di
 if(q.checked)s+='<div class="report note">'+ic('glass',17)+'<span>'+a.obs+'</span></div>';
 s+='<div class="fromticket">'+btn('node:p'+q.who,ic('pc',16)+pc(q.who)+' · Рабочее место','link')+
 btn('frompc:'+q.who,ic('diag',16)+'Диагностика','link')+'</div>';
-if(state.job)return s+'<div class="report note">'+ic('clock',16)+'Идёт работа. Можно осматривать сеть или перейти к следующему событию.</div>'+btn('skip',ic('jump',16)+'К событию · '+clock(nextEvent()[0]),'action primary');
+if(assigned(q.n)>=0)s+='<div class="report note">'+staffList[assigned(q.n)][0]+' занимается заявкой. Если начнёшь ремонт сам, помощник займётся другой.</div>';if(state.job)return s+'<div class="report note">'+ic('clock',16)+'Идёт работа. Можно осматривать сеть или перейти к следующему событию.</div>'+btn('skip',ic('jump',16)+'К событию · '+clock(nextEvent()[0]),'action primary');
 if(slow)s+='<div id="slow" class="report warn">Высокий стресс · +5 мин на решение</div>';
 if(mode==='fix'){
 s+='<div class="caption">'+btn('back',ic('back',16)+'Назад','plain')+'<b>Выбери решение</b></div>';
-choices(q).forEach(([f],i)=>{s+=q.wrong.includes(i)?'<div class="failed">'+ic('close',17)+f+' · не помогло</div>':btn('fix:'+i,ic('tool',17)+f+mins(slow?15:10),'action')});
+choices(q).forEach(([f],i)=>{s+=q.wrong.includes(i)?'<div class="failed">'+ic('close',17)+f+' · не помогло</div>':btn('fix:'+i,ic('tool',17)+f+mins(duration('choice')),'action')});
 }else{
 s+='<div class="caption"><b>Твои действия</b></div>';
-if(!q.asked&&!state.away.includes(q.who))s+=btn('ask',ic('chat')+'Уточнить у сотрудника'+mins(3),'action');
-if(!q.checked&&!labs[q.id])s+=btn('test',ic('glass')+a.test+mins(5),'action');
+if(!q.asked&&!state.away.includes(q.who))s+=btn('ask',ic('chat')+'Уточнить у сотрудника'+mins(askTime()),'action');
+if(!q.checked&&!labs[q.id])s+=btn('test',ic('glass')+a.test+mins(testTime()),'action');
 if(manualIds.includes(q.id)||labs[q.id])s+=btn('tab:network',ic('network')+'Открыть карту сети'+ic('arrow',17),'action primary');
 else s+=btn('choose',ic('tool')+'Выбрать решение'+ic('arrow',17),'action primary')
 }
@@ -55,7 +55,7 @@ return s
 }
 function render(){const hadInput=document.activeElement?.id==='cmdline';const caret=hadInput?document.activeElement.selectionStart:null;
 document.body.classList.toggle('onmap',['network','diag','terminal'].includes(tab));
-$('nav').innerHTML=Object.entries(labels).map(([k,v])=>btn('tab:'+k,ic(k)+v+(k==='tickets'?'<em>'+state.queue.length+'</em>':''),tab===k?'chosen':'')).join('');
+$('nav').innerHTML=Object.entries(labels).map(([k,v])=>btn('tab:'+k,ic(k)+v+(k==='tickets'?'<em>'+state.queue.length+'</em>':k==='career'?'<em>Ур. '+state.career.level+(state.career.points?' ↑':'')+'</em>':''),tab===k?'chosen':'')).join('');
 let h='';const savedScroll=$('.list')?.scrollTop||0;
 if(tab==='tickets'){
 h='<div class="desk"><div class="list"><div class="listCap"><h2>Входящие</h2>'+btn('catalog','＋ Учебная заявка','catalog')+'</div>'+(printer()||'<p class="muted">Новых заявок нет</p>')+'</div><article class="frame">'+details()+'</article></div>';
@@ -67,7 +67,7 @@ const q=state.queue.find(x=>x.who===i);
 return '<div class="card"><div class="person">'+ava(i)+'<div><b>'+p.name+'</b><small>'+p.role+' · '+p.dept+'</small></div></div><div class="sub">'+(state.away.includes(i)?'Ушёл домой':p.trait)+' · ИТ '+p.level+'/5</div>'+btn('node:p'+i,ic('pc',15)+pc(i),'link')+(q?btn('sel:'+q.n,'№'+q.n+' · '+cases[q.id].title,'link'):'')+'</div>'
 }).join('')+'</div></section>'
 }
-if(tab==='terminal')h=consoleView();if(tab==='network')h=networkView();if(tab==='diag')h=diagView();
+if(tab==='career')h=careerView();if(tab==='terminal')h=consoleView();if(tab==='network')h=networkView();if(tab==='diag')h=diagView();
 if(tab==='log')h='<section class="frame sheet"><div class="listCap"><h2>Журнал смены</h2>'+btn('awards','★ Достижения · '+state.awards.length+'/'+prizes.length,'hint')+'</div>'+state.history.map(e=>'<div class="entry '+e.type+'"><small>День '+e.day+' · '+e.time+'</small><div><b>'+e.title+'</b><p>'+e.body+'</p></div></div>').join('')+'</section>';
 $('#workspace').innerHTML=h;if(tab==='terminal'){mountShell();if(hadInput){focusInput();$('#cmdline').setSelectionRange(caret,caret)}}if($('.list'))$('.list').scrollTop=savedScroll;
 }
@@ -92,7 +92,7 @@ $('#trend').textContent=(v<25?'Всё спокойно':v<50?'Рабочий р�
 let wait=s.cool-s.min;
 $('#coffee').disabled=!!s.job||wait>0||s.stress<1||s.min>=540;
 $('#coffee').innerHTML=ic('coffee',18)+(wait>0?'Перерыв через '+wait+' мин':'Выпить кофе')+(wait>0?'':mins(Math.min(10,540-s.min)));
-$('#coffee').title='Снижает стресс на 16 пунктов за 10 минут. Пока ты отдыхаешь, очередь живёт своей жизнью.';
+$('#coffee').title='Снижает стресс на '+mugBenefit()+' пунктов за 10 минут. Пока ты отдыхаешь, очередь живёт своей жизнью.';
 $('#score').innerHTML=(['network','diag','terminal'].includes(tab)?ic('heart',17)+'Стресс <b>'+v+'%</b>':ic('check',17)+'Решено за день <b>'+s.solved+'</b>');syncAudio();
 }
 const dlg=$('#modal');
@@ -106,12 +106,12 @@ modal(title,'<div class="result '+(ok?'win':'oops')+'">'+body+'</div><p>'+extra.
 }
 function summary(){
 speed=0;hud();const s=state;
-modal('Итоги дня '+s.day,'<div class="result win">'+(s.queue.length===0?'В 18:00 все ушли домой. Даже проблемы.':s.queue.length<=3?'Вечер прошёл тихо. Из-под двери иногда просовывают заявки.':'Заявки решили переночевать в офисе. Завтра встретят тебя у входа.')+'</div><p>Решено за смену — '+s.solved+'<br>Неудачных решений — '+s.miss+'<br>Перерывов — '+s.rests+'<br>Стресс к вечеру — '+Math.round(s.stress)+'%</p>'+(s.job?'<p>Работа «'+s.job.label+'» продолжится завтра. Осталось '+s.job.left+' мин.</p>':'')+'<p>На завтра перейдёт '+s.queue.length+' '+plural(s.queue.length,'заявка','заявки','заявок')+'. За ночь стресс снизится на 35 пунктов.</p>'+btn('next','Начать следующий день','action primary'),true)
+modal('Итоги дня '+s.day,receipt()+'<div class="result win">'+(s.queue.length===0?'В 18:00 все ушли домой. Даже проблемы.':s.queue.length<=3?'Вечер прошёл тихо. Из-под двери иногда просовывают заявки.':'Заявки решили переночевать в офисе. Завтра встретят тебя у входа.')+'</div><p>Решено за смену — '+s.solved+'<br>Неудачных решений — '+s.miss+'<br>Перерывов — '+s.rests+'<br>Стресс к вечеру — '+Math.floor(s.stress)+'%</p>'+(s.job?'<p>Работа «'+s.job.label+'» продолжится завтра. Осталось '+s.job.left+' мин.</p>':'')+'<p>На завтра перейдёт '+s.queue.length+' '+plural(s.queue.length,'заявка','заявки','заявок')+'. За ночь стресс снизится на 35 пунктов.</p>'+btn('next','Начать следующий день','action primary')+btn('nextCareer','Новый день · открыть карьеру','action'),true)
 }
 function help(){
-modal('Как играть','<p>Ты единственный админ в компании из 30 человек. Смена идёт с 09:00 до 18:00. Постарайся разобрать очередь до вечера.</p><h3>Время</h3><p>Нажми ▶ или пробел. На обычной скорости минута идёт две секунды. После выбора решения начнётся работа. Нажми «Дальше» или N, чтобы перейти к ближайшей заявке, напоминанию, завершению работы или концу дня. Кнопка снова поставит время на паузу. Опрос, проверка и кофе тратят время сразу. При открытом диалоге часы стоят.</p><h3>Карта сети</h3><p>Открой ПК из заявки или выбери коммутатор отдела и нужный компьютер на карте. Проверь устройства и порты. Действия меняют состояние сети. Отключишь исправное устройство — получишь новую заявку. Физические действия, например подключение кабеля, доступны на карте.</p><h3>Терминал</h3><p>Команда hosts показывает игровые адреса. Открой SSH по имени или IP. Службы доступны через systemctl, журналы через journalctl. Набери ops для операций текущего узла. wait завершит работу, hint подскажет следующий шаг. Все команды исполняет сама игра.</p><h3>Расследования</h3><p>Карта не показывает аварии. В «Диагностике» сравни пинг по IP и имени, прочитай логи нескольких узлов. На карте открой «Обслуживание» на нужном сервере или ПК. После каждой операции перечитывай логи. Подсказка в карточке содержит план ремонта. Дополнительные сценарии доступны через «＋ Учебная заявка».</p><h3>Заявки</h3><p>Уточни детали, проверь сервис и выбери решение. Иногда у разных проблем общая причина. Ошибки могут вызвать новые сбои. Подсказка всегда бесплатна.</p><h3>Стресс</h3><p>С третьей заявки стресс растёт. Напоминания от заждавшихся коллег ускоряют рост. При 75% ремонт займёт на 5 минут дольше. Успех снимает 8 пунктов за заявку, ошибка добавляет 7. При стрессе 95–99% каждую игровую минуту есть 12% риска срыва. При 100% срыв неизбежен. Кофе снимает 16 за 10 минут, очередь в это время растёт как обычно.</p>'+btn('close','Понятно','action primary'))
+modal('Как играть','<p>Ты единственный админ в компании из 30 человек. Смена идёт с 09:00 до 18:00. Постарайся разобрать очередь до вечера.</p><h3>Время</h3><p>Нажми ▶ или пробел. На обычной скорости минута идёт две секунды. После выбора решения начнётся работа. Нажми «Дальше» или N, чтобы перейти к ближайшей заявке, напоминанию, завершению работы или концу дня. Кнопка снова поставит время на паузу. Опрос, проверка и кофе тратят время сразу. При открытом диалоге часы стоят.</p><h3>Карта сети</h3><p>Открой ПК из заявки или выбери коммутатор отдела и нужный компьютер на карте. Проверь устройства и порты. Действия меняют состояние сети. Отключишь исправное устройство — получишь новую заявку. Физические действия, например подключение кабеля, доступны на карте.</p><h3>Терминал</h3><p>Команда hosts показывает игровые адреса. Открой SSH по имени или IP. Службы доступны через systemctl, журналы через journalctl. Набери ops для операций текущего узла. wait завершит работу, hint подскажет следующий шаг. Все команды исполняет сама игра.</p><h3>Расследования</h3><p>Карта не показывает аварии. В «Диагностике» сравни пинг по IP и имени, прочитай логи нескольких узлов. На карте открой «Обслуживание» на нужном сервере или ПК. После каждой операции перечитывай логи. Подсказка в карточке содержит план ремонта. Дополнительные сценарии доступны через «＋ Учебная заявка».</p><h3>Заявки</h3><p>Уточни детали, проверь сервис и выбери решение. Иногда у разных проблем общая причина. Ошибки могут вызвать новые сбои. Подсказка всегда бесплатна.</p><h3>Карьера</h3><p>Общий ремонт закрывает все готовые заявки на том же узле. Каждый уровень повышает оклад. В конце дня получишь зарплату и премию. В «Карьере» прокачивай навыки, обустраивай стол и нанимай помощников.</p><h3>Стресс</h3><p>С третьей заявки стресс растёт. Напоминания от заждавшихся коллег ускоряют рост. При 75% ремонт займёт на 5 минут дольше. Успех снимает 8 пунктов за заявку, ошибка добавляет 7. При стрессе 95–99% каждую игровую минуту есть 12% риска срыва. При 100% срыв неизбежен. Кофе без улучшений снимает 16 за 10 минут, очередь в это время растёт как обычно.</p>'+btn('close','Понятно','action primary'))
 }
-function settings(){modal('Настройки','<p>'+(canSave?'Версия 0.4. Игра автоматически сохраняется в этом браузере. При переносе файла сохранение может остаться на старом месте.':'Браузер запретил автосохранение. Игра доступна до закрытия страницы.')+'</p><p>Все данные вымышлены. Игра работает без подключения к сети.</p>'+btn('art',freezeArt?'Включить анимацию':'Выключить анимацию','action')+btn('demo','Посмотреть сцену срыва','action')+btn('reset','Начать заново','action'))}
+function settings(){modal('Настройки','<p>'+(canSave?'Версия 0.5. Игра автоматически сохраняется в этом браузере. При переносе файла сохранение может остаться на старом месте.':'Браузер запретил автосохранение. Игра доступна до закрытия страницы.')+'</p><p>Все данные вымышлены. Игра работает без подключения к сети.</p>'+btn('art',freezeArt?'Включить анимацию':'Выключить анимацию','action')+btn('demo','Посмотреть сцену срыва','action')+btn('reset','Начать заново','action'))}
 function closeDialog(){dlg.close();if(state.min>=540)summary()}
 dlg.oncancel=e=>{e.preventDefault();if(dlg.dataset.locked!=='1')closeDialog()};
 dlg.onclick=e=>{if(e.target===dlg&&dlg.dataset.locked!=='1'){let R=dlg.getBoundingClientRect();if(e.clientX<R.left||e.clientX>R.right||e.clientY<R.top||e.clientY>R.bottom)closeDialog()}};
@@ -123,12 +123,12 @@ let b=e.target.closest('[data-do]');if(!b||b.disabled)return;
 let [a,arg]=b.dataset.do.split(':'),n=+arg;
 if(a==='endmovie'){sceneEnded();return}if(a==='demo'){runScene(3,true);return}if(a==='close')closeDialog();
 if(a==='skip')jump();if(a==='afterskip'){dlg.close();jump()}
-terminalActions(a,arg);networkAction(a,arg);diagnosticActions(a,arg);audioActions(a,arg);
+careerAction(a,arg);terminalActions(a,arg);networkAction(a,arg);diagnosticActions(a,arg);audioActions(a,arg);
 if(a==='awards')modal('Достижения',prizes.map(([t,d],i)=>'<div class="card prize '+(state.awards.includes(i)?'win':'')+'"><b>'+(state.awards.includes(i)?'★ ':'☆ ')+t+'</b><div class="sub">'+d+'</div></div>').join(''));
 if(a==='speed')changeSpeed(n);
 if(a==='tab'||a==='sel'){
 tab=a==='sel'?'tickets':arg;mode='main';
-if(a==='sel'){state.sel=n;save()}render();if(['network','diag','terminal'].includes(tab))window.scrollTo(0,0);if(tab==='terminal')focusInput();
+if(a==='sel'){state.sel=n;save()}render();if(['network','diag','terminal','career'].includes(tab))window.scrollTo(0,0);if(tab==='terminal')focusInput();
 if(a==='sel'&&innerWidth>=760)$('.ticket.active')?.scrollIntoView({block:'nearest'});if(a==='sel'&&innerWidth<760)$('article').scrollIntoView({block:'start'})
 }
 if(a==='choose'||a==='back'){mode=a==='choose'?'fix':'main';render()}
@@ -139,7 +139,7 @@ if(a==='art'){freezeArt=!freezeArt;settings()}
 if(a==='rest')rest();
 if(a==='music')musicPanel();
 
-if(a==='next'){dlg.close();mode='main';nextDay()}
+if(a==='nextCareer'){dlg.close();mode='main';nextDay();tab='career';render();window.scrollTo(0,0)}if(a==='next'){dlg.close();mode='main';nextDay()}
 if(a==='reset')modal('Начать заново?','<p>Текущая смена и весь прогресс будут потеряны.</p>'+btn('close','Продолжить игру','action primary')+btn('fresh','Сбросить прогресс','action'));
 if(a==='fresh'){dlg.close();speed=0;mode='main';fresh();update()}
 };

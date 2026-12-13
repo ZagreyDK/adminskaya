@@ -101,7 +101,35 @@ executeLine('wait')
 if(open())throw Error('still open '+id);count++
 }
 return count})()`);console.log('CLI solved',solved);
+
+await ev('fresh();speed=0;tab="tickets";update()');
+await click('sel:2');await click('choose');await click('fix:'+await ev('open().slot'));await toEnd();
+assert(await ev('state.career.level===2&&state.career.points===1&&state.career.daily===40'));
+await click('tab:career');await click('learn:0');assert(await ev('testTime()===4&&state.career.points===0'));
+await ev('state.min=540;summary()');
+assert.equal(await ev('state.career.cash'),1800);await p.reload();assert.equal(await ev('state.career.cash'),1800);
+await click('nextCareer');await click('pane:staff');await click('hire:0');
+assert(await ev('state.career.staff.length===1&&state.career.cash===400'));
+await ev('state.queue=[];addTicket("queue",3);jump()');assert(await ev('assigned(open().n)===0&&staffBill()===350'));
+await p.reload();await click('skip');assert(await ev('state.career.delegated===1&&state.solved===1&&state.career.daily===8'));
+await ev('state.min=540;summary()');assert.equal(await ev('state.career.cash'),1750);await click('nextCareer');await click('pane:shop');await click('buy:0');assert(await ev('gear(0)&&state.career.cash===800'));
+await p.reload();assert(await ev('gear(0)&&testTime()===4&&state.career.cash===800'));
+const shared=await ev(`(()=>{
+function reset(){state=init();state.scripted=false;state.next=550;tab='tickets';update()}
+function check(pass,msg){if(!pass)throw Error(msg)}
+reset();addTicket('driver',1);open().step=2;runOp('sample','s4');addTicket('paper',3);state.queue[1].step=1;addTicket('printip',6);addTicket('printer',11);jump();
+check(state.solved===2&&has('printip')&&has('printer')&&state.queue.length===2,'last step shared');check(state.career.daily===90,'batch reward');closeDialog();
+reset();addTicket('tx',1);open().step=3;addTicket('walfull',2);state.queue[1].step=3;addTicket('deploy',3);state.queue[2].step=4;runOp('http','s2');jump();check(state.solved===3&&!state.queue.length,'triple');closeDialog();
+reset();addTicket('offlines4',1);addTicket('driver',2);state.queue[1].step=1;serviceJob('s4','restart');jump();check(state.solved===1&&open().step===2&&!stopped('s4'),'restart and advance');closeDialog();
+reset();runOp('sample','s4');addTicket('paper',1);open().step=1;jump();check(state.solved===1,'new ticket during maintenance');closeDialog();
+reset();addTicket('keys',3);addTicket('keys',7);startJob({kind:'wire',id:'keys',n:1,who:3,label:'Keyboard'},2);jump();check(state.solved===1&&open().who===7,'different PC');closeDialog();
+reset();addTicket('driver',1);state.next=2;startJob({kind:'op',cmd:'driver',host:'s4',id:'driver',n:1,who:1,label:'Driver'},4);const saved=Math.random;Math.random=()=>.1;jump();Math.random=saved;check(state.queue.length===2,'linked complaints');jump();check(state.queue.every(q=>q.step===1)&&state.solved===0,'advance both');closeDialog();
+reset();serviceJob('s1','stop');jump();closeDialog();serviceJob('s1','start');jump();check(state.career.daily===0&&state.career.bonus===0,'self');closeDialog();
+reset();state.career.level=5;state.day=4;state.career.cash=10000;careerAction('hire','0');careerAction('hire','1');addTicket('printer',0);addTicket('mouse',1);addTicket('queue',4);jump();check(assigned(1)===0&&assigned(2)===1,'unique staff');act('fix',open().slot);check(assigned(1)<0,'yield');advance(10);finishJob();closeDialog();check(state.solved===2&&state.career.delegated===1&&staffBill()===900,'parallel staff');advance(3);check(state.solved===3,'continued');
+reset();state.career.points=18;for(let i=0;i<6;i++)for(let r=1;r<=3;r++)careerAction('learn',i);state.career.cash=50000;for(let i=0;i<4;i++)careerAction('buy',i);check(duration('choice')===4&&duration('mouse')===1&&testTime()===2&&askTime()===2&&opTime('mount')===1&&mugBenefit()===28,'modifier math');
+reset();state.day=2;state.career.cash=1800;careerAction('hire',0);addTicket('cycle',2);jump();jump();check(state.career.delegated===1&&state.solved===1,'printer reboot');return true})()`);console.log('progress, team, batch OK',shared);
 assert.deepEqual(errors,[]);console.log(channel,'PASS')
 }finally{await b.close()}
 }
 (async()=>{for(const ch of ['chrome','msedge'])await test(ch)})().catch(e=>{console.error(e);process.exitCode=1})
+

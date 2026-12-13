@@ -14,7 +14,7 @@ const atPC=i=>state.queue.filter(q=>q.who===i&&pcIds.includes(q.id)&&q.id!=='loo
 const loopIn=d=>fault('loop',members(d)[0]);
 const statusOf=i=>fault('lan',i)?'red':loopIn(deptOf(i))||atPC(i).length?'amber':'';
 const labelOf=i=>disconnected('p'+i)?'Нет связи':dropping('p'+i)?'Потери пакетов':'В сети';
-const controls={
+const controls={cycle:['Принтер L2','Перезапустить принтер L2','',''],
 lan:['Ethernet','Подключить','Отключить','Кабель отдохнул. Сотрудник уже идёт к тебе пешком — по сети не получилось.'],
 keys:['USB 1 · Клавиатура','Подключить','Отключить','Пришло голосовое сообщение на четыре минуты. Раньше это было одно слово.'],
 mouse:['USB 2 · Мышь','Подключить','Отключить','Курсор остался на месте. Пользователь двигает коврик.'],
@@ -84,7 +84,7 @@ let html='<h2>'+code+' · '+name+'</h2><div class="netmeta">'+addr('s'+n)+' · '
 if(n===0)return html+'<div class="devHead">Линии до отделов</div>'+depts.map((dept,d)=>btn('node:d'+d,sw(d)+' · '+dept+ic('arrow',15),'uplink')).join('');
 if(n===1)html+=control('dns',0,'Остановлена','Запущена');
 if(n===5)html+=control('wifi',7,'Отключено','Включено');
-const extras={2:['session'],3:['quota','lock'],4:['queue'],6:['mail'],7:['backup']};
+const extras={2:['session'],3:['quota','lock'],4:['queue','cycle'],6:['mail'],7:['backup']};
 if(extras[n])html+='<div class="devHead">Обслуживание запросов</div>'+extras[n].map(id=>btn('legacy:'+id,controls[id][1],'action')).join('');
 return html
 }

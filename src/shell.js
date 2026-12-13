@@ -24,7 +24,7 @@ return units[k]?.some((u,i)=>i!==1&&u===alias)
 function resolveDaemon(j){
 let k=j.host,unit=units[k][0],id=unitFault(k),q=state.queue.find(x=>x.id===id);
 if(j.action==='stop'){
-if(!q){addTicket(id,k==='s1'?0:undefined);if(k==='s1')addTicket('share',2)}
+if(!q){incidentFromMistake(id,k==='s1'?0:undefined);if(k==='s1')incidentFromMistake('share',2)}
 recordHost(k,unit+'.service · stopped');changeStress(7);state.miss++;
 log(j.label,'Служба остановлена. В очереди новый запрос.','bad');const award=prize(0);
 update();outcome('Служба остановлена',units[k][1]+' · '+stationName(k)+' больше не отвечает на запросы сервиса.','Пользователи уже проверили это за тебя.'+award,false);return true
@@ -54,7 +54,7 @@ function busyText(){
 const j=state.job;
 return j?'В работе · '+j.label+' · осталось '+j.left+' мин.\nwait — дождаться результата, next — ближайшее событие.':'Сейчас нет активной работы.'
 }
-const extraOps={
+const extraOps={cycle:['s4','Перезапустить принтер L2'],
 session:['s2','Закрыть зависший сеанс'],quota:['s3','Расширить квоту'],lock:['s3','Снять устаревшую блокировку'],queue:['s4','Отменить повреждённое задание'],mail:['s6','Отправить ссылку вместо вложения'],backup:['s7','Расширить том и проверить копию'],time:['p','Синхронизировать часы'],printer:['p','Убрать дубли и снять паузу'],quiet:['p','Переключить звук на гарнитуру']
 };
 function canRun(k){

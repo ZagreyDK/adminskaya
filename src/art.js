@@ -65,6 +65,9 @@ box(222,31,24,39,blue,2);box(226,36,16,4,d);r(227,44,4,2,mint);for(let i=0;i<5;i
 box(83,58,14,11,ink);box(81,56,12,14,cream);r(83,57,9,2,'#6e3c42');r(83,60,2,8,white);r(86,62,4,3,'#c55956');
 for(let i=0;i<8;i++)r(85+Math.round(Math.sin(i+t/3)),47+i,2,1,white);
 box(193,71,16,4,d);r(197,71,6,1,blue);
+if(gear(0)){box(81,53,13,17,'#3baca0');box(80,52,15,4,white);r(83,56,2,12,mint);r(87,60,3,4,cream)}
+if(gear(1)){box(245,64,10,5,d);box(249,45,3,20,blue);box(247,43,12,3,blue);box(254,40,9,7,'#ffb045');box(252,45,13,3,white);r(256,48,5,2,'#fff797')}
+if(gear(3)){box(225,50,18,8,'#465079');r(228,53,5,2,mint);r(238,53,2,2,white)}
 // admin in headphones
 const pal={'#':ink,h:'#573755',H:'#85536b',s:'#f3a472',p:'#7655c9',P:'#af93ff',v:'#433a78',l:'#e1bcff',g:mint};
 draw(128,27,[
@@ -96,6 +99,7 @@ draw(128,27,[
 '#pv#vvvvvvvvvvvvvvvv#vvpppp#',
 '#pv#vvvvvvvvvvvvvvvv#vvvppp#',
 '#vv#vvvvvvvvvvvvvvvv#vvvvvv#'],pal,2);
+if(gear(2)){r(174,49,6,6,'#54e6b9');r(176,51,2,2,ink);r(145,29,18,2,mint);r(180,52,2,8,ink);r(182,59,5,2,d)}
 if(stress>55)draw(185,30,['.w.','www','wwb','.b.'],{w:white,b:'#6bdbfb'},2);
 // cat and paper trays
 for(let i=0;i<4;i++){box(302+i%2*2,65-i*4,31,5,white);r(306,67-i*4,25,1,pink)}

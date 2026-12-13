@@ -32,7 +32,7 @@ incident('stale',2,'Вместо папки чужой сервер','По им�
 incident('groups',1,'У нового отдела нет доступа','Оформили перевод сотрудников, но папка отдела им недоступна.','Часть коллег видит папку, часть получает отказ.','Проверь время и репликацию DC-01. Сверь членство, перечитай группы на FS-01 и проверь доступ от имени отдела.','Рассинхронизация времени прервала репликацию. После восстановления каталога обновили членство на файловом сервере без выдачи лишних прав.','clockfix sync audit acl readtest','s3/ACL использует группу отдела · состав различается~s1/Репликация приостановлена · смещение часов 14 мин|s1/Смещение 0 с · реплика устарела на 3 версии|s1/Реплика актуальна · сверка групп не выполнена|s3/Кэш групп отстаёт от каталога|s3/Кэш обновлён · проверить открытие папки');
 incident('restorefile',1,'Нужна вчерашняя смета','Таблицу перезаписали пустым шаблоном. Сегодняшние правки нужно сохранить отдельно.','Нужная версия за вчера до пяти вечера.','На FS-01 сделай снимок текущей версии. Верни файл в отдельный каталог, сравни контрольные суммы и проверь доступ.','Восстановили проверенную копию, сохранив текущую версию и права на папку.','snapshot revert compare readtest','s3/Смета.xlsx · текущая версия 6 КБ без снимка · доступен архив 16:40|s3/Текущий файл защищён · архивная версия готова к извлечению|s3/Восстановлено в отдельную папку · хеш не проверен|s3/SHA совпадает с архивом · доступ отдела не проверен');
 incident('wreck',2,'Компьютер разобран без инструкции','На столе груда запчастей и записка «До завтра». Нужна замена.','Монитор больше похож на пазл. Мышь пережила инцидент.','Выдай резервный блок, привяжи к домену и проверь связь.','Резервное рабочее место готово. Заявка закрыта, сотрудник вернётся в следующую смену.','spare join linktest','p/Оборудование не отвечает · физические повреждения|p/Резервный компьютер запущен · рабочая группа WORKGROUP|p/Учётная запись ПК создана · требуется проверка канала');
-const expertPool=Object.keys(labs).filter(id=>id!=='wreck');
+const expertPool=['cycle',...Object.keys(labs).filter(id=>id!=='wreck')];
 const labTarget=(q,k=q.step)=>commands[labs[q.id].steps[k]][0].replace(/^p$/,'p'+q.who);
 function entries(q){
 return labs[q.id].records[q.step].split('~').map(r=>{let b=r.indexOf('/');return [r.slice(0,b).replace(/^p$/,'p'+q.who),r.slice(b+1)]})
@@ -43,24 +43,20 @@ const list=Object.keys(commands).filter(id=>commands[id][0]===(key[0]==='p'?'p':
 list.sort((a,b)=>commands[a][1].localeCompare(commands[b][1],'ru'));if(!list.length)return '';
 return '<details class="operations"><summary>Обслуживание · '+list.length+' операций</summary>'+list.map(id=>btn('op:'+id,commands[id][1]+mins(opTime(id)),'action')).join('')+'</details>'
 }
-function opTime(id){return (['archive','restore','deploy','install','spare','consistency'].includes(id)?9:4)+(state.stress>=75?5:0)}
-function runOp(id){
+function opTime(id){return (['archive','restore','deploy','install','spare','consistency'].includes(id)?9:4)-skill(2)+(state.stress>=75?5:0)}
+function runOp(id,host=focus){
 if(state.job)return tell('Сначала заверши текущую работу');
-const host=focus,label=commands[id][1],q=[open(),...state.queue].find(x=>x&&labs[x.id]&&labTarget(x)===host&&labs[x.id].steps[x.step]===id);
+const label=commands[id][1],q=[open(),...state.queue].find(x=>x&&labs[x.id]&&labTarget(x)===host&&labs[x.id].steps[x.step]===id);
 startJob({kind:'op',cmd:id,id:q?.id||'maintenance',who:q?.who??0,n:q?.n||0,label:stationName(host)+' · '+label,host},opTime(id))
 }
 function resolveOp(j){
 let q=state.queue.find(x=>x.n===j.n);
 if(!q){
 let text='Проверь текущее состояние узла и зависимости сервисов. Заявки остаются открытыми.';
-if(j.cmd==='workers'&&addTicket('session')){text='Сеанс оборвался ровно на кнопке «Сохранить». Новая заявка уже в очереди.';changeStress(7);state.miss++;prize(0)}else if(j.cmd==='requeue'&&addTicket('queue')){text='Один PDF остановил всю очередь. Теперь он официально начальник отдела печати.';changeStress(7);state.miss++;prize(0)}else if(['reboot','workers','requeue','appback','drain'].includes(j.cmd)){text='Коллеги успели пересчитать все квадратики на заставке. Причина сбоя осталась.';changeStress(5);state.miss++}
+if(j.cmd==='workers'&&incidentFromMistake('session')){text='Сеанс оборвался ровно на кнопке «Сохранить». Новая заявка уже в очереди.';changeStress(7);state.miss++;prize(0)}else if(j.cmd==='requeue'&&incidentFromMistake('queue')){text='Один PDF остановил всю очередь. Теперь он официально начальник отдела печати.';changeStress(7);state.miss++;prize(0)}else if(['reboot','workers','requeue','appback','drain'].includes(j.cmd)){text='Коллеги успели пересчитать все квадратики на заставке. Причина сбоя осталась.';changeStress(5);state.miss++}
 log(j.label,text,'bad');recordHost(j.host,j.label+' · без изменений');update();outcome('Без изменений',text,'Потрачено '+j.len+' мин.',false);return true
 }
-recordHost(j.host,j.label+' · выполнено');log(j.label,'Работа по заявке №'+q.n);
-if(q.step+1===labs[q.id].steps.length)return false;
-q.step++;q.changed=clock(state.min);
-if(!entries(q).some(([k])=>k===j.host))recordHost(j.host,'Дальнейшие события на '+entries(q).map(([k])=>stationName(k)).join(', '));
-update();outcome('Операция выполнена',j.label,'№'+q.n+' остаётся открытой. Состояние изменилось. Проверь журналы узлов.',true);return true
+update();outcome('Нет изменений',j.label,'Проверь текущее состояние узла.',false);
 }
 function newLab(id){
 if(state.queue.some(q=>q.id===id))return;
